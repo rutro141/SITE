@@ -116,6 +116,18 @@
   .countdown { margin-top:6px; font-size:15px; color:#5d4037; font-weight:bold; }
   .save-hint { font-size:13px; color:#b3e5fc; margin-top:6px; }
 
+  /* ==== ИНДИКАТОР СВОБОДНОГО МЕСТА (внизу слева) ==== */
+  #storage-indicator {
+    position:fixed; left:10px; bottom:10px; z-index:160;
+    background:rgba(11,30,63,.85); color:#fff;
+    padding:6px 12px; border-radius:20px; font-size:12px;
+    border:1px solid rgba(255,255,255,.25);
+    box-shadow:0 2px 8px rgba(0,0,0,.4);
+    pointer-events:none;
+  }
+  #storage-indicator.warn { background:rgba(183,28,28,.9); }
+  #storage-indicator.ok   { background:rgba(27,94,32,.9); }
+
   /* ==== ПАНЕЛЬ БОССА ==== */
   .boss-form { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3);
     margin-bottom:16px; border-top:4px solid #2e7d32; }
@@ -148,6 +160,9 @@
 
 <!-- ===== ПАДАЮЩИЙ СНЕГ ===== -->
 <canvas id="snow-canvas" style="position:fixed; inset:0; pointer-events:none; z-index:150;"></canvas>
+
+<!-- ===== ИНДИКАТОР СВОБОДНОГО МЕСТА (внизу слева, у всех) ===== -->
+<div id="storage-indicator">💾 свободно: ...</div>
 
 <!-- ===== ЭКРАН ВХОДА ===== -->
 <div class="login-screen" id="login-screen">
@@ -306,9 +321,10 @@
     </div>
 
     <div class="boss-form">
-      <h3>Чат</h3>
+      <h3>Чат и память</h3>
       <button class="btn btn-red" onclick="clearChat()">🗑 Очистить общий чат</button>
-      <div class="meta">Удалит все сообщения ОБЩЕГО чата у всех сотрудников. Личные переписки не затрагиваются.</div>
+      <div class="meta">Автоочистка по памяти: когда свободного места остаётся меньше <b>10 КБ</b>, старые сообщения удаляются сами (сначала из общего чата, потом из личных). Если память кончилась совсем — чаты очищаются полностью.</div>
+      <div class="meta" style="margin-top:4px">Лимит хранилища jsonbox: <b>1 МБ (1024 КБ)</b>.</div>
     </div>
 
     <div class="boss-form genboss-form" id="genboss-panel" style="display:none;">
@@ -320,13 +336,21 @@
 </div>
 
 <script>
- // ===== НАСТРОЙКИ JSONBOX — ВСТАВЬТЕ СВОИ КЛЮЧИ =====
+ // ===== НАСТРОЙКИ JSONBOX =====
 const JB_URL   = "https://jsonbox.ru/api.php";
 const JB_KEY   = "8aac11526371e8bbfca305ca8a3dd962";
 const JB_KEYRO = "ro_12170a6925b57cd83217c9ea34a0ee26";
 
 const DISK_DATA  = "data";
 const DISK_STATE = "state";
+
+// ===== ПАМЯТЬ =====
+// Предел хранилища jsonbox: 1 МБ = 1024 КБ = 1 048 576 байтов
+const SIZE_LIMIT  = 1048576;
+const SAFE_MARGIN = 10240;                       // 10 КБ: порог автоочистки
+const ENCODER = new TextEncoder();               // даёт байты UTF-8, как на сервере
+
+let sizeLimit = SIZE_LIMIT;                      // фиксированный лимит
 
 // ---------- ГЛОБАЛЬНЫЕ ДАННЫЕ ----------
 let DATA  = null;
@@ -338,7 +362,7 @@ let URLS = {};
 
 let savingNow = false;
 let pendingSave = false;
-let dirtyStatusIds = new Set();   // какие статусы меняли локально — только их накладываем при слиянии
+let dirtyStatusIds = new Set();
 
 // чаты
 let currentChat = '__general__';
@@ -377,11 +401,86 @@ async function diskWrite(file, obj){
 }
 
 // ================================================================
-//  СЛИЯНИЕ СОСТОЯНИЙ:лечим «сами удаляются»
-//  Перед записью и перед каждым автообновлением объединяем серверную
-//  и локальную версии: сообщения — объединение без дублей, статусы,
-//  дни занятости и «прочитано» — только СВОИ изменения поверх серверных.
-//  Так чужие данные больше не затираются вашими старыми копиями.
+//  ПАМЯТЬ: точный подсчёт байтов + счётчик + автоочистка
+//  Русские буквы — 2 байта, латиница/цифры — 1, эмодзи — 4.
+// ================================================================
+function bytesOf(str){
+  return ENCODER.encode(str).length;             // реальное число байтов UTF-8
+}
+function usedBytes(){
+  try {
+    return bytesOf(JSON.stringify(DATA || {}) + JSON.stringify(STATE || {}));
+  } catch(e){ return 0; }
+}
+function storageFree(){
+  return Math.max(0, sizeLimit - usedBytes());
+}
+function fmtBytes(b){
+  if (b >= 1048576) return (b / 1048576).toFixed(2) + ' МБ';
+  return Math.round(b / 1024) + ' КБ';
+}
+
+// обновление счётчика внизу слева — у всех пользователей
+function updateStorageIndicator(){
+  const el = document.getElementById('storage-indicator');
+  if (!el) return;
+  const used = usedBytes(), free = storageFree();
+  el.textContent = '💾 занято: ' + fmtBytes(used)
+    + ' · свободно: ' + fmtBytes(free)
+    + ' из ' + fmtBytes(sizeLimit);
+  el.classList.remove('warn', 'ok');
+  if (free < SAFE_MARGIN)          el.classList.add('warn');
+  else if (free > SAFE_MARGIN * 3) el.classList.add('ok');
+}
+
+// мягкая очистка: удаляем старые сообщения, пока не освободится SAFE_MARGIN
+// порядок: сначала общий чат (от старых), затем личные (от старых)
+function trimState(){
+  let guard = 100000; // предохранитель от вечного цикла
+  while (storageFree() < SAFE_MARGIN && guard-- > 0) {
+    let removed = false;
+    if (STATE.chat && STATE.chat.length) { STATE.chat.shift(); removed = true; }
+    if (removed) continue;
+    let oldestKey = null, oldestT = Infinity;
+    for (const k of Object.keys(STATE.dm || {})) {
+      const arr = STATE.dm[k];
+      if (arr && arr.length) {
+        const t = arr[0].t || 0;
+        if (t < oldestT) { oldestT = t; oldestKey = k; }
+      }
+    }
+    if (oldestKey) { STATE.dm[oldestKey].shift(); removed = true; }
+    if (removed) continue;
+    break; // удалять больше нечего
+  }
+  // подгоняем счётчики «прочитано» под новые длины
+  if (STATE.read) {
+    Object.keys(STATE.read).forEach(lg => {
+      const r = STATE.read[lg];
+      if (r.general > (STATE.chat || []).length) r.general = (STATE.chat || []).length;
+      Object.keys(r.dm || {}).forEach(peer => {
+        const key = [lg, peer].sort().join('|');
+        const len = ((STATE.dm || {})[key] || []).length;
+        if (r.dm[peer] > len) r.dm[peer] = len;
+      });
+    });
+  }
+}
+
+// полная очистка чатов при переполнении памяти
+function fullClearChats(){
+  STATE.chat = [];
+  STATE.dm = {};
+  if (STATE.read) {
+    Object.keys(STATE.read).forEach(lg => {
+      STATE.read[lg].general = 0;
+      STATE.read[lg].dm = {};
+    });
+  }
+}
+
+// ================================================================
+//  СЛИЯНИЕ СОСТОЯНИЙ (защита от «сами удаляются»)
 // ================================================================
 function msgKey(m){
   return (m.who||'') + '|' + (m.name||'') + '|' + (m.text||'') + '|' + (m.t||'');
@@ -393,27 +492,22 @@ function mergeMsgs(a, b){
     if (seen.has(k)) return;
     seen.add(k); out.push(m);
   });
+  out.sort((x, y) => (x.t || 0) - (y.t || 0));
   return out;
 }
 function mergeState(server, local){
   server = server || {}; local = local || {};
   const out = {};
-  // статусы: серверные + только локально изменённые нами
   out.statuses = Object.assign({}, server.statuses || {});
-  (local.statuses || {}).forEach !== undefined; // no-op для читаемости
   dirtyStatusIds.forEach(id => {
     if (local.statuses && local.statuses[id] !== undefined) out.statuses[id] = local.statuses[id];
   });
-  // дни занятости: серверные + только СВОЙ логин из локальных
   out.busyDays = Object.assign({}, server.busyDays || {});
-  if (local.busyDays && local.busyDays[user && user.login]) out.busyDays[user.login] = local.busyDays[user.login];
-  // сообщения: общий чат — объединение
+  if (local.busyDays && user && local.busyDays[user.login]) out.busyDays[user.login] = local.busyDays[user.login];
   out.chat = mergeMsgs(server.chat, local.chat);
-  // личные чаты — объединение по каждому ключу
   out.dm = {};
   const keys = new Set([...Object.keys(server.dm || {}), ...Object.keys(local.dm || {})]);
   keys.forEach(k => out.dm[k] = mergeMsgs(server.dm[k], local.dm[k]));
-  // «прочитано»: серверные + только СВОЙ логин из локальных
   out.read = Object.assign({}, server.read || {});
   if (user && local.read && local.read[user.login]) out.read[user.login] = local.read[user.login];
   return out;
@@ -469,7 +563,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
   t.classList.add('active');
   document.getElementById(t.dataset.page).classList.add('active');
-  if (t.dataset.page === 'page-chats') markRead(); // открыли вкладку — открытый чат прочитан
+  if (t.dataset.page === 'page-chats') markRead();
 });
 function chatsTabActive(){ return document.getElementById('page-chats').classList.contains('active'); }
 
@@ -547,7 +641,7 @@ let openTaskId = null;
 const _openTask = openTask;
 openTask = function(id){ openTaskId = id; _openTask(id); };
 
-// ---------- СОХРАНЕНИЕ СОСТОЯНИЯ (со слиянием) ----------
+// ---------- СОХРАНЕНИЕ СОСТОЯНИЯ ----------
 function markDirty(){
   clearTimeout(saveTimer);
   document.getElementById('save-hint').textContent = 'Сохранение...';
@@ -559,14 +653,32 @@ async function saveState(){
   savingNow = true;
   clearTimeout(saveTimer);
   try {
-    // читаем свежую версию с сервера и объединяем — чужие правки не теряются
     const server = await diskRead(DISK_STATE);
     if (server) STATE = mergeState(server, STATE);
-    const ok = await diskWrite(DISK_STATE, STATE);
-    document.getElementById('save-hint').textContent = ok ? 'Сохранено ✔' : 'Ошибка сохранения — проверьте ключи';
+
+    // меньше 10 КБ свободно — мягкая автоочистка старых сообщений
+    if (storageFree() < SAFE_MARGIN) {
+      trimState();
+      document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
+    }
+
+    let ok = await diskWrite(DISK_STATE, STATE);
+
+    // запись не прошла — память кончилась: полная очистка чатов и повтор
+    if (!ok) {
+      fullClearChats();
+      dirtyStatusIds.clear();
+      ok = await diskWrite(DISK_STATE, STATE);
+      document.getElementById('save-hint').textContent = ok
+        ? '⚠ Память кончилась — чаты очищены полностью'
+        : 'Ошибка сохранения — проверьте ключи';
+    } else {
+      document.getElementById('save-hint').textContent = 'Сохранено ✔';
+    }
     dirtyStatusIds.clear();
   } catch(e){ document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
   savingNow = false;
+  updateStorageIndicator();
   if (pendingSave) { pendingSave = false; saveState(); }
 }
 
@@ -581,8 +693,22 @@ function setStatus(taskId, patch){
 }
 
 async function saveData(){
-  const ok = await diskWrite(DISK_DATA, DATA);
-  document.getElementById('save-hint').textContent = ok ? 'Сохранено ✔' : 'Ошибка сохранения';
+  if (storageFree() < SAFE_MARGIN) {
+    trimState();
+    document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
+  }
+  let ok = await diskWrite(DISK_DATA, DATA);
+  if (!ok) {
+    fullClearChats();
+    await diskWrite(DISK_STATE, STATE);
+    ok = await diskWrite(DISK_DATA, DATA);
+    document.getElementById('save-hint').textContent = ok
+      ? '⚠ Память кончилась — чаты очищены полностью'
+      : 'Ошибка сохранения — проверьте ключи';
+  } else {
+    document.getElementById('save-hint').textContent = 'Сохранено ✔';
+  }
+  updateStorageIndicator();
 }
 
 // ---------- ДНИ ЗАНЯТОСТИ ----------
@@ -654,7 +780,6 @@ function totalUnread(){
   return t;
 }
 
-// отметить открытый чат прочитанным — ТОЛЬКО если счётчик реально изменился
 function markRead(){
   if (!user) return;
   ensureRead();
@@ -669,7 +794,6 @@ function markRead(){
   }
 }
 
-// звук уведомления
 function playBeep(){
   try {
     if (!beepCtx) beepCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -688,7 +812,7 @@ function openChatView(chat){
   renderChatSidebar();
   renderChat();
   markRead();
-  renderChatSidebar(); // обновить значки после отметки
+  renderChatSidebar();
 }
 
 function renderChatSidebar(){
@@ -737,7 +861,7 @@ function renderChat(){
   box.scrollTop = box.scrollHeight;
 }
 
-function sendMsg(){
+async function sendMsg(){
   const inp = document.getElementById('chat-text');
   if (!inp.value.trim()) return;
   const text = inp.value.trim();
@@ -753,8 +877,14 @@ function sendMsg(){
     ensureRead();
     STATE.read[user.login].dm[currentChat] = STATE.dm[key].length;
   }
+  // сразу после отправки проверяем память: меньше 10 КБ — чистим тут же
+  if (storageFree() < SAFE_MARGIN) {
+    trimState();
+    document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
+  }
   inp.value = '';
   renderChat(); renderChatSidebar();
+  updateStorageIndicator();
   saveState();
 }
 
@@ -767,6 +897,7 @@ async function clearChat(){
   STATE.read[user.login].general = 0;
   const ok = await diskWrite(DISK_STATE, STATE);
   document.getElementById('save-hint').textContent = ok ? 'Общий чат очищен ✔' : 'Ошибка сохранения';
+  updateStorageIndicator();
   renderAll();
 }
 
@@ -879,8 +1010,7 @@ async function addHoliday(){
   DATA.holidays.push({ name, date });
   document.getElementById('f-hol-name').value = '';
   document.getElementById('f-hol-date').value = '';
-  const ok = await saveData();
-  document.getElementById('save-hint').textContent = ok ? 'Праздник добавлен ✔' : 'Ошибка сохранения';
+  await saveData();
   renderAll();
 }
 
@@ -890,8 +1020,7 @@ async function deleteHoliday(i){
   if (!h) return;
   if (!confirm(`Удалить праздник «${h.name}»?`)) return;
   DATA.holidays.splice(i, 1);
-  const ok = await saveData();
-  document.getElementById('save-hint').textContent = ok ? 'Праздник удалён ✔' : 'Ошибка сохранения';
+  await saveData();
   renderAll();
 }
 
@@ -917,8 +1046,7 @@ async function saveLenta(){
   if (!DATA.urls) DATA.urls = {};
   DATA.urls.lenta = url;
   URLS = DATA.urls;
-  const ok = await saveData();
-  document.getElementById('save-hint').textContent = ok ? 'Адрес ленты сохранён ✔' : 'Ошибка сохранения';
+  await saveData();
   renderBoss();
 }
 
@@ -952,8 +1080,7 @@ async function setRole(login, role){
   if (!a) return;
   if (!confirm(`Сделать «${a.name}» роль «${role}»?`)) return;
   a.role = role;
-  const ok = await saveData();
-  document.getElementById('save-hint').textContent = ok ? 'Роль изменена ✔' : 'Ошибка сохранения';
+  await saveData();
   fillWorkerSelect(); renderAll();
 }
 
@@ -965,8 +1092,7 @@ async function deleteAccount(login){
   if (!confirm(msg)) return;
   DATA.accounts = DATA.accounts.filter(a => a.login !== login);
   if (STATE && STATE.read && STATE.read[login]) delete STATE.read[login];
-  const ok = await saveData();
-  document.getElementById('save-hint').textContent = ok ? 'Сотрудник удалён ✔' : 'Ошибка сохранения';
+  await saveData();
   fillWorkerSelect(); renderAll();
 }
 
@@ -1001,8 +1127,7 @@ async function addLink(){
   DATA.links.push({ name, url });
   document.getElementById('f-link-name').value = '';
   document.getElementById('f-link-url').value = '';
-  const ok = await saveData();
-  document.getElementById('save-hint').textContent = ok ? 'Ссылка добавлена ✔' : 'Ошибка сохранения';
+  await saveData();
   renderAll();
 }
 
@@ -1012,8 +1137,7 @@ async function deleteLink(i){
   if (!l) return;
   if (!confirm(`Удалить ссылку «${l.name}»?`)) return;
   DATA.links.splice(i, 1);
-  const ok = await saveData();
-  document.getElementById('save-hint').textContent = ok ? 'Ссылка удалена ✔' : 'Ошибка сохранения';
+  await saveData();
   renderAll();
 }
 
@@ -1108,9 +1232,10 @@ if (!snowOn) document.getElementById('snow-btn').textContent = '❄ Снег: в
 function renderAll(){
   if (!user) return;
   renderList(); renderLinks(); renderBusy(); renderDoneBox();
-  if (chatsTabActive()) markRead(); // читаем только если реально смотрим на чаты
+  if (chatsTabActive()) markRead();
   renderChatSidebar(); renderChat();
   if (isBoss(user)) renderBoss();
+  updateStorageIndicator();
 
   const total = totalUnread();
   if (!firstUnreadCheck && total > lastUnreadTotal) playBeep();
@@ -1123,11 +1248,34 @@ async function refreshAll(){
   try {
     const server = await diskRead(DISK_STATE);
     if (server) {
-      // слияние вместо замены — локальные правки и чужие сообщения не теряются
       STATE = mergeState(server, STATE);
+      // автоочистка при опросе тоже: если на сервере всё разрослось
+      if (storageFree() < SAFE_MARGIN) trimState();
     }
     renderAll();
   } catch(e){ document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
+}
+
+// ================================================================
+//  УСТОЙЧИВЫЙ ОПРОС: раз в 8 секунд, без помех остальному коду
+// ================================================================
+const POLL_INTERVAL = 8000;
+let pollTimer = null;
+let pollBusy = false;
+
+async function pollTick(){
+  if (pollBusy) return;              // предыдущий опрос ещё идёт — пропускаем
+  if (savingNow || pendingSave) return; // не мешаем сохранению
+  if (document.hidden) return;       // вкладка свёрнута — не тратим трафик
+  pollBusy = true;
+  try { await refreshAll(); } catch(e){}
+  pollBusy = false;
+}
+
+function startPolling(){
+  if (pollTimer) return;
+  pollTimer = setInterval(pollTick, POLL_INTERVAL);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pollTick(); });
 }
 
 // ---------- ЗАПУСК ----------
@@ -1144,7 +1292,8 @@ async function refreshAll(){
     const acc = saved && (DATA.accounts || []).find(a => a.login === saved);
     if (acc) { user = acc; enterApp(); }
     setInterval(tick, 1000);
-    setInterval(refreshAll, 8000);
+    startPolling();
+    updateStorageIndicator();
   } catch(e){
     console.error(e);
     alert('Не удалось подключиться к jsonbox. Проверьте ключи и консоль браузера (F12).');
