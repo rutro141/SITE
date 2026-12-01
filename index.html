@@ -5,155 +5,190 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Сотрудники 🎄</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
+* { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
 
-  body {
-    background: linear-gradient(180deg, #0b1e3f 0%, #14315c 45%, #1e4a7a 100%);
-    min-height:100vh;
-    background-attachment: fixed;
-  }
+body {
+background: linear-gradient(180deg, #0b1e3f 0%, #14315c 45%, #1e4a7a 100%);
+min-height:100vh;
+background-attachment: fixed;
+}
 
-  /* ==== ЭКРАН ВХОДА ==== */
-  .login-screen { position:fixed; inset:0; z-index:100;
-    background: linear-gradient(160deg, #0b1e3f 0%, #143a6b 55%, #2b6cb0 100%);
-    display:flex; align-items:center; justify-content:center; }
-  .login-card { background:linear-gradient(180deg,#ffffff,#eef4ff); padding:30px; border-radius:14px; width:320px;
-    box-shadow:0 6px 30px rgba(0,0,0,.45); border:2px solid #d32f2f; }
-  .login-card h2 { margin-bottom:16px; text-align:center; color:#b71c1c; }
-  .login-card h2::before { content:"🎄 "; }
-  .login-card h2::after { content:" 🎄"; }
-  .login-card input { width:100%; padding:10px; margin-bottom:10px; border:1px solid #b0c4de;
-    border-radius:8px; font-size:14px; background:#f7fbff; }
-  .login-card input:focus { outline:2px solid #43a047; }
-  .login-card .btn { width:100%; background:linear-gradient(180deg,#d32f2f,#9a1717); }
-  .login-card .btn:hover { background:linear-gradient(180deg,#e53935,#b71c1c); }
-  .login-err { color:#c62828; font-size:13px; margin-bottom:8px; min-height:16px; }
+/* ==== ЭКРАН ВХОДА ==== */
+.login-screen { position:fixed; inset:0; z-index:100;
+background: linear-gradient(160deg, #0b1e3f 0%, #143a6b 55%, #2b6cb0 100%);
+display:flex; align-items:center; justify-content:center; }
+.login-card { background:linear-gradient(180deg,#ffffff,#eef4ff); padding:30px; border-radius:14px; width:320px;
+box-shadow:0 6px 30px rgba(0,0,0,.45); border:2px solid #d32f2f; }
+.login-card h2 { margin-bottom:16px; text-align:center; color:#b71c1c; }
+.login-card h2::before { content:"🎄 "; }
+.login-card h2::after { content:" 🎄"; }
+.login-card input { width:100%; padding:10px; margin-bottom:10px; border:1px solid #b0c4de;
+border-radius:8px; font-size:14px; background:#f7fbff; }
+.login-card input:focus { outline:2px solid #43a047; }
+.login-card .btn { width:100%; background:linear-gradient(180deg,#d32f2f,#9a1717); }
+.login-card .btn:hover { background:linear-gradient(180deg,#e53935,#b71c1c); }
+.login-err { color:#c62828; font-size:13px; margin-bottom:8px; min-height:16px; }
 
-  .header { color:#fff; padding:12px 20px; display:flex; align-items:center; gap:12px;
-    background: linear-gradient(90deg, #b71c1c 0%, #d32f2f 45%, #1b5e20 100%);
-    box-shadow:0 2px 10px rgba(0,0,0,.4);
-    border-bottom: 3px solid #ffd54f; }
-  .header::before { content:"🎅"; font-size:22px; }
-  .header .account { margin-left:auto; background:rgba(255,255,255,.2); padding:8px 14px; border-radius:20px; cursor:pointer; transition:background .2s; }
-  .header .account:hover { background:rgba(255,255,255,.35); }
-  .btn-top { background:rgba(255,255,255,.2); color:#fff; border:none; padding:8px 16px; border-radius:20px; cursor:pointer; font-size:14px; text-decoration:none; }
-  .btn-top:hover { background:rgba(255,255,255,.35); }
+.header { color:#fff; padding:12px 20px; display:flex; align-items:center; gap:12px;
+background: linear-gradient(90deg, #b71c1c 0%, #d32f2f 45%, #1b5e20 100%);
+box-shadow:0 2px 10px rgba(0,0,0,.4);
+border-bottom: 3px solid #ffd54f; }
+.header::before { content:"🎅"; font-size:22px; }
+.header .account { margin-left:auto; background:rgba(255,255,255,.2); padding:8px 14px; border-radius:20px; cursor:pointer; transition:background .2s; }
+.header .account:hover { background:rgba(255,255,255,.35); }
+.btn-top { background:rgba(255,255,255,.2); color:#fff; border:none; padding:8px 16px; border-radius:20px; cursor:pointer; font-size:14px; text-decoration:none; }
+.btn-top:hover { background:rgba(255,255,255,.35); }
 
-  .tabs { display:flex; border-bottom:3px solid #ffd54f; background:linear-gradient(180deg,#fff,#f0f6ff); }
-  .tab { flex:1; padding:14px; text-align:center; cursor:pointer; color:#4a5a74; font-weight:bold; transition:background .2s; }
-  .tab:hover { background:#fff8e1; }
-  .tab.active { color:#b71c1c; border-bottom:3px solid #d32f2f; background:#fff; }
-  .tab:nth-child(1)::after { content:" 🎁"; }
-  .tab:nth-child(2)::after { content:" ❄"; }
-  .tab:nth-child(3)::after { content:" ⭐"; }
-  .tab-badge { display:inline-block; min-width:20px; padding:1px 6px; margin-left:4px;
-    background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
+.tabs { display:flex; border-bottom:3px solid #ffd54f; background:linear-gradient(180deg,#fff,#f0f6ff); }
+.tab { flex:1; padding:14px; text-align:center; cursor:pointer; color:#4a5a74; font-weight:bold; transition:background .2s; }
+.tab:hover { background:#fff8e1; }
+.tab.active { color:#b71c1c; border-bottom:3px solid #d32f2f; background:#fff; }
+.tab:nth-child(1)::after { content:" 🎁"; }
+.tab:nth-child(2)::after { content:" ❄"; }
+.tab:nth-child(3)::after { content:" ⭐"; }
+.tab-badge { display:inline-block; min-width:20px; padding:1px 6px; margin-left:4px;
+background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
 
-  .page { display:none; padding:16px; max-width:700px; margin:0 auto; position:relative; z-index:2; }
-  .page.active { display:block; }
+.page { display:none; padding:16px; max-width:700px; margin:0 auto; position:relative; z-index:2; }
+.page.active { display:block; }
 
-  .task-window { background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-    border:2px solid #ffd54f; }
-  .task-row { padding:14px 16px; border-bottom:1px solid #e8eef7; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
-  .task-row:hover { background:#fff8e1; }
-  .status-done { color:#2e7d32; font-weight:bold; }
-  .status-not { color:#c62828; font-weight:bold; }
-  .task-detail { padding:18px; }
-  .task-detail h3 { margin-bottom:8px; color:#b71c1c; }
-  .task-detail p { margin-bottom:10px; color:#444; }
-  .meta { font-size:14px; color:#666; margin-bottom:6px; }
+.task-window { background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+border:2px solid #ffd54f; }
+.task-row { padding:14px 16px; border-bottom:1px solid #e8eef7; cursor:pointer; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+.task-row:hover { background:#fff8e1; }
+.status-done { color:#2e7d32; font-weight:bold; }
+.status-not { color:#c62828; font-weight:bold; }
+.task-detail { padding:18px; }
+.task-detail h3 { margin-bottom:8px; color:#b71c1c; }
+.task-detail p { margin-bottom:10px; color:#444; }
+.meta { font-size:14px; color:#666; margin-bottom:6px; }
 
-  .btn { padding:10px 18px; border:none; border-radius:8px; cursor:pointer; font-size:14px; margin-right:8px; margin-top:8px;
-    transition: transform .15s, box-shadow .15s; }
-  .btn:hover { transform: translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,.25); }
-  .btn-blue { background:linear-gradient(180deg,#1565c0,#0d47a1); color:#fff; }
-  .btn-gray { background:linear-gradient(180deg,#eceff1,#cfd8dc); color:#263238; }
-  .btn-red { background:linear-gradient(180deg,#d32f2f,#9a1717); color:#fff; }
-  .btn-green { background:linear-gradient(180deg,#2e7d32,#1b5e20); color:#fff; }
+/* ==== БЕЙДЖИ СТАТУСОВ ==== */
+.badge-status { display:inline-block; padding:3px 10px; border-radius:10px; color:#fff; font-size:12px; font-weight:bold; white-space:nowrap; }
+.st-new      { background:#9e9e9e; }
+.st-progress { background:#1565c0; }
+.st-done     { background:#2e7d32; }
+.st-late     { background:#ef6c00; }
+.st-help     { background:#8e24aa; }
+.st-material { background:#6d4c41; }
+.st-blocked  { background:#c62828; }
+.st-canceled { background:#616161; text-decoration:line-through; }
+.prio-mark { font-size:12px; color:#777; width:100%; }
 
-  .under { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
-  .under-row { display:flex; align-items:center; gap:10px; }
+/* ==== ПОИСК ==== */
+.search-box { display:flex; gap:8px; margin-bottom:12px; }
+.search-box input { flex:1; padding:10px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; background:#fff; }
+.search-box input:focus { outline:2px solid #2e7d32; }
 
-  .busy-box { background:#fff; border-radius:12px; padding:16px; margin-top:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-    border:2px solid #90caf9; display:none; }
-  .busy-item { display:flex; justify-content:space-between; padding:6px 0; }
+.btn { padding:10px 18px; border:none; border-radius:8px; cursor:pointer; font-size:14px; margin-right:8px; margin-top:8px;
+transition: transform .15s, box-shadow .15s; }
+.btn:hover { transform: translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,.25); }
+.btn-blue { background:linear-gradient(180deg,#1565c0,#0d47a1); color:#fff; }
+.btn-gray { background:linear-gradient(180deg,#eceff1,#cfd8dc); color:#263238; }
+.btn-red { background:linear-gradient(180deg,#d32f2f,#9a1717); color:#fff; }
+.btn-green { background:linear-gradient(180deg,#2e7d32,#1b5e20); color:#fff; }
+.btn-dark { background:linear-gradient(180deg,#37474f,#263238); color:#fff; }
 
-  /* ==== ЧАТЫ: общий + личные ==== */
-  .chat-layout { display:flex; gap:12px; }
-  .chat-side { width:200px; background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-    border:2px solid #ffd54f; padding:8px; flex-shrink:0; }
-  .chat-side h4 { font-size:13px; color:#888; margin:6px 4px; }
-  .chat-side-item { padding:10px; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;
-    font-size:14px; transition:background .2s; }
-  .chat-side-item:hover { background:#fff8e1; }
-  .chat-side-item.active { background:#ffe8cc; font-weight:bold; }
-  .badge { display:inline-block; min-width:20px; text-align:center; padding:1px 6px;
-    background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
-  .chat-box { background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-    border:2px solid #ffd54f; display:flex; flex-direction:column; height:60vh; flex:1; min-width:0; }
-  .chat-title { padding:10px 14px; font-weight:bold; color:#b71c1c; border-bottom:2px solid #ffd54f; background:#fffdf5; }
-  .chat-msgs { flex:1; overflow-y:auto; padding:14px;
-    background: linear-gradient(180deg,#eaf2ff,#f7fbff); }
-  .msg { max-width:70%; padding:8px 12px; border-radius:14px; margin-bottom:8px; font-size:14px; }
-  .msg.me { background:linear-gradient(180deg,#1565c0,#0d47a1); color:#fff; margin-left:auto; }
-  .msg.other { background:#e3eaf3; color:#222; }
-  .chat-input { display:flex; border-top:2px solid #ffd54f; background:#fff; }
-  .chat-input input { flex:1; border:none; padding:12px; font-size:14px; outline:none; }
-  .chat-input button { border:none; background:linear-gradient(180deg,#d32f2f,#9a1717); color:#fff; padding:0 20px; cursor:pointer; font-size:18px; }
-  @media (max-width:560px){ .chat-side{ width:130px; } }
+.under { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+.under-row { display:flex; align-items:center; gap:10px; }
 
-  .link-item { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-    border-left:5px solid #2e7d32; transition:transform .15s; }
-  .link-item:hover { transform:translateX(3px); }
-  .link-item::before { content:"🔗 "; }
-  .link-item a { color:#1565c0; text-decoration:none; font-weight:bold; }
+/* ==== КАЛЕНДАРЬ ЗАНЯТОСТИ ==== */
+.cal-box { background:#fff; border-radius:12px; padding:16px; margin-top:12px;
+box-shadow:0 4px 14px rgba(0,0,0,.3); border:2px solid #90caf9; display:none; }
+.cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.cal-head b { font-size:16px; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal-dow { text-align:center; font-size:12px; color:#888; font-weight:bold; padding:4px 0; }
+.cal-cell { text-align:center; padding:8px 0; border-radius:6px; font-size:13px; cursor:pointer; }
+.cal-cell.empty { cursor:default; }
+.cal-cell.free { background:#e8f5e9; color:#2e7d32; }
+.cal-cell.busy { background:#ffebee; color:#c62828; font-weight:bold; }
+.cal-cell.free:hover { background:#c8e6c9; }
+.cal-cell.busy:hover { background:#ef9a9a; }
+.cal-legend { font-size:12px; color:#777; margin-top:8px; }
+.busy-item { display:flex; justify-content:space-between; padding:6px 0; }
 
-  .holiday { margin-top:18px; border-radius:12px; padding:16px; text-align:center; font-size:16px;
-    background: linear-gradient(160deg,#fff3e0,#ffe0b2);
-    border:2px solid #ff9800; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  .holiday::before { content:"🔔 "; font-size:20px; }
-  .holiday b { font-size:20px; color:#e65100; }
-  .countdown { margin-top:6px; font-size:15px; color:#5d4037; font-weight:bold; }
-  .save-hint { font-size:13px; color:#b3e5fc; margin-top:6px; }
+/* ==== ФОТООТЧЁТ ==== */
+.photo-strip { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.photo-strip img { width:80px; height:80px; object-fit:cover; border-radius:8px; border:1px solid #ddd; cursor:pointer; margin:2px; }
+.photo-caption { font-size:12px; color:#777; margin-top:4px; }
 
-  /* ==== ИНДИКАТОР СВОБОДНОГО МЕСТА (внизу слева) ==== */
-  #storage-indicator {
-    position:fixed; left:10px; bottom:10px; z-index:160;
-    background:rgba(11,30,63,.85); color:#fff;
-    padding:6px 12px; border-radius:20px; font-size:12px;
-    border:1px solid rgba(255,255,255,.25);
-    box-shadow:0 2px 8px rgba(0,0,0,.4);
-    pointer-events:none;
-  }
-  #storage-indicator.warn { background:rgba(183,28,28,.9); }
-  #storage-indicator.ok   { background:rgba(27,94,32,.9); }
+/* ==== ЧАТЫ: общий + личные ==== */
+.chat-layout { display:flex; gap:12px; }
+.chat-side { width:200px; background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+border:2px solid #ffd54f; padding:8px; flex-shrink:0; }
+.chat-side h4 { font-size:13px; color:#888; margin:6px 4px; }
+.chat-side-item { padding:10px; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;
+font-size:14px; transition:background .2s; }
+.chat-side-item:hover { background:#fff8e1; }
+.chat-side-item.active { background:#ffe8cc; font-weight:bold; }
+.badge { display:inline-block; min-width:20px; text-align:center; padding:1px 6px;
+background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
+.chat-box { background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+border:2px solid #ffd54f; display:flex; flex-direction:column; height:60vh; flex:1; min-width:0; }
+.chat-title { padding:10px 14px; font-weight:bold; color:#b71c1c; border-bottom:2px solid #ffd54f; background:#fffdf5; }
+.chat-msgs { flex:1; overflow-y:auto; padding:14px;
+background: linear-gradient(180deg,#eaf2ff,#f7fbff); }
+.msg { max-width:70%; padding:8px 12px; border-radius:14px; margin-bottom:8px; font-size:14px; }
+.msg.me { background:linear-gradient(180deg,#1565c0,#0d47a1); color:#fff; margin-left:auto; }
+.msg.other { background:#e3eaf3; color:#222; }
+.chat-input { display:flex; border-top:2px solid #ffd54f; background:#fff; }
+.chat-input input { flex:1; border:none; padding:12px; font-size:14px; outline:none; }
+.chat-input button { border:none; background:linear-gradient(180deg,#d32f2f,#9a1717); color:#fff; padding:0 20px; cursor:pointer; font-size:18px; }
+@media (max-width:560px){ .chat-side{ width:130px; } }
 
-  /* ==== ПАНЕЛЬ БОССА ==== */
-  .boss-form { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-    margin-bottom:16px; border-top:4px solid #2e7d32; }
-  .boss-form h3 { margin-bottom:10px; color:#1b5e20; }
-  .boss-form h3::before { content:"🎄 "; }
-  .boss-form input, .boss-form select, .boss-form textarea {
-    width:100%; padding:9px; margin-bottom:8px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; background:#f7fbff; }
-  .boss-form input:focus, .boss-form select:focus, .boss-form textarea:focus { outline:2px solid #2e7d32; }
-  .boss-list-item { background:#f7fbff; border-radius:10px; padding:12px 16px; margin-bottom:8px;
-    border:1px solid #dde7f5; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
-  .boss-list-item:hover { background:#fff8e1; }
-  .staff-card { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 3px 10px rgba(0,0,0,.25);
-    border:1px solid #e0d5c0; }
-  .staff-card h4 { margin-bottom:6px; color:#5d4037; }
-  .staff-card h4::before { content:"🧑‍🎄 "; }
-  .genboss-form { border-top:4px solid #f9a825; }
-  .genboss-form h3 { color:#e65100; }
-  .genboss-form h3::before { content:"👑 "; }
+.link-item { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+border-left:5px solid #2e7d32; transition:transform .15s; }
+.link-item:hover { transform:translateX(3px); }
+.link-item::before { content:"🔗 "; }
+.link-item a { color:#1565c0; text-decoration:none; font-weight:bold; }
 
-  /* ==== ВЫПОЛНЕННАЯ РАБОТА ==== */
-  .done-box { margin-top:16px; border-radius:12px; padding:16px;
-    background: linear-gradient(160deg,#e8f5e9,#c8e6c9);
-    border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  .done-box h3 { margin-bottom:8px; color:#1b5e20; }
-  .done-box h3::before { content:"🏅 "; }
-  .done-item { padding:5px 0; border-bottom:1px solid #a5d6a7; font-size:14px; color:#1b3a1e; }
+.holiday { margin-top:18px; border-radius:12px; padding:16px; text-align:center; font-size:16px;
+background: linear-gradient(160deg,#fff3e0,#ffe0b2);
+border:2px solid #ff9800; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+.holiday::before { content:"🔔 "; font-size:20px; }
+.holiday b { font-size:20px; color:#e65100; }
+.countdown { margin-top:6px; font-size:15px; color:#5d4037; font-weight:bold; }
+.save-hint { font-size:13px; color:#b3e5fc; margin-top:6px; }
+
+/* ==== ИНДИКАТОР СВОБОДНОГО МЕСТА (внизу слева) ==== */
+#storage-indicator {
+position:fixed; left:10px; bottom:10px; z-index:160;
+background:rgba(11,30,63,.85); color:#fff;
+padding:6px 12px; border-radius:20px; font-size:12px;
+border:1px solid rgba(255,255,255,.25);
+box-shadow:0 2px 8px rgba(0,0,0,.4);
+pointer-events:none;
+}
+#storage-indicator.warn { background:rgba(183,28,28,.9); }
+#storage-indicator.ok { background:rgba(27,94,32,.9); }
+
+/* ==== ПАНЕЛЬ БОССА ==== */
+.boss-form { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+margin-bottom:16px; border-top:4px solid #2e7d32; }
+.boss-form h3 { margin-bottom:10px; color:#1b5e20; }
+.boss-form h3::before { content:"🎄 "; }
+.boss-form input, .boss-form select, .boss-form textarea {
+width:100%; padding:9px; margin-bottom:8px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; background:#f7fbff; }
+.boss-form input:focus, .boss-form select:focus, .boss-form textarea:focus { outline:2px solid #2e7d32; }
+.boss-list-item { background:#f7fbff; border-radius:10px; padding:12px 16px; margin-bottom:8px;
+border:1px solid #dde7f5; display:flex; justify-content:space-between; align-items:center; cursor:pointer; flex-wrap:wrap; gap:6px; }
+.boss-list-item:hover { background:#fff8e1; }
+.staff-card { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 3px 10px rgba(0,0,0,.25);
+border:1px solid #e0d5c0; }
+.staff-card h4 { margin-bottom:6px; color:#5d4037; }
+.staff-card h4::before { content:"🧑‍🎄 "; }
+.genboss-form { border-top:4px solid #f9a825; }
+.genboss-form h3 { color:#e65100; }
+.genboss-form h3::before { content:"👑 "; }
+
+/* ==== ВЫПОЛНЕННАЯ РАБОТА ==== */
+.done-box { margin-top:16px; border-radius:12px; padding:16px;
+background: linear-gradient(160deg,#e8f5e9,#c8e6c9);
+border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+.done-box h3 { margin-bottom:8px; color:#1b5e20; }
+.done-box h3::before { content:"🏅 "; }
+.done-item { padding:5px 0; border-bottom:1px solid #a5d6a7; font-size:14px; color:#1b3a1e; }
 </style>
 </head>
 <body>
@@ -166,196 +201,229 @@
 
 <!-- ===== ЭКРАН ВХОДА ===== -->
 <div class="login-screen" id="login-screen">
-  <div class="login-card">
-    <h2>Вход</h2>
-    <div class="login-err" id="login-err"></div>
-    <input type="text" id="in-login" placeholder="Логин или почта">
-    <input type="password" id="in-pass" placeholder="Пароль">
-    <button class="btn btn-blue" onclick="doLogin()">Войти</button>
-  </div>
+<div class="login-card">
+<h2>Вход</h2>
+<div class="login-err" id="login-err"></div>
+<input type="text" id="in-login" placeholder="Логин или почта">
+<input type="password" id="in-pass" placeholder="Пароль">
+<button class="btn btn-blue" onclick="doLogin()">Войти</button>
+</div>
 </div>
 
 <!-- ===== САЙТ ===== -->
 <div id="app" style="display:none;">
-  <div class="header">
-    <a href="1.html"><button class="btn-top">Темперамент</button></a>
-    <button class="btn-top" id="snow-btn" onclick="toggleSnow()">❄ Снег: вкл</button>
-    <div class="account" id="account" onclick="logout()"></div>
-  </div>
+<div class="header">
+<a href="1.html"><button class="btn-top">Темперамент</button></a>
+<button class="btn-top" id="snow-btn" onclick="toggleSnow()">❄ Снег: вкл</button>
+<div class="account" id="account" onclick="logout()"></div>
+</div>
 
-  <div class="tabs" id="tabs">
-    <div class="tab active" data-page="page-tasks">Задания</div>
-    <div class="tab" data-page="page-chats">Чаты <span id="tab-badge" class="tab-badge" style="display:none">0</span></div>
-    <div class="tab" data-page="page-links">Ссылки</div>
-    <div class="tab" data-page="page-boss" id="tab-boss" style="display:none;">Босс</div>
-  </div>
+<div class="tabs" id="tabs">
+<div class="tab active" data-page="page-tasks">Задания</div>
+<div class="tab" data-page="page-chats">Чаты <span id="tab-badge" class="tab-badge" style="display:none">0</span></div>
+<div class="tab" data-page="page-links">Ссылки</div>
+<div class="tab" data-page="page-boss" id="tab-boss" style="display:none;">Босс</div>
+</div>
 
-  <!-- ВКЛАДКА 1: ЗАДАНИЯ -->
-  <div class="page active" id="page-tasks">
-    <div class="task-window">
-      <div id="task-list"></div>
-      <div class="task-detail" id="task-detail" style="display:none;">
-        <h3 id="d-title"></h3>
-        <p id="d-desc"></p>
-        <div class="meta">С: <span id="d-from"></span></div>
-        <div class="meta">До: <span id="d-to"></span> &nbsp;|&nbsp; Важность: <b id="d-priority"></b></div>
-        <div class="meta">Рейтинг работы: <b id="d-rating"></b></div>
-        <label><input type="checkbox" id="d-done"> Выполнено</label><br>
-        <button class="btn btn-red" onclick="cancelTask()">Не могу</button>
-        <button class="btn btn-gray" onclick="backToList()">Назад</button>
-      </div>
-    </div>
+<!-- ВКЛАДКА 1: ЗАДАНИЯ -->
+<div class="page active" id="page-tasks">
+<div class="search-box">
+<input type="text" id="task-filter" placeholder="Поиск по заданиям..." oninput="renderList()">
+<button class="btn btn-gray" id="only-mine-btn" style="margin:0;" onclick="toggleOnlyMine()">Только мои: выкл</button>
+</div>
 
-    <button class="btn btn-blue" style="margin-top:16px;" onclick="toggleBusy()">Дни занятости</button>
-    <button class="btn btn-gray" onclick="refreshAll()">Обновить</button>
-    <div class="save-hint" id="save-hint"></div>
+<div class="task-window">
+<div id="task-list"></div>
+<div class="task-detail" id="task-detail" style="display:none;">
+<h3 id="d-title"></h3>
+<p id="d-desc"></p>
+<div class="meta">С: <span id="d-from"></span></div>
+<div class="meta">До: <span id="d-to"></span> &nbsp;|&nbsp; Дедлайн: <b id="d-deadline"></b></div>
+<div class="meta">Важность: <b id="d-priority"></b></div>
+<div class="meta">Рейтинг работы: <b id="d-rating"></b></div>
 
-    <div class="busy-box" id="busy-box">
-      <b>Дни, когда вы не сможете работать:</b><br>
-      <input type="date" id="busy-date">
-      <button class="btn btn-green" onclick="addBusy()">Добавить</button>
-      <div id="busy-list"></div>
-    </div>
+<label>Статус:<br>
+<select id="d-status" onchange="changeStatus()" style="padding:8px; border:1px solid #b0c4de; border-radius:8px; margin-top:4px;"></select>
+</label>
 
-    <div class="under">
-      <div class="under-row">
-        <b>Лента</b>
-        <button class="btn btn-blue" onclick="openLenta()">Открыть ленту</button>
-      </div>
-      <div class="under-row">
-        <button class="btn btn-gray" onclick="window.location.href='mailto:'+URLS.reviews_email">Написать отзыв</button>
-      </div>
-      <div class="under-row">
-        <button class="btn btn-blue" onclick="window.open(URLS.second_site)">Перейти на сайт</button>
-      </div>
-      <div class="holiday">
-        До праздника: <b id="h-name"></b>
-        <div class="countdown" id="countdown"></div>
-      </div>
-    </div>
+<div style="margin-top:10px;">
+<b>Фотоотчёт:</b><br>
+<input type="file" id="d-photo" accept="image/*" multiple onchange="addPhotos(this)" style="margin-top:6px;">
+<div class="photo-strip" id="d-photos"></div>
+</div>
 
-    <div class="done-box" id="done-box">
-      <h3>Выполненная работа</h3>
-      <div id="done-list"></div>
-    </div>
-  </div>
+<button class="btn btn-red" onclick="cancelTask()">Не могу</button>
+<button class="btn btn-gray" onclick="backToList()">Назад</button>
+</div>
+</div>
 
-  <!-- ВКЛАДКА 2: ЧАТЫ -->
-  <div class="page" id="page-chats">
-    <div class="chat-layout">
-      <div class="chat-side">
-        <h4>Список чатов</h4>
-        <div class="chat-side-item active" id="side-general" onclick="openChatView('__general__')">
-          <span>Общий чат</span><span id="badge-general"></span>
-        </div>
-        <h4>Личные чаты</h4>
-        <div id="dm-list"></div>
-      </div>
-      <div class="chat-box">
-        <div class="chat-title" id="chat-title">Общий чат</div>
-        <div class="chat-msgs" id="chat-msgs"></div>
-        <div class="chat-input">
-          <input type="text" id="chat-text" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
-          <button onclick="sendMsg()">➤</button>
-        </div>
-      </div>
-    </div>
-  </div>
+<button class="btn btn-blue" style="margin-top:16px;" onclick="toggleCal()">Календарь занятости</button>
+<button class="btn btn-gray" onclick="refreshAll()">Обновить</button>
+<div class="save-hint" id="save-hint"></div>
 
-  <!-- ВКЛАДКА 3: ССЫЛКИ -->
-  <div class="page" id="page-links">
-    <div class="boss-form" id="links-form" style="display:none;">
-      <h3>Добавить ссылку</h3>
-      <input id="f-link-name" placeholder="Название ссылки (например: Лента новостей)">
-      <input id="f-link-url" placeholder="Адрес (например: https://example.com)">
-      <button class="btn btn-green" onclick="addLink()">Добавить</button>
-      <div class="meta">Ссылка сразу появится у всех сотрудников.</div>
-    </div>
+<div class="cal-box" id="cal-box">
+<div class="cal-head">
+<button class="btn btn-gray" style="margin:0; padding:6px 12px;" onclick="shiftMonth(-1)">←</button>
+<b id="cal-label"></b>
+<button class="btn btn-gray" style="margin:0; padding:6px 12px;" onclick="shiftMonth(1)">→</button>
+</div>
+<div class="cal-grid" id="cal-grid"></div>
+<div class="cal-legend">Зелёный — свободен, красный — не смогу работать. Клик по дню переключает.</div>
+<div id="busy-list"></div>
+</div>
 
-    <div id="links-list"></div>
-  </div>
+<div class="under">
+<div class="under-row">
+<b>Лента</b>
+<button class="btn btn-blue" onclick="openLenta()">Открыть ленту</button>
+</div>
+<div class="under-row">
+<button class="btn btn-gray" onclick="window.location.href='mailto:'+URLS.reviews_email">Написать отзыв</button>
+</div>
+<div class="under-row">
+<button class="btn btn-blue" onclick="window.open(URLS.second_site)">Перейти на сайт</button>
+</div>
+<div class="holiday">
+До праздника: <b id="h-name"></b>
+<div class="countdown" id="countdown"></div>
+</div>
+</div>
 
-  <!-- ВКЛАДКА 4: БОСС -->
-  <div class="page" id="page-boss">
-    <div class="boss-form">
-      <h3 id="boss-form-title">Добавить задание</h3>
-      <select id="f-worker"></select>
-      <input id="f-title" placeholder="Название работы">
-      <textarea id="f-desc" rows="3" placeholder="Описание"></textarea>
-      <div style="display:flex; gap:8px;">
-        <input type="date" id="f-from" style="flex:1;">
-        <input type="date" id="f-to" style="flex:1;">
-      </div>
-      <select id="f-priority">
-        <option>Не важно</option><option>Чуть важнее</option><option>Важнее</option>
-        <option>Очень важно</option><option>Обязательно</option>
-      </select>
-      <input type="number" id="f-rating" min="1" max="5" placeholder="Рейтинг работы (1–5)">
-      <button class="btn btn-green" onclick="saveBossTask()">Сохранить задание</button>
-      <button class="btn btn-gray" onclick="clearBossForm()">Очистить</button>
-    </div>
+<div class="done-box" id="done-box">
+<h3>Выполненная работа</h3>
+<div id="done-list"></div>
+</div>
+</div>
 
-    <div class="boss-form">
-      <h3>Все задания</h3>
-      <div id="boss-tasks"></div>
-    </div>
+<!-- ВКЛАДКА 2: ЧАТЫ -->
+<div class="page" id="page-chats">
+<div class="chat-layout">
+<div class="chat-side">
+<h4>Список чатов</h4>
+<div class="chat-side-item active" id="side-general" onclick="openChatView('__general__')">
+<span>Общий чат</span><span id="badge-general"></span>
+</div>
+<h4>Личные чаты</h4>
+<div id="dm-list"></div>
+</div>
+<div class="chat-box">
+<div class="chat-title" id="chat-title">Общий чат</div>
+<div class="chat-msgs" id="chat-msgs"></div>
+<div class="chat-input">
+<input type="text" id="chat-text" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
+<button onclick="sendMsg()">➤</button>
+</div>
+</div>
+</div>
+</div>
 
-    <div class="boss-form">
-      <h3>Сотрудники: статусы и дни занятости</h3>
-      <div id="boss-staff"></div>
-    </div>
+<!-- ВКЛАДКА 3: ССЫЛКИ -->
+<div class="page" id="page-links">
+<div class="boss-form" id="links-form" style="display:none;">
+<h3>Добавить ссылку</h3>
+<input id="f-link-name" placeholder="Название ссылки (например: Лента новостей)">
+<input id="f-link-url" placeholder="Адрес (например: https://example.com)">
+<button class="btn btn-green" onclick="addLink()">Добавить</button>
+<div class="meta">Ссылка сразу появится у всех сотрудников.</div>
+</div>
 
-    <div class="boss-form">
-      <h3>Праздники</h3>
-      <input id="f-hol-name" placeholder="Название праздника (например: Новый год)">
-      <input type="date" id="f-hol-date">
-      <button class="btn btn-green" onclick="addHoliday()">Добавить праздник</button>
-      <div id="holidays-list" style="margin-top:8px;"></div>
-    </div>
+<div id="links-list"></div>
+</div>
 
-    <div class="boss-form">
-      <h3>Адрес ленты</h3>
-      <input id="f-lenta" placeholder="https://... — куда ведёт кнопка «Открыть ленту»">
-      <button class="btn btn-green" onclick="saveLenta()">Сохранить адрес ленты</button>
-      <div class="meta">Сейчас: <b id="lenta-current" style="color:#1565c0"></b></div>
-    </div>
+<!-- ВКЛАДКА 4: БОСС -->
+<div class="page" id="page-boss">
+<div class="boss-form">
+<h3 id="boss-form-title">Добавить задание</h3>
+<select id="f-worker"></select>
+<input id="f-title" placeholder="Название работы">
+<textarea id="f-desc" rows="3" placeholder="Описание"></textarea>
+<div style="display:flex; gap:8px;">
+<input type="date" id="f-from" style="flex:1;">
+<input type="date" id="f-to" style="flex:1;">
+</div>
+<select id="f-priority">
+<option value="1">1 — Не важно</option>
+<option value="2">2 — Чуть важнее</option>
+<option value="3" selected>3 — Важнее</option>
+<option value="4">4 — Очень важно</option>
+<option value="5">5 — Обязательно</option>
+</select>
+<input type="date" id="f-deadline">
+<input type="number" id="f-rating" min="1" max="5" placeholder="Рейтинг работы (1–5)">
+<button class="btn btn-green" onclick="saveBossTask()">Сохранить задание</button>
+<button class="btn btn-gray" onclick="clearBossForm()">Очистить</button>
+</div>
 
-    <div class="boss-form">
-      <h3>Чат и память</h3>
-      <button class="btn btn-red" onclick="clearChat()">🗑 Очистить общий чат</button>
-      <div class="meta">Автоочистка по памяти: когда свободного места остаётся меньше <b>10 КБ</b>, старые сообщения удаляются сами (сначала из общего чата, потом из личных). Если память кончилась совсем — чаты очищаются полностью.</div>
-      <div class="meta" style="margin-top:4px">Лимит хранилища jsonbox: <b>1 МБ (1024 КБ)</b>.</div>
-    </div>
+<div class="boss-form">
+<h3>Все задания</h3>
+<div style="margin-bottom:8px;">
+<input type="text" id="boss-search" placeholder="Поиск по заданиям..." style="width:100%; padding:9px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; background:#f7fbff;" oninput="renderBoss()">
+</div>
+<div id="boss-tasks"></div>
+</div>
 
-    <div class="boss-form genboss-form" id="genboss-panel" style="display:none;">
-      <h3>Управление сотрудниками (только генбосс)</h3>
-      <div class="meta">Здесь можно назначать и снимать боссов и удалять работников.</div>
-      <div id="genboss-accounts"></div>
-    </div>
-  </div>
+<div class="boss-form">
+<h3>Отчёт</h3>
+<button class="btn btn-dark" onclick="exportCSV()">Выгрузить отчёт (CSV)</button>
+<div class="meta">Файл откроется в Excel: столбцы через «;», русские буквы сохраняются.</div>
+</div>
+
+<div class="boss-form">
+<h3>Сотрудники: статусы и дни занятости</h3>
+<div id="boss-staff"></div>
+</div>
+
+<div class="boss-form">
+<h3>Праздники</h3>
+<input id="f-hol-name" placeholder="Название праздника (например: Новый год)">
+<input type="date" id="f-hol-date">
+<button class="btn btn-green" onclick="addHoliday()">Добавить праздник</button>
+<div id="holidays-list" style="margin-top:8px;"></div>
+</div>
+
+<div class="boss-form">
+<h3>Адрес ленты</h3>
+<input id="f-lenta" placeholder="https://... — куда ведёт кнопка «Открыть ленту»">
+<button class="btn btn-green" onclick="saveLenta()">Сохранить адрес ленты</button>
+<div class="meta">Сейчас: <b id="lenta-current" style="color:#1565c0"></b></div>
+</div>
+
+<div class="boss-form">
+<h3>Чат и память</h3>
+<button class="btn btn-red" onclick="clearChat()">🗑 Очистить общий чат</button>
+<div class="meta">Автоочистка по памяти: когда свободного места остаётся меньше <b>10 КБ</b>, удаляются сначала старые сообщения чатов, затем старые фото из фотоотчётов. Если память кончилась совсем — чаты очищаются полностью.</div>
+<div class="meta" style="margin-top:4px">Лимит хранилища jsonbox: <b>1 МБ (1024 КБ)</b>.</div>
+</div>
+
+<div class="boss-form genboss-form" id="genboss-panel" style="display:none;">
+<h3>Управление сотрудниками (только генбосс)</h3>
+<div class="meta">Здесь можно назначать и снимать боссов и удалять работников.</div>
+<div id="genboss-accounts"></div>
+</div>
+</div>
 </div>
 
 <script>
- // ===== НАСТРОЙКИ JSONBOX =====
-const JB_URL   = "https://jsonbox.ru/api.php";
-const JB_KEY   = "4539e919f8dfa89e141a43aebecbdbfc";
+// ===== НАСТРОЙКИ JSONBOX (без изменений) =====
+const JB_URL = "https://jsonbox.ru/api.php";
+const JB_KEY = "4539e919f8dfa89e141a43aebecbdbfc";
 const JB_KEYRO = "ro_b8227e2ce120e8099b0e0fcd65ac7100";
 
-const DISK_DATA  = "data";
+const DISK_DATA = "data";
 const DISK_STATE = "state";
 
 // ===== ПАМЯТЬ =====
 // Предел хранилища jsonbox: 1 МБ = 1024 КБ = 1 048 576 байтов
-const SIZE_LIMIT  = 1048576;
-const SAFE_MARGIN = 10240;                       // 10 КБ: порог автоочистки
-const ENCODER = new TextEncoder();               // даёт байты UTF-8, как на сервере
+const SIZE_LIMIT = 1048576;
+const SAFE_MARGIN = 10240; // 10 КБ: порог автоочистки
+const ENCODER = new TextEncoder();
 
-let sizeLimit = SIZE_LIMIT;                      // фиксированный лимит
+let sizeLimit = SIZE_LIMIT;
 
 // ---------- ГЛОБАЛЬНЫЕ ДАННЫЕ ----------
-let DATA  = null;
+let DATA = null;
 let STATE = null;
-let user  = null;
+let user = null;
 let editingTaskId = null;
 let saveTimer = null;
 let URLS = {};
@@ -363,6 +431,13 @@ let URLS = {};
 let savingNow = false;
 let pendingSave = false;
 let dirtyStatusIds = new Set();
+
+// фильтры заданий
+let onlyMine = false;
+let openTaskId = null;
+
+// календарь
+let calBase = new Date();
 
 // чаты
 let currentChat = '__general__';
@@ -372,932 +447,1086 @@ let beepCtx = null;
 const BASE_TITLE = document.title;
 
 // ---------- РОЛИ ----------
-const isBoss    = u => u && (u.role === 'boss' || u.role === 'genboss');
+const isBoss = u => u && (u.role === 'boss' || u.role === 'genboss');
 const isGenBoss = u => u && u.role === 'genboss';
 
-// ---------- JSONBOX: ЧТЕНИЕ И ЗАПИСЬ ----------
+// ---------- JSONBOX: ЧТЕНИЕ И ЗАПИЬ ----------
 async function jbGet(key){
-  const r = await fetch(JB_URL + "?action=get",
-    { headers: { Authorization: "Bearer " + key } });
-  if (!r.ok) return null;
-  const j = await r.json();
-  return (j && j.data) || null;
+const r = await fetch(JB_URL + "?action=get",
+{ headers: { Authorization: "Bearer " + key } });
+if (!r.ok) return null;
+const j = await r.json();
+return (j && j.data) || null;
 }
 
 async function diskRead(file){
-  const doc = await jbGet(JB_KEYRO);
-  return doc && doc[file] !== undefined ? doc[file] : null;
+const doc = await jbGet(JB_KEYRO);
+return doc && doc[file] !== undefined ? doc[file] : null;
 }
 
 async function diskWrite(file, obj){
-  const doc = (await jbGet(JB_KEY)) || {};
-  doc[file] = obj;
-  const r = await fetch(JB_URL + "?action=store", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + JB_KEY },
-    body: JSON.stringify({ data: doc })
-  });
-  return r.ok;
+const doc = (await jbGet(JB_KEY)) || {};
+doc[file] = obj;
+const r = await fetch(JB_URL + "?action=store", {
+method: "POST",
+headers: { "Content-Type": "application/json", Authorization: "Bearer " + JB_KEY },
+body: JSON.stringify({ data: doc })
+});
+return r.ok;
 }
 
 // ================================================================
-//  ПАМЯТЬ: точный подсчёт байтов + счётчик + автоочистка
-//  Русские буквы — 2 байта, латиница/цифры — 1, эмодзи — 4.
+// ПАМЯТЬ: точный подсчёт байтов + счётчик + автоочистка
+// Русские буквы — 2 байта, латиница/цифры — 1, эмодзи — 4.
 // ================================================================
 function bytesOf(str){
-  return ENCODER.encode(str).length;             // реальное число байтов UTF-8
+return ENCODER.encode(str).length; // реальное число байтов UTF-8
 }
 function usedBytes(){
-  try {
-    return bytesOf(JSON.stringify(DATA || {}) + JSON.stringify(STATE || {}));
-  } catch(e){ return 0; }
+try {
+return bytesOf(JSON.stringify(DATA || {}) + JSON.stringify(STATE || {}));
+} catch(e){ return 0; }
 }
 function storageFree(){
-  return Math.max(0, sizeLimit - usedBytes());
+return Math.max(0, sizeLimit - usedBytes());
 }
 function fmtBytes(b){
-  if (b >= 1048576) return (b / 1048576).toFixed(2) + ' МБ';
-  return Math.round(b / 1024) + ' КБ';
+if (b >= 1048576) return (b / 1048576).toFixed(2) + ' МБ';
+return Math.round(b / 1024) + ' КБ';
 }
 
 // обновление счётчика внизу слева — у всех пользователей
 function updateStorageIndicator(){
-  const el = document.getElementById('storage-indicator');
-  if (!el) return;
-  const used = usedBytes(), free = storageFree();
-  el.textContent = '💾 занято: ' + fmtBytes(used)
-    + ' · свободно: ' + fmtBytes(free)
-    + ' из ' + fmtBytes(sizeLimit);
-  el.classList.remove('warn', 'ok');
-  if (free < SAFE_MARGIN)          el.classList.add('warn');
-  else if (free > SAFE_MARGIN * 3) el.classList.add('ok');
+const el = document.getElementById('storage-indicator');
+if (!el) return;
+const used = usedBytes(), free = storageFree();
+el.textContent = '💾 занято: ' + fmtBytes(used)
++ ' · свободно: ' + fmtBytes(free)
++ ' из ' + fmtBytes(sizeLimit);
+el.classList.remove('warn', 'ok');
+if (free < SAFE_MARGIN) el.classList.add('warn');
+else if (free > SAFE_MARGIN * 3) el.classList.add('ok');
 }
 
-// мягкая очистка: удаляем старые сообщения, пока не освободится SAFE_MARGIN
-// порядок: сначала общий чат (от старых), затем личные (от старых)
+// мягкая очистка: сначала старые сообщения чатов, затем старые фото
 function trimState(){
-  let guard = 100000; // предохранитель от вечного цикла
-  while (storageFree() < SAFE_MARGIN && guard-- > 0) {
-    let removed = false;
-    if (STATE.chat && STATE.chat.length) { STATE.chat.shift(); removed = true; }
-    if (removed) continue;
-    let oldestKey = null, oldestT = Infinity;
-    for (const k of Object.keys(STATE.dm || {})) {
-      const arr = STATE.dm[k];
-      if (arr && arr.length) {
-        const t = arr[0].t || 0;
-        if (t < oldestT) { oldestT = t; oldestKey = k; }
-      }
-    }
-    if (oldestKey) { STATE.dm[oldestKey].shift(); removed = true; }
-    if (removed) continue;
-    break; // удалять больше нечего
-  }
-  // подгоняем счётчики «прочитано» под новые длины
-  if (STATE.read) {
-    Object.keys(STATE.read).forEach(lg => {
-      const r = STATE.read[lg];
-      if (r.general > (STATE.chat || []).length) r.general = (STATE.chat || []).length;
-      Object.keys(r.dm || {}).forEach(peer => {
-        const key = [lg, peer].sort().join('|');
-        const len = ((STATE.dm || {})[key] || []).length;
-        if (r.dm[peer] > len) r.dm[peer] = len;
-      });
-    });
-  }
+let guard = 100000; // предохранитель от вечного цикла
+while (storageFree() < SAFE_MARGIN && guard-- > 0) {
+let removed = false;
+if (STATE.chat && STATE.chat.length) { STATE.chat.shift(); removed = true; }
+if (removed) continue;
+let oldestKey = null, oldestT = Infinity;
+for (const k of Object.keys(STATE.dm || {})) {
+const arr = STATE.dm[k];
+if (arr && arr.length) {
+const t = arr[0].t || 0;
+if (t < oldestT) { oldestT = t; oldestKey = k; }
+}
+}
+if (oldestKey) { STATE.dm[oldestKey].shift(); removed = true; }
+if (removed) continue;
+if (trimOldestPhoto()) continue; // чаты кончились — жертвуем самые старые фото
+break; // удалять больше нечего
+}
+// подгоняем счётчики «прочитано» под новые длины
+if (STATE.read) {
+Object.keys(STATE.read).forEach(lg => {
+const r = STATE.read[lg];
+if (r.general > (STATE.chat || []).length) r.general = (STATE.chat || []).length;
+Object.keys(r.dm || {}).forEach(peer => {
+const key = [lg, peer].sort().join('|');
+const len = ((STATE.dm || {})[key] || []).length;
+if (r.dm[peer] > len) r.dm[peer] = len;
+});
+});
+}
+}
+
+function trimOldestPhoto(){
+const entries = [];
+if (STATE.statuses) Object.keys(STATE.statuses).forEach(id => {
+const photos = STATE.statuses[id].photos || [];
+photos.forEach((p, i) => entries.push({ id, i, t: Date.parse(p.date || '') || 0 }));
+});
+if (!entries.length) return false;
+entries.sort((a,b) => a.t - b.t);
+const e = entries[0];
+const arr = STATE.statuses[e.id].photos;
+arr.splice(e.i, 1);
+if (!arr.length) delete STATE.statuses[e.id].photos;
+return true;
 }
 
 // полная очистка чатов при переполнении памяти
 function fullClearChats(){
-  STATE.chat = [];
-  STATE.dm = {};
-  if (STATE.read) {
-    Object.keys(STATE.read).forEach(lg => {
-      STATE.read[lg].general = 0;
-      STATE.read[lg].dm = {};
-    });
-  }
+STATE.chat = [];
+STATE.dm = {};
+if (STATE.read) {
+Object.keys(STATE.read).forEach(lg => {
+STATE.read[lg].general = 0;
+STATE.read[lg].dm = {};
+});
+}
 }
 
 // ================================================================
-//  СЛИЯНИЕ СОСТОЯНИЙ (защита от «сами удаляются»)
+// СЛИЯНИЕ СОСТОЯНИЙ (защита от «сами удаляются»)
 // ================================================================
 function msgKey(m){
-  return (m.who||'') + '|' + (m.name||'') + '|' + (m.text||'') + '|' + (m.t||'');
+return (m.who||'') + '|' + (m.name||'') + '|' + (m.text||'') + '|' + (m.t||'');
 }
 function mergeMsgs(a, b){
-  const seen = new Set(), out = [];
-  [...(a||[]), ...(b||[])].forEach(m => {
-    const k = msgKey(m);
-    if (seen.has(k)) return;
-    seen.add(k); out.push(m);
-  });
-  out.sort((x, y) => (x.t || 0) - (y.t || 0));
-  return out;
+const seen = new Set(), out = [];
+[...(a||[]), ...(b||[])].forEach(m => {
+const k = msgKey(m);
+if (seen.has(k)) return;
+seen.add(k); out.push(m);
+});
+out.sort((x, y) => (x.t || 0) - (y.t || 0));
+return out;
 }
 function mergeState(server, local){
-  server = server || {}; local = local || {};
-  const out = {};
-  out.statuses = Object.assign({}, server.statuses || {});
-  dirtyStatusIds.forEach(id => {
-    if (local.statuses && local.statuses[id] !== undefined) out.statuses[id] = local.statuses[id];
-  });
-  out.busyDays = Object.assign({}, server.busyDays || {});
-  if (local.busyDays && user && local.busyDays[user.login]) out.busyDays[user.login] = local.busyDays[user.login];
-  out.chat = mergeMsgs(server.chat, local.chat);
-  out.dm = {};
-  const keys = new Set([...Object.keys(server.dm || {}), ...Object.keys(local.dm || {})]);
-  keys.forEach(k => out.dm[k] = mergeMsgs(server.dm[k], local.dm[k]));
-  out.read = Object.assign({}, server.read || {});
-  if (user && local.read && local.read[user.login]) out.read[user.login] = local.read[user.login];
-  return out;
+server = server || {}; local = local || {};
+const out = {};
+out.statuses = Object.assign({}, server.statuses || {});
+dirtyStatusIds.forEach(id => {
+if (local.statuses && local.statuses[id] !== undefined) out.statuses[id] = local.statuses[id];
+});
+out.busyDays = Object.assign({}, server.busyDays || {});
+if (local.busyDays && user && local.busyDays[user.login]) out.busyDays[user.login] = local.busyDays[user.login];
+out.chat = mergeMsgs(server.chat, local.chat);
+out.dm = {};
+const keys = new Set([...Object.keys(server.dm || {}), ...Object.keys(local.dm || {})]);
+keys.forEach(k => out.dm[k] = mergeMsgs(server.dm[k], local.dm[k]));
+out.read = Object.assign({}, server.read || {});
+if (user && local.read && local.read[user.login]) out.read[user.login] = local.read[user.login];
+return out;
 }
 
 // ---------- ХЭШИРОВАНИЕ ПАРОЛЕЙ ----------
 async function hashPassword(pw){
-  const buf = await crypto.subtle.digest('SHA-256',
-    new TextEncoder().encode("smyk4salt::" + pw));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+const buf = await crypto.subtle.digest('SHA-256',
+new TextEncoder().encode("smyk4salt::" + pw));
+return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
 }
 
 // ---------- ВХОД ----------
 async function doLogin(){
-  const lg = document.getElementById('in-login').value.trim().toLowerCase();
-  const pw = document.getElementById('in-pass').value;
-  const acc = (DATA.accounts || []).find(a =>
-    a.login.toLowerCase() === lg || (a.email || '').toLowerCase() === lg);
-  if (!acc) { document.getElementById('login-err').textContent = 'Неверный логин или пароль'; return; }
-  const h = await hashPassword(pw);
-  if (acc.passwordHash !== h) {
-    document.getElementById('login-err').textContent = 'Неверный логин или пароль';
-    return;
-  }
-  user = acc;
-  localStorage.setItem('session', acc.login);
-  enterApp();
+const lg = document.getElementById('in-login').value.trim().toLowerCase();
+const pw = document.getElementById('in-pass').value;
+const acc = (DATA.accounts || []).find(a =>
+a.login.toLowerCase() === lg || (a.email || '').toLowerCase() === lg);
+if (!acc) { document.getElementById('login-err').textContent = 'Неверный логин или пароль'; return; }
+const h = await hashPassword(pw);
+if (acc.passwordHash !== h) {
+document.getElementById('login-err').textContent = 'Неверный логин или пароль';
+return;
+}
+user = acc;
+localStorage.setItem('session', acc.login);
+enterApp();
 }
 
 function logout(){
-  user = null;
-  localStorage.removeItem('session');
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
+user = null;
+localStorage.removeItem('session');
+document.getElementById('app').style.display = 'none';
+document.getElementById('login-screen').style.display = 'flex';
 }
 
 function enterApp(){
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  document.getElementById('account').textContent = user.name + ' · выйти';
-  document.getElementById('tab-boss').style.display = isBoss(user) ? 'block' : 'none';
-  document.getElementById('genboss-panel').style.display = isGenBoss(user) ? 'block' : 'none';
-  document.getElementById('links-form').style.display = isBoss(user) ? 'block' : 'none';
-  ensureRead();
-  currentChat = '__general__';
-  fillWorkerSelect();
-  renderAll();
+document.getElementById('login-screen').style.display = 'none';
+document.getElementById('app').style.display = 'block';
+document.getElementById('account').textContent = user.name + ' · выйти';
+document.getElementById('tab-boss').style.display = isBoss(user) ? 'block' : 'none';
+document.getElementById('genboss-panel').style.display = isGenBoss(user) ? 'block' : 'none';
+document.getElementById('links-form').style.display = isBoss(user) ? 'block' : 'none';
+ensureRead();
+currentChat = '__general__';
+fillWorkerSelect();
+renderAll();
 }
 
 // ---------- ВКЛАДКИ ----------
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
-  t.classList.add('active');
-  document.getElementById(t.dataset.page).classList.add('active');
-  if (t.dataset.page === 'page-chats') markRead();
+document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+t.classList.add('active');
+document.getElementById(t.dataset.page).classList.add('active');
+if (t.dataset.page === 'page-chats') markRead();
 });
 function chatsTabActive(){ return document.getElementById('page-chats').classList.contains('active'); }
 
-// ---------- ЗАДАНИЯ ----------
-function myTasks(){
-  if (isBoss(user)) return DATA.tasks;
-  return DATA.tasks.filter(t => t.worker === user.login && !isCanceled(t.id));
-}
+// ================================================================
+// СТАТУСЫ, ПРИОРИТЕТЫ, ДЕДЛАЙНЫ
+// ================================================================
+const STATUS_LABELS = {
+new: "Новая", in_progress: "В работе", done: "Готово",
+late: "Не успел", help: "Нужна помощь", no_materials: "Нет материалов",
+blocked: "Заблокировано"
+};
+const STATUS_CLASSES = {
+new: "st-new", in_progress: "st-progress", done: "st-done",
+late: "st-late", help: "st-help", no_materials: "st-material",
+blocked: "st-blocked", canceled: "st-canceled"
+};
+const PRIO_MAP = { "не важно":1, "чуть важнее":2, "важнее":3, "очень важно":4, "обязательно":5 };
+const PRIO_LABELS = { 1:"Не важно", 2:"Чуть важнее", 3:"Важнее", 4:"Очень важно", 5:"Обязательно" };
+
 function statusOf(id){ return (STATE && STATE.statuses && STATE.statuses[id]) || {done:false, canceled:false}; }
 function isCanceled(id){ return statusOf(id).canceled; }
-function isDone(id){ return statusOf(id).done; }
+function isDone(id){ const s = statusOf(id); return !!s.done || s.status === 'done'; }
+function statusKey(id){ const s = statusOf(id); return s.canceled ? "canceled" : (s.status || (s.done ? "done" : "new")); }
 function nameOf(login){ const a = (DATA.accounts||[]).find(x => x.login === login); return a ? a.name : login; }
+function prioNum(t){
+if (typeof t.priority === 'number') return t.priority;
+const v = PRIO_MAP[String(t.priority || '').toLowerCase()];
+return v || 1;
+}
+function prioLabel(t){ return PRIO_LABELS[prioNum(t)] || t.priority; }
+function deadlineOf(t){ return t.deadline || t.to || ''; }
 function canChangeStatus(taskId){
-  if (isBoss(user)) return true;
-  const t = (DATA.tasks || []).find(x => x.id === taskId);
-  return !!t && t.worker === user.login;
+if (isBoss(user)) return true;
+const t = (DATA.tasks || []).find(x => x.id === taskId);
+return !!t && t.worker === user.login;
+}
+function myTasks(){
+if (isBoss(user)) return DATA.tasks;
+return DATA.tasks.filter(t => t.worker === user.login && !isCanceled(t.id));
+}
+
+// фильтр + поиск + сортировка: сначала важнее, внутри одинаковой важности — по дедлайну
+function filteredTasks(){
+let list = myTasks().slice();
+if (onlyMine) list = list.filter(t => t.worker === user.login);
+const q = (document.getElementById('task-filter').value || '').toLowerCase().trim();
+if (q) list = list.filter(t =>
+(t.title || '').toLowerCase().includes(q) ||
+(t.desc || '').toLowerCase().includes(q) ||
+nameOf(t.worker).toLowerCase().includes(q));
+list.sort((a,b) => prioNum(b) - prioNum(a) || deadlineOf(a).localeCompare(deadlineOf(b)));
+return list;
+}
+
+function toggleOnlyMine(){
+onlyMine = !onlyMine;
+document.getElementById('only-mine-btn').textContent = 'Только мои: ' + (onlyMine ? 'вкл' : 'выкл');
+renderList();
+}
+
+function badgeHtml(id){
+const k = statusKey(id);
+const label = k === 'canceled' ? 'Отменено' : STATUS_LABELS[k];
+return `<span class="badge-status ${STATUS_CLASSES[k]}">${label}</span>`;
 }
 
 function renderList(){
-  const box = document.getElementById('task-list');
-  box.innerHTML = '';
-  const visible = myTasks().filter(t => !isCanceled(t.id));
-  if (visible.length === 0) box.innerHTML = '<div class="task-row">Заданий нет</div>';
-  visible.forEach(t => {
-    const row = document.createElement('div');
-    row.className = 'task-row';
-    const who = isBoss(user) ? ' <small style="color:#888">(' + nameOf(t.worker) + ')</small>' : '';
-    row.innerHTML = `<span>${t.title}${who}</span>
-      <span class="${isDone(t.id) ? 'status-done' : 'status-not'}">${isDone(t.id) ? 'Готово' : 'Не готово'}</span>`;
-    row.onclick = () => openTask(t.id);
-    box.appendChild(row);
-  });
+const box = document.getElementById('task-list');
+box.innerHTML = '';
+const visible = filteredTasks().filter(t => !isCanceled(t.id) || isBoss(user));
+if (visible.length === 0) box.innerHTML = '<div class="task-row">Заданий нет</div>';
+visible.forEach(t => {
+const row = document.createElement('div');
+row.className = 'task-row';
+const who = isBoss(user) ? ' <small style="color:#888">(' + nameOf(t.worker) + ')</small>' : '';
+row.innerHTML = `<span><b>${t.title}</b>${who} ${badgeHtml(t.id)}</span>
+<span class="prio-mark">${prioLabel(t)} · дедлайн ${deadlineOf(t) || '—'} · рейтинг ${t.rating || '—'}/5</span>`;
+row.onclick = () => openTask(t.id);
+box.appendChild(row);
+});
 }
 
 function openTask(id){
-  const t = DATA.tasks.find(x => x.id === id);
-  if (!t) return;
-  if (!isBoss(user) && t.worker !== user.login) return;
-  document.getElementById('task-list').style.display = 'none';
-  document.getElementById('task-detail').style.display = 'block';
-  document.getElementById('d-title').textContent = t.title;
-  document.getElementById('d-desc').textContent = t.desc;
-  document.getElementById('d-from').textContent = t.from;
-  document.getElementById('d-to').textContent = t.to;
-  document.getElementById('d-priority').textContent = t.priority;
-  document.getElementById('d-rating').textContent = t.rating + ' / 5';
-  const cb = document.getElementById('d-done');
-  cb.checked = isDone(t.id);
-  cb.onchange = e => {
-    if (!canChangeStatus(t.id)) {
-      e.target.checked = isDone(t.id);
-      document.getElementById('save-hint').textContent = 'Это не ваше задание — галочку поставить нельзя';
-      return;
-    }
-    setStatus(t.id, { done: e.target.checked });
-  };
+const t = DATA.tasks.find(x => x.id === id);
+if (!t) return;
+if (!isBoss(user) && t.worker !== user.login) return;
+openTaskId = id;
+document.getElementById('task-list').style.display = 'none';
+document.getElementById('task-detail').style.display = 'block';
+document.getElementById('d-title').textContent = t.title;
+document.getElementById('d-desc').textContent = t.desc;
+document.getElementById('d-from').textContent = t.from;
+document.getElementById('d-to').textContent = t.to;
+document.getElementById('d-deadline').textContent = deadlineOf(t) || '—';
+document.getElementById('d-priority').textContent = prioLabel(t);
+document.getElementById('d-rating').textContent = t.rating + ' / 5';
+
+const sel = document.getElementById('d-status');
+sel.innerHTML = Object.keys(STATUS_LABELS).map(k => `<option value="${k}">${STATUS_LABELS[k]}</option>`).join('');
+sel.value = statusOf(id).status || (statusOf(id).done ? 'done' : 'new');
+
+renderPhotos();
+}
+
+function changeStatus(){
+if (!openTaskId) return;
+if (!canChangeStatus(openTaskId)) {
+document.getElementById('save-hint').textContent = 'Это не ваше задание — статус менять нельзя';
+return;
+}
+const v = document.getElementById('d-status').value;
+setStatus(openTaskId, { status: v, done: v === 'done' });
 }
 
 function backToList(){
-  document.getElementById('task-detail').style.display = 'none';
-  document.getElementById('task-list').style.display = 'block';
-  renderList(); renderDoneBox();
+document.getElementById('task-detail').style.display = 'none';
+document.getElementById('task-list').style.display = 'block';
+renderList(); renderDoneBox();
 }
 
 function cancelTask(){
-  if (!canChangeStatus(currentId())) {
-    document.getElementById('save-hint').textContent = 'Это не ваше задание — отменить его нельзя';
-    return;
-  }
-  setStatus(currentId(), { canceled: true });
-  backToList();
+if (!canChangeStatus(openTaskId)) {
+document.getElementById('save-hint').textContent = 'Это не ваше задание — отменить его нельзя';
+return;
 }
-function currentId(){ return openTaskId; }
-let openTaskId = null;
-const _openTask = openTask;
-openTask = function(id){ openTaskId = id; _openTask(id); };
+setStatus(openTaskId, { canceled: true });
+backToList();
+}
 
 // ---------- СОХРАНЕНИЕ СОСТОЯНИЯ ----------
 function markDirty(){
-  clearTimeout(saveTimer);
-  document.getElementById('save-hint').textContent = 'Сохранение...';
-  saveTimer = setTimeout(saveState, 1500);
+clearTimeout(saveTimer);
+document.getElementById('save-hint').textContent = 'Сохранение...';
+saveTimer = setTimeout(saveState, 1500);
 }
 
 async function saveState(){
-  if (savingNow) { pendingSave = true; return; }
-  savingNow = true;
-  clearTimeout(saveTimer);
-  try {
-    const server = await diskRead(DISK_STATE);
-    if (server) STATE = mergeState(server, STATE);
+if (savingNow) { pendingSave = true; return; }
+savingNow = true;
+clearTimeout(saveTimer);
+try {
+const server = await diskRead(DISK_STATE);
+if (server) STATE = mergeState(server, STATE);
 
-    // меньше 10 КБ свободно — мягкая автоочистка старых сообщений
-    if (storageFree() < SAFE_MARGIN) {
-      trimState();
-      document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
-    }
+// меньше 10 КБ свободно — мягкая автоочистка
+if (storageFree() < SAFE_MARGIN) {
+trimState();
+document.getElementById('save-hint').textContent = 'Мало места — старые сообщения и фото удалены автоматически';
+}
 
-    let ok = await diskWrite(DISK_STATE, STATE);
+let ok = await diskWrite(DISK_STATE, STATE);
 
-    // запись не прошла — память кончилась: полная очистка чатов и повтор
-    if (!ok) {
-      fullClearChats();
-      dirtyStatusIds.clear();
-      ok = await diskWrite(DISK_STATE, STATE);
-      document.getElementById('save-hint').textContent = ok
-        ? '⚠ Память кончилась — чаты очищены полностью'
-        : 'Ошибка сохранения — проверьте ключи';
-    } else {
-      document.getElementById('save-hint').textContent = 'Сохранено ✔';
-    }
-    dirtyStatusIds.clear();
-  } catch(e){ document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
-  savingNow = false;
-  updateStorageIndicator();
-  if (pendingSave) { pendingSave = false; saveState(); }
+// запись не прошла — память кончилась: полная очистка чатов и повтор
+if (!ok) {
+fullClearChats();
+dirtyStatusIds.clear();
+ok = await diskWrite(DISK_STATE, STATE);
+document.getElementById('save-hint').textContent = ok
+? '⚠ Память кончилась — чаты очищены полностью'
+: 'Ошибка сохранения — проверьте ключи';
+} else {
+document.getElementById('save-hint').textContent = 'Сохранено ✔';
+}
+dirtyStatusIds.clear();
+} catch(e){ document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
+savingNow = false;
+updateStorageIndicator();
+if (pendingSave) { pendingSave = false; saveState(); }
 }
 
 function setStatus(taskId, patch){
-  if (!canChangeStatus(taskId)) return;
-  if (!STATE) STATE = {};
-  if (!STATE.statuses) STATE.statuses = {};
-  const s = STATE.statuses[taskId] || { done:false, canceled:false };
-  STATE.statuses[taskId] = Object.assign(s, patch);
-  dirtyStatusIds.add(taskId);
-  markDirty();
+if (!canChangeStatus(taskId)) return;
+if (!STATE) STATE = {};
+if (!STATE.statuses) STATE.statuses = {};
+const s = STATE.statuses[taskId] || { done:false, canceled:false };
+STATE.statuses[taskId] = Object.assign(s, patch);
+dirtyStatusIds.add(taskId);
+markDirty();
 }
 
 async function saveData(){
-  if (storageFree() < SAFE_MARGIN) {
-    trimState();
-    document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
-  }
-  let ok = await diskWrite(DISK_DATA, DATA);
-  if (!ok) {
-    fullClearChats();
-    await diskWrite(DISK_STATE, STATE);
-    ok = await diskWrite(DISK_DATA, DATA);
-    document.getElementById('save-hint').textContent = ok
-      ? '⚠ Память кончилась — чаты очищены полностью'
-      : 'Ошибка сохранения — проверьте ключи';
-  } else {
-    document.getElementById('save-hint').textContent = 'Сохранено ✔';
-  }
-  updateStorageIndicator();
+if (storageFree() < SAFE_MARGIN) {
+trimState();
+document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
 }
-
-// ---------- ДНИ ЗАНЯТОСТИ ----------
-function myBusy(){ return (STATE && STATE.busyDays && STATE.busyDays[user.login]) || []; }
-
-function toggleBusy(){
-  const b = document.getElementById('busy-box');
-  b.style.display = b.style.display === 'none' ? 'block' : 'none';
-  renderBusy();
+let ok = await diskWrite(DISK_DATA, DATA);
+if (!ok) {
+fullClearChats();
+await diskWrite(DISK_STATE, STATE);
+ok = await diskWrite(DISK_DATA, DATA);
+document.getElementById('save-hint').textContent = ok
+? '⚠ Память кончилась — чаты очищены полностью'
+: 'Ошибка сохранения — проверьте ключи';
+} else {
+document.getElementById('save-hint').textContent = 'Сохранено ✔';
 }
-
-async function addBusy(){
-  if (!STATE) STATE = {};
-  if (!STATE.busyDays) STATE.busyDays = {};
-  const d = document.getElementById('busy-date').value;
-  if (!d) {
-    document.getElementById('save-hint').textContent = '⚠ Выберите дату в поле выше';
-    return;
-  }
-  const arr = STATE.busyDays[user.login] || [];
-  if (arr.includes(d)) {
-    document.getElementById('save-hint').textContent = 'Этот день уже добавлен';
-    return;
-  }
-  arr.push(d);
-  STATE.busyDays[user.login] = arr;
-  renderBusy();
-  await saveState();
-}
-
-async function removeBusy(d){
-  if (!STATE.busyDays) STATE.busyDays = {};
-  STATE.busyDays[user.login] = (STATE.busyDays[user.login] || []).filter(x => x !== d);
-  renderBusy();
-  await saveState();
-}
-
-function renderBusy(){
-  const arr = myBusy();
-  document.getElementById('busy-list').innerHTML =
-    arr.map(d => `<div class="busy-item"><span>${d}</span><span class="status-not" style="cursor:pointer" onclick="removeBusy('${d}')">✕</span></div>`).join('')
-    || '<div class="busy-item" style="color:#999">Пока ничего не указано</div>';
+updateStorageIndicator();
 }
 
 // ================================================================
-//  ЧАТЫ: ОБЩИЙ + ЛИЧНЫЕ + УВЕДОМЛЕНИЯ
+// ФОТООТЧЁТ (сжатие до 600px, JPEG 55% — экономим 1 МБ jsonbox)
+// ================================================================
+function fileToCompressedBase64(file){
+return new Promise((resolve, reject) => {
+const img = new Image();
+const url = URL.createObjectURL(file);
+img.onload = () => {
+const max = 600;
+let w = img.width, h = img.height;
+if (w > max || h > max) { const k = Math.min(max/w, max/h); w = Math.round(w*k); h = Math.round(h*k); }
+const c = document.createElement('canvas');
+c.width = w; c.height = h;
+c.getContext('2d').drawImage(img, 0, 0, w, h);
+URL.revokeObjectURL(url);
+resolve(c.toDataURL('image/jpeg', 0.55));
+};
+img.onerror = reject;
+img.src = url;
+});
+}
+
+async function addPhotos(input){
+if (!openTaskId || !input.files.length) return;
+if (!canChangeStatus(openTaskId)) {
+document.getElementById('save-hint').textContent = 'Это не ваше задание — фото добавить нельзя';
+return;
+}
+const s = statusOf(openTaskId);
+if ((s.photos || []).length + input.files.length > 6) {
+document.getElementById('save-hint').textContent = '⚠ Максимум 6 фото на задание (лимит памяти jsonbox)';
+input.value = '';
+return;
+}
+for (const f of input.files) {
+try {
+const b64 = await fileToCompressedBase64(f);
+if (!s.photos) s.photos = [];
+s.photos.push({ who: user.login, name: user.name, date: new Date().toISOString().slice(0,10), data: b64 });
+setStatus(openTaskId, { photos: s.photos });
+} catch(e){ document.getElementById('save-hint').textContent = 'Не удалось обработать фото'; }
+}
+input.value = '';
+renderPhotos();
+}
+
+function renderPhotos(){
+const strip = document.getElementById('d-photos');
+const photos = statusOf(openTaskId).photos || [];
+strip.innerHTML = photos.length
+? photos.map(p => `<img src="${p.data}" title="${p.name}, ${p.date}" onclick="window.open('${p.data}')">`).join('')
+: '<span class="photo-caption">Фото пока нет</span>';
+}
+
+// ================================================================
+// КАЛЕНДАРЬ ЗАНЯТОСТИ (всё считается в браузере)
+// ================================================================
+const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const DOWS = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+
+function toggleCal(){
+const b = document.getElementById('cal-box');
+b.style.display = b.style.display === 'none' ? 'block' : 'none';
+renderCalendar();
+}
+function shiftMonth(d){ calBase = new Date(calBase.getFullYear(), calBase.getMonth()+d, 1); renderCalendar(); }
+function isoOf(y,m,d){ return y + "-" + String(m+1).padStart(2,'0') + "-" + String(d).padStart(2,'0'); }
+
+function myBusy(){ return (STATE && STATE.busyDays && STATE.busyDays[user.login]) || []; }
+
+function renderCalendar(){
+const grid = document.getElementById('cal-grid');
+const y = calBase.getFullYear(), m = calBase.getMonth();
+document.getElementById('cal-label').textContent = MONTHS[m] + ' ' + y;
+const busy = new Set(myBusy());
+const startIdx = (new Date(y, m, 1).getDay() + 6) % 7;
+const days = new Date(y, m+1, 0).getDate();
+let html = DOWS.map(d => `<div class="cal-dow">${d}</div>`).join('');
+for (let i=0;i<startIdx;i++) html += "<div class='cal-cell empty'></div>";
+for (let d=1; d<=days; d++){
+const iso = isoOf(y,m,d);
+html += `<div class="cal-cell ${busy.has(iso) ? 'busy' : 'free'}" onclick="toggleBusyDay('${iso}')">${d}</div>`;
+}
+grid.innerHTML = html;
+renderBusy();
+}
+
+function toggleBusyDay(iso){
+STATE.busyDays = STATE.busyDays || {};
+const arr = myBusy();
+const i = arr.indexOf(iso);
+if (i >= 0) arr.splice(i,1); else arr.push(iso);
+STATE.busyDays[user.login] = arr;
+markDirty(); renderCalendar();
+}
+
+function renderBusy(){
+const arr = myBusy().slice().sort();
+document.getElementById('busy-list').innerHTML =
+arr.map(d => `<div class="busy-item"><span>${d}</span><span class="status-not" style="cursor:pointer" onclick="toggleBusyDay('${d}')">✕</span></div>`).join('')
+|| '<div class="busy-item" style="color:#999">Незанятых дней нет — вы доступны всегда</div>';
+}
+
+// ================================================================
+// ЧАТЫ: ОБЩИЙ + ЛИЧНЫЕ + УВЕДОМЛЕНИЯ
 // ================================================================
 const GENERAL = '__general__';
 function chatKey(a, b){ return [a, b].sort().join('|'); }
 
 function ensureRead(){
-  if (!STATE.read) STATE.read = {};
-  if (!STATE.read[user.login]) STATE.read[user.login] = { general: 0, dm: {} };
-  if (!STATE.read[user.login].dm) STATE.read[user.login].dm = {};
+if (!STATE.read) STATE.read = {};
+if (!STATE.read[user.login]) STATE.read[user.login] = { general: 0, dm: {} };
+if (!STATE.read[user.login].dm) STATE.read[user.login].dm = {};
 }
 
 function unreadGeneral(){
-  ensureRead();
-  return Math.max(0, ((STATE && STATE.chat) || []).length - STATE.read[user.login].general);
+ensureRead();
+return Math.max(0, ((STATE && STATE.chat) || []).length - STATE.read[user.login].general);
 }
 function unreadDm(peer){
-  ensureRead();
-  const arr = (STATE && STATE.dm && STATE.dm[chatKey(user.login, peer)]) || [];
-  return Math.max(0, arr.length - (STATE.read[user.login].dm[peer] || 0));
+ensureRead();
+const arr = (STATE && STATE.dm && STATE.dm[chatKey(user.login, peer)]) || [];
+return Math.max(0, arr.length - (STATE.read[user.login].dm[peer] || 0));
 }
 function totalUnread(){
-  let t = unreadGeneral();
-  (DATA.accounts || []).forEach(a => { if (a.login !== user.login) t += unreadDm(a.login); });
-  return t;
+let t = unreadGeneral();
+(DATA.accounts || []).forEach(a => { if (a.login !== user.login) t += unreadDm(a.login); });
+return t;
 }
 
 function markRead(){
-  if (!user) return;
-  ensureRead();
-  const r = STATE.read[user.login];
-  if (currentChat === GENERAL) {
-    const n = ((STATE && STATE.chat) || []).length;
-    if (r.general !== n) { r.general = n; markDirty(); }
-  } else {
-    const key = chatKey(user.login, currentChat);
-    const n = ((STATE && STATE.dm && STATE.dm[key]) || []).length;
-    if ((r.dm[currentChat] || 0) !== n) { r.dm[currentChat] = n; markDirty(); }
-  }
+if (!user) return;
+ensureRead();
+const r = STATE.read[user.login];
+if (currentChat === GENERAL) {
+const n = ((STATE && STATE.chat) || []).length;
+if (r.general !== n) { r.general = n; markDirty(); }
+} else {
+const key = chatKey(user.login, currentChat);
+const n = ((STATE && STATE.dm && STATE.dm[key]) || []).length;
+if ((r.dm[currentChat] || 0) !== n) { r.dm[currentChat] = n; markDirty(); }
+}
 }
 
 function playBeep(){
-  try {
-    if (!beepCtx) beepCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = beepCtx.createOscillator();
-    const g = beepCtx.createGain();
-    o.connect(g); g.connect(beepCtx.destination);
-    o.type = 'sine'; o.frequency.value = 880;
-    g.gain.value = 0.06;
-    o.start();
-    o.stop(beepCtx.currentTime + 0.18);
-  } catch(e){}
+try {
+if (!beepCtx) beepCtx = new (window.AudioContext || window.webkitAudioContext)();
+const o = beepCtx.createOscillator();
+const g = beepCtx.createGain();
+o.connect(g); g.connect(beepCtx.destination);
+o.type = 'sine'; o.frequency.value = 880;
+g.gain.value = 0.06;
+o.start();
+o.stop(beepCtx.currentTime + 0.18);
+} catch(e){}
 }
 
 function openChatView(chat){
-  currentChat = chat;
-  renderChatSidebar();
-  renderChat();
-  markRead();
-  renderChatSidebar();
+currentChat = chat;
+renderChatSidebar();
+renderChat();
+markRead();
+renderChatSidebar();
 }
 
 function renderChatSidebar(){
-  if (!user) return;
-  const gen = document.getElementById('side-general');
-  gen.classList.toggle('active', currentChat === GENERAL);
-  const bg = unreadGeneral();
-  document.getElementById('badge-general').innerHTML = bg ? `<span class="badge">${bg}</span>` : '';
+if (!user) return;
+const gen = document.getElementById('side-general');
+gen.classList.toggle('active', currentChat === GENERAL);
+const bg = unreadGeneral();
+document.getElementById('badge-general').innerHTML = bg ? `<span class="badge">${bg}</span>` : '';
 
-  const box = document.getElementById('dm-list');
-  box.innerHTML = (DATA.accounts || []).filter(a => a.login !== user.login).map(a => {
-    const mark = a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '');
-    const u = unreadDm(a.login);
-    return `<div class="chat-side-item ${currentChat === a.login ? 'active' : ''}" onclick="openChatView('${a.login}')">
-      <span>${a.name}${mark}</span>${u ? `<span class="badge">${u}</span>` : ''}
-    </div>`;
-  }).join('') || '<div class="meta" style="padding:6px">Пока только вы</div>';
+const box = document.getElementById('dm-list');
+box.innerHTML = (DATA.accounts || []).filter(a => a.login !== user.login).map(a => {
+const mark = a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '');
+const u = unreadDm(a.login);
+return `<div class="chat-side-item ${currentChat === a.login ? 'active' : ''}" onclick="openChatView('${a.login}')">
+<span>${a.name}${mark}</span>${u ? `<span class="badge">${u}</span>` : ''}
+</div>`;
+}).join('') || '<div class="meta" style="padding:6px">Пока только вы</div>';
 
-  const total = totalUnread();
-  const tabBadge = document.getElementById('tab-badge');
-  tabBadge.style.display = total ? 'inline-block' : 'none';
-  tabBadge.textContent = total;
-  document.title = total ? `(${total}) ${BASE_TITLE}` : BASE_TITLE;
+const total = totalUnread();
+const tabBadge = document.getElementById('tab-badge');
+tabBadge.style.display = total ? 'inline-block' : 'none';
+tabBadge.textContent = total;
+document.title = total ? `(${total}) ${BASE_TITLE}` : BASE_TITLE;
 }
 
 function currentChatMessages(){
-  if (currentChat === GENERAL) return (STATE && STATE.chat) || [];
-  const key = chatKey(user.login, currentChat);
-  return (STATE && STATE.dm && STATE.dm[key]) || [];
+if (currentChat === GENERAL) return (STATE && STATE.chat) || [];
+const key = chatKey(user.login, currentChat);
+return (STATE && STATE.dm && STATE.dm[key]) || [];
 }
 
 function renderChat(){
-  if (!user) return;
-  const box = document.getElementById('chat-msgs');
-  const title = document.getElementById('chat-title');
-  if (currentChat === GENERAL) {
-    title.textContent = 'Общий чат';
-  } else {
-    const a = (DATA.accounts || []).find(x => x.login === currentChat);
-    const mark = a && a.role === 'genboss' ? ' 👑' : (a && a.role === 'boss' ? ' ⭐' : '');
-    title.textContent = 'Личный чат: ' + (a ? a.name : currentChat) + mark;
-  }
-  const msgs = currentChatMessages();
-  box.innerHTML = msgs.map(m =>
-    `<div class="msg ${m.who === user.login ? 'me' : 'other'}"><b>${m.name}:</b> ${m.text}</div>`).join('');
-  box.scrollTop = box.scrollHeight;
+if (!user) return;
+const box = document.getElementById('chat-msgs');
+const title = document.getElementById('chat-title');
+if (currentChat === GENERAL) {
+title.textContent = 'Общий чат';
+} else {
+const a = (DATA.accounts || []).find(x => x.login === currentChat);
+const mark = a && a.role === 'genboss' ? ' 👑' : (a && a.role === 'boss' ? ' ⭐' : '');
+title.textContent = 'Личный чат: ' + (a ? a.name : currentChat) + mark;
+}
+const msgs = currentChatMessages();
+box.innerHTML = msgs.map(m =>
+`<div class="msg ${m.who === user.login ? 'me' : 'other'}"><b>${m.name}:</b> ${m.text}</div>`).join('');
+box.scrollTop = box.scrollHeight;
 }
 
 async function sendMsg(){
-  const inp = document.getElementById('chat-text');
-  if (!inp.value.trim()) return;
-  const text = inp.value.trim();
-  const msg = { who: user.login, name: user.name, text, t: Date.now() };
-  if (!STATE.dm) STATE.dm = {};
-  if (currentChat === GENERAL) {
-    if (!STATE.chat) STATE.chat = [];
-    STATE.chat.push(msg);
-  } else {
-    const key = chatKey(user.login, currentChat);
-    if (!STATE.dm[key]) STATE.dm[key] = [];
-    STATE.dm[key].push(msg);
-    ensureRead();
-    STATE.read[user.login].dm[currentChat] = STATE.dm[key].length;
-  }
-  // сразу после отправки проверяем память: меньше 10 КБ — чистим тут же
-  if (storageFree() < SAFE_MARGIN) {
-    trimState();
-    document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
-  }
-  inp.value = '';
-  renderChat(); renderChatSidebar();
-  updateStorageIndicator();
-  saveState();
+const inp = document.getElementById('chat-text');
+if (!inp.value.trim()) return;
+const text = inp.value.trim();
+const msg = { who: user.login, name: user.name, text, t: Date.now() };
+if (!STATE.dm) STATE.dm = {};
+if (currentChat === GENERAL) {
+if (!STATE.chat) STATE.chat = [];
+STATE.chat.push(msg);
+} else {
+const key = chatKey(user.login, currentChat);
+if (!STATE.dm[key]) STATE.dm[key] = [];
+STATE.dm[key].push(msg);
+ensureRead();
+STATE.read[user.login].dm[currentChat] = STATE.dm[key].length;
+}
+// сразу после отправки проверяем память: меньше 10 КБ — чистим тут же
+if (storageFree() < SAFE_MARGIN) {
+trimState();
+document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
+}
+inp.value = '';
+renderChat(); renderChatSidebar();
+updateStorageIndicator();
+saveState();
 }
 
 // ---------- ОЧИСТКА ОБЩЕГО ЧАТА ----------
 async function clearChat(){
-  if (!isBoss(user)) return;
-  if (!confirm('Вы уверены, что хотите удалить ВСЕ сообщения ОБЩЕГО чата? Личные переписки не пострадают.')) return;
-  STATE.chat = [];
-  ensureRead();
-  STATE.read[user.login].general = 0;
-  const ok = await diskWrite(DISK_STATE, STATE);
-  document.getElementById('save-hint').textContent = ok ? 'Общий чат очищен ✔' : 'Ошибка сохранения';
-  updateStorageIndicator();
-  renderAll();
+if (!isBoss(user)) return;
+if (!confirm('Вы уверены, что хотите удалить ВСЕ сообщения ОБЩЕГО чата? Личные переписки не пострадают.')) return;
+STATE.chat = [];
+ensureRead();
+STATE.read[user.login].general = 0;
+const ok = await diskWrite(DISK_STATE, STATE);
+document.getElementById('save-hint').textContent = ok ? 'Общий чат очищен ✔' : 'Ошибка сохранения';
+updateStorageIndicator();
+renderAll();
 }
 
 // ---------- ПАНЕЛЬ БОССА ----------
 function fillWorkerSelect(){
-  const sel = document.getElementById('f-worker');
-  const pool = (DATA.accounts || []).filter(a =>
-    a.role === 'worker' || (isGenBoss(user) && a.role === 'boss'));
-  sel.innerHTML = pool.map(a => `<option value="${a.login}">${a.name}${a.role === 'boss' ? ' ⭐ (босс)' : ''}</option>`).join('');
+const sel = document.getElementById('f-worker');
+const pool = (DATA.accounts || []).filter(a =>
+a.role === 'worker' || (isGenBoss(user) && a.role === 'boss'));
+sel.innerHTML = pool.map(a => `<option value="${a.login}">${a.name}${a.role === 'boss' ? ' ⭐ (босс)' : ''}</option>`).join('');
 }
 
 function saveBossTask(){
-  if (!isBoss(user)) return;
-  const title = document.getElementById('f-title').value.trim();
-  const worker = document.getElementById('f-worker').value;
-  if (!title || !worker) { document.getElementById('save-hint').textContent = 'Укажите название и сотрудника'; return; }
-  const t = {
-    id: editingTaskId || Math.max(0, ...DATA.tasks.map(x => x.id || 0)) + 1,
-    worker, title,
-    desc: document.getElementById('f-desc').value,
-    from: document.getElementById('f-from').value,
-    to: document.getElementById('f-to').value,
-    priority: document.getElementById('f-priority').value,
-    rating: Number(document.getElementById('f-rating').value) || 3
-  };
-  if (editingTaskId) {
-    const i = DATA.tasks.findIndex(x => x.id === editingTaskId);
-    DATA.tasks[i] = t;
-  } else {
-    DATA.tasks.push(t);
-  }
-  clearBossForm();
-  saveData().then(renderAll);
+if (!isBoss(user)) return;
+const title = document.getElementById('f-title').value.trim();
+const worker = document.getElementById('f-worker').value;
+if (!title || !worker) { document.getElementById('save-hint').textContent = 'Укажите название и сотрудника'; return; }
+const t = {
+id: editingTaskId || Math.max(0, ...DATA.tasks.map(x => x.id || 0)) + 1,
+worker, title,
+desc: document.getElementById('f-desc').value,
+from: document.getElementById('f-from').value,
+to: document.getElementById('f-to').value,
+priority: Number(document.getElementById('f-priority').value),
+deadline: document.getElementById('f-deadline').value,
+rating: Number(document.getElementById('f-rating').value) || 3
+};
+if (editingTaskId) {
+const i = DATA.tasks.findIndex(x => x.id === editingTaskId);
+DATA.tasks[i] = t;
+} else {
+DATA.tasks.push(t);
+}
+clearBossForm();
+saveData().then(renderAll);
 }
 
 function editBossTask(id){
-  if (!isBoss(user)) return;
-  const t = DATA.tasks.find(x => x.id === id);
-  editingTaskId = id;
-  document.getElementById('boss-form-title').textContent = 'Редактировать задание №' + id;
-  fillWorkerSelect();
-  document.getElementById('f-worker').value = t.worker;
-  document.getElementById('f-title').value = t.title;
-  document.getElementById('f-desc').value = t.desc;
-  document.getElementById('f-from').value = t.from;
-  document.getElementById('f-to').value = t.to;
-  document.getElementById('f-priority').value = t.priority;
-  document.getElementById('f-rating').value = t.rating;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+if (!isBoss(user)) return;
+const t = DATA.tasks.find(x => x.id === id);
+editingTaskId = id;
+document.getElementById('boss-form-title').textContent = 'Редактировать задание №' + id;
+fillWorkerSelect();
+document.getElementById('f-worker').value = t.worker;
+document.getElementById('f-title').value = t.title;
+document.getElementById('f-desc').value = t.desc;
+document.getElementById('f-from').value = t.from;
+document.getElementById('f-to').value = t.to;
+document.getElementById('f-priority').value = prioNum(t);
+document.getElementById('f-deadline').value = t.deadline || '';
+document.getElementById('f-rating').value = t.rating;
+window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function deleteBossTask(id){
-  if (!isBoss(user)) return;
-  if (!confirm('Удалить задание №' + id + '?')) return;
-  DATA.tasks = DATA.tasks.filter(x => x.id !== id);
-  if (STATE && STATE.statuses) delete STATE.statuses[id];
-  dirtyStatusIds.delete(id);
-  saveData(); saveState().then(renderAll);
+if (!isBoss(user)) return;
+if (!confirm('Удалить задание №' + id + '?')) return;
+DATA.tasks = DATA.tasks.filter(x => x.id !== id);
+if (STATE && STATE.statuses) delete STATE.statuses[id];
+dirtyStatusIds.delete(id);
+saveData(); saveState().then(renderAll);
 }
 
 function clearBossForm(){
-  editingTaskId = null;
-  document.getElementById('boss-form-title').textContent = 'Добавить задание';
-  ['f-title','f-desc','f-from','f-to','f-rating'].forEach(id => document.getElementById(id).value = '');
+editingTaskId = null;
+document.getElementById('boss-form-title').textContent = 'Добавить задание';
+['f-title','f-desc','f-from','f-to','f-deadline','f-rating'].forEach(id => document.getElementById(id).value = '');
+document.getElementById('f-priority').value = '3';
 }
 
 function renderBoss(){
-  const bt = document.getElementById('boss-tasks');
-  bt.innerHTML = DATA.tasks.map(t => `
-    <div class="boss-list-item" onclick="editBossTask(${t.id})">
-      <span><b>${t.title}</b> → ${nameOf(t.worker)}</span>
-      <span>
-        <span class="${isDone(t.id) ? 'status-done' : 'status-not'}">${isDone(t.id) ? 'Готово' : 'Не готово'}${isCanceled(t.id) ? ' · отменено' : ''}</span>
-        <button class="btn btn-red" style="padding:4px 10px; margin:0 0 0 8px;" onclick="event.stopPropagation();deleteBossTask(${t.id})">✕</button>
-      </span>
-    </div>`).join('') || '<div class="boss-list-item">Заданий пока нет</div>';
+const q = (document.getElementById('boss-search').value || '').toLowerCase().trim();
+let list = DATA.tasks.slice();
+if (q) list = list.filter(t => (t.title||'').toLowerCase().includes(q) || nameOf(t.worker).toLowerCase().includes(q));
+list.sort((a,b) => prioNum(b) - prioNum(a) || deadlineOf(a).localeCompare(deadlineOf(b)));
 
-  const staff = document.getElementById('boss-staff');
-  staff.innerHTML = (DATA.accounts || []).filter(a => a.role === 'worker' || a.role === 'boss').map(a => {
-    const busy = (STATE && STATE.busyDays && STATE.busyDays[a.login]) || [];
-    const mine = DATA.tasks.filter(t => t.worker === a.login);
-    const done = mine.filter(t => isDone(t.id) && !isCanceled(t.id)).length;
-    const canceled = mine.filter(t => isCanceled(t.id)).length;
-    const mark = a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '');
-    return `<div class="staff-card">
-      <h4>${a.name}${mark}</h4>
-      <div class="meta">Выполнено: <b style="color:#2e7d32">${done}</b> из ${mine.length - canceled}${canceled ? ' · отменено: ' + canceled : ''}</div>
-      <div class="meta">Не сможет работать: ${busy.length ? busy.join(', ') : 'все дни свободны'}</div>
-      <div class="meta">Задания: ${mine.map(t => t.title + ' — ' + (isCanceled(t.id) ? 'отменено' : (isDone(t.id) ? 'готово' : 'не готово'))).join('; ') || 'нет'}</div>
-    </div>`;
-  }).join('');
+const bt = document.getElementById('boss-tasks');
+bt.innerHTML = list.map(t => `
+<div class="boss-list-item" onclick="editBossTask(${t.id})">
+<span><b>${t.title}</b> → ${nameOf(t.worker)} ${badgeHtml(t.id)}</span>
+<span>
+<span class="prio-mark">${prioLabel(t)} · дедлайн ${deadlineOf(t) || '—'}</span>
+<button class="btn btn-red" style="padding:4px 10px; margin:0 0 0 8px;" onclick="event.stopPropagation();deleteBossTask(${t.id})">✕</button>
+</span>
+</div>`).join('') || '<div class="boss-list-item">Заданий пока нет</div>';
 
-  renderHolidays();
-  const lc = document.getElementById('lenta-current');
-  if (lc) lc.textContent = URLS.lenta || 'не задан';
+const staff = document.getElementById('boss-staff');
+staff.innerHTML = (DATA.accounts || []).filter(a => a.role === 'worker' || a.role === 'boss').map(a => {
+const busy = (STATE && STATE.busyDays && STATE.busyDays[a.login]) || [];
+const mine = DATA.tasks.filter(t => t.worker === a.login);
+const done = mine.filter(t => isDone(t.id) && !isCanceled(t.id)).length;
+const canceled = mine.filter(t => isCanceled(t.id)).length;
+const photoCount = mine.reduce((n,t) => n + (statusOf(t.id).photos || []).length, 0);
+const mark = a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '');
+return `<div class="staff-card">
+<h4>${a.name}${mark}</h4>
+<div class="meta">Выполнено: <b style="color:#2e7d32">${done}</b> из ${mine.length - canceled}${canceled ? ' · отменено: ' + canceled : ''} · фотоотчётов: ${photoCount}</div>
+<div class="meta">Не сможет работать: ${busy.slice().sort().join(', ') || 'все дни свободны'}</div>
+<div class="meta">Задания: ${mine.map(t => `${t.title} — ${STATUS_LABELS[statusKey(t.id)] || 'не готово'}`).join('; ') || 'нет'}</div>
+</div>`;
+}).join('');
 
-  if (isGenBoss(user)) renderGenBossAccounts();
+renderHolidays();
+const lc = document.getElementById('lenta-current');
+if (lc) lc.textContent = URLS.lenta || 'не задан';
+
+if (isGenBoss(user)) renderGenBossAccounts();
+}
+
+// ---------- ЭКСПОРТ CSV (формируется в браузере) ----------
+function exportCSV(){
+const rows = [["Название","Сотрудник","Статус","Приоритет","Дедлайн","Начало","Окончание","Рейтинг"]];
+DATA.tasks.slice()
+.sort((a,b) => prioNum(b) - prioNum(a) || deadlineOf(a).localeCompare(deadlineOf(b)))
+.forEach(t => rows.push([
+t.title, nameOf(t.worker),
+STATUS_LABELS[statusKey(t.id)] || (isCanceled(t.id) ? 'Отменено' : 'Не готово'),
+prioLabel(t), deadlineOf(t), t.from || '', t.to || '', t.rating || ''
+]));
+const csv = "\uFEFF" + rows.map(r => r.map(c => String(c).replace(/;/g, ",")).join(";")).join("\r\n");
+const a = document.createElement('a');
+a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+a.download = "report.csv";
+a.click();
 }
 
 // ---------- ПРАЗДНИКИ ----------
 async function addHoliday(){
-  if (!isBoss(user)) return;
-  const name = document.getElementById('f-hol-name').value.trim();
-  const date = document.getElementById('f-hol-date').value;
-  if (!name || !date) {
-    document.getElementById('save-hint').textContent = '⚠ Укажите название и дату праздника';
-    return;
-  }
-  if (!DATA.holidays) DATA.holidays = [];
-  DATA.holidays.push({ name, date });
-  document.getElementById('f-hol-name').value = '';
-  document.getElementById('f-hol-date').value = '';
-  await saveData();
-  renderAll();
+if (!isBoss(user)) return;
+const name = document.getElementById('f-hol-name').value.trim();
+const date = document.getElementById('f-hol-date').value;
+if (!name || !date) {
+document.getElementById('save-hint').textContent = '⚠ Укажите название и дату праздника';
+return;
+}
+if (!DATA.holidays) DATA.holidays = [];
+DATA.holidays.push({ name, date });
+document.getElementById('f-hol-name').value = '';
+document.getElementById('f-hol-date').value = '';
+await saveData();
+renderAll();
 }
 
 async function deleteHoliday(i){
-  if (!isBoss(user)) return;
-  const h = (DATA.holidays || [])[i];
-  if (!h) return;
-  if (!confirm(`Удалить праздник «${h.name}»?`)) return;
-  DATA.holidays.splice(i, 1);
-  await saveData();
-  renderAll();
+if (!isBoss(user)) return;
+const h = (DATA.holidays || [])[i];
+if (!h) return;
+if (!confirm(`Удалить праздник «${h.name}»?`)) return;
+DATA.holidays.splice(i, 1);
+await saveData();
+renderAll();
 }
 
 function renderHolidays(){
-  const box = document.getElementById('holidays-list');
-  if (!box) return;
-  box.innerHTML = (DATA.holidays || []).map((h, i) => `
-    <div class="busy-item">
-      <span>${h.name} — <b>${h.date}</b></span>
-      <span class="status-not" style="cursor:pointer" onclick="deleteHoliday(${i})">✕</span>
-    </div>`).join('') || '<div class="busy-item" style="color:#999">Праздников пока нет</div>';
+const box = document.getElementById('holidays-list');
+if (!box) return;
+box.innerHTML = (DATA.holidays || []).map((h, i) => `
+<div class="busy-item">
+<span>${h.name} — <b>${h.date}</b></span>
+<span class="status-not" style="cursor:pointer" onclick="deleteHoliday(${i})">✕</span>
+</div>`).join('') || '<div class="busy-item" style="color:#999">Праздников пока нет</div>';
 }
 
 // ---------- АДРЕС ЛЕНТЫ ----------
 async function saveLenta(){
-  if (!isBoss(user)) return;
-  const url = document.getElementById('f-lenta').value.trim();
-  if (!url) { document.getElementById('save-hint').textContent = '⚠ Введите адрес ленты'; return; }
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    document.getElementById('save-hint').textContent = '⚠ Адрес должен начинаться с http:// или https://';
-    return;
-  }
-  if (!DATA.urls) DATA.urls = {};
-  DATA.urls.lenta = url;
-  URLS = DATA.urls;
-  await saveData();
-  renderBoss();
+if (!isBoss(user)) return;
+const url = document.getElementById('f-lenta').value.trim();
+if (!url) { document.getElementById('save-hint').textContent = '⚠ Введите адрес ленты'; return; }
+if (!url.startsWith('http://') && !url.startsWith('https://')) {
+document.getElementById('save-hint').textContent = '⚠ Адрес должен начинаться с http:// или https://';
+return;
+}
+if (!DATA.urls) DATA.urls = {};
+DATA.urls.lenta = url;
+URLS = DATA.urls;
+await saveData();
+renderBoss();
 }
 
 function openLenta(){
-  if (URLS.lenta && (URLS.lenta.startsWith('http://') || URLS.lenta.startsWith('https://'))) {
-    window.open(URLS.lenta, '_blank');
-  } else {
-    const msg = isBoss(user)
-      ? 'Адрес ленты не задан. Укажите его на вкладке «Босс» → «Адрес ленты».'
-      : 'Адрес ленты пока не задан — попросите босса указать его.';
-    document.getElementById('save-hint').textContent = '⚠ ' + msg;
-  }
+if (URLS.lenta && (URLS.lenta.startsWith('http://') || URLS.lenta.startsWith('https://'))) {
+window.open(URLS.lenta, '_blank');
+} else {
+const msg = isBoss(user)
+? 'Адрес ленты не задан. Укажите его на вкладке «Босс» → «Адрес ленты».'
+: 'Адрес ленты пока не задан — попросите босса указать его.';
+document.getElementById('save-hint').textContent = '⚠ ' + msg;
+}
 }
 
 // ---------- ПРИВИЛЕГИИ ГЕНБОССА ----------
 function renderGenBossAccounts(){
-  const box = document.getElementById('genboss-accounts');
-  box.innerHTML = (DATA.accounts || []).map(a => `
-    <div class="staff-card">
-      <h4>${a.name}${a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '')} <small style="color:#888">(${a.login})</small></h4>
-      <div class="meta">Роль: <b>${a.role}</b> · Email: ${a.email || '—'}</div>
-      <button class="btn btn-blue" onclick="setRole('${a.login}','${a.role === 'genboss' ? 'boss' : 'genboss'}')">${a.role === 'genboss' ? 'Снять генбосса' : 'Сделать генбоссом'}</button>
-      <button class="btn btn-gray" onclick="setRole('${a.login}','${a.role === 'worker' ? 'boss' : 'worker'}')">${a.role === 'worker' ? 'Сделать боссом' : 'Сделать работником'}</button>
-      ${a.login !== user.login ? `<button class="btn btn-red" onclick="deleteAccount('${a.login}')">✕ Удалить сотрудника</button>` : ''}
-    </div>`).join('');
+const box = document.getElementById('genboss-accounts');
+box.innerHTML = (DATA.accounts || []).map(a => `
+<div class="staff-card">
+<h4>${a.name}${a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '')} <small style="color:#888">(${a.login})</small></h4>
+<div class="meta">Роль: <b>${a.role}</b> · Email: ${a.email || '—'}</div>
+<button class="btn btn-blue" onclick="setRole('${a.login}','${a.role === 'genboss' ? 'boss' : 'genboss'}')">${a.role === 'genboss' ? 'Снять генбосса' : 'Сделать генбоссом'}</button>
+<button class="btn btn-gray" onclick="setRole('${a.login}','${a.role === 'worker' ? 'boss' : 'worker'}')">${a.role === 'worker' ? 'Сделать боссом' : 'Сделать работником'}</button>
+${a.login !== user.login ? `<button class="btn btn-red" onclick="deleteAccount('${a.login}')">✕ Удалить сотрудника</button>` : ''}
+</div>`).join('');
 }
 
 async function setRole(login, role){
-  if (!isGenBoss(user)) return;
-  const a = DATA.accounts.find(x => x.login === login);
-  if (!a) return;
-  if (!confirm(`Сделать «${a.name}» роль «${role}»?`)) return;
-  a.role = role;
-  await saveData();
-  fillWorkerSelect(); renderAll();
+if (!isGenBoss(user)) return;
+const a = DATA.accounts.find(x => x.login === login);
+if (!a) return;
+if (!confirm(`Сделать «${a.name}» роль «${role}»?`)) return;
+a.role = role;
+await saveData();
+fillWorkerSelect(); renderAll();
 }
 
 async function deleteAccount(login){
-  if (!isGenBoss(user)) return;
-  const tasks = DATA.tasks.filter(t => t.worker === login && !isCanceled(t.id)).length;
-  let msg = `Удалить сотрудника «${nameOf(login)}»? Войти под этим логином больше будет нельзя.`;
-  if (tasks) msg += `\n\nВнимание: у него ${tasks} активных задани${tasks === 1 ? 'е' : 'я'} — они останутся в списке, но будут висеть без исполнителя.`;
-  if (!confirm(msg)) return;
-  DATA.accounts = DATA.accounts.filter(a => a.login !== login);
-  if (STATE && STATE.read && STATE.read[login]) delete STATE.read[login];
-  await saveData();
-  fillWorkerSelect(); renderAll();
+if (!isGenBoss(user)) return;
+const tasks = DATA.tasks.filter(t => t.worker === login && !isCanceled(t.id)).length;
+let msg = `Удалить сотрудника «${nameOf(login)}»? Войти под этим логином больше будет нельзя.`;
+if (tasks) msg += `\n\nВнимание: у него ${tasks} активных задани${tasks === 1 ? 'е' : 'я'} — они останутся в списке, но будут висеть без исполнителя.`;
+if (!confirm(msg)) return;
+DATA.accounts = DATA.accounts.filter(a => a.login !== login);
+if (STATE && STATE.read && STATE.read[login]) delete STATE.read[login];
+await saveData();
+fillWorkerSelect(); renderAll();
 }
 
 // ---------- ВЫПОЛНЕННАЯ РАБОТА ----------
 function renderDoneBox(){
-  const box = document.getElementById('done-list');
-  let list;
-  if (isBoss(user)) {
-    list = DATA.tasks.filter(t => isDone(t.id) && !isCanceled(t.id))
-      .map(t => `<div class="done-item">✔ ${t.title} — ${nameOf(t.worker)} (рейтинг ${t.rating}/5, до ${t.to})</div>`);
-  } else {
-    list = DATA.tasks.filter(t => t.worker === user.login && isDone(t.id) && !isCanceled(t.id))
-      .map(t => `<div class="done-item">✔ ${t.title} (рейтинг ${t.rating}/5, до ${t.to})</div>`);
-  }
-  box.innerHTML = list.join('') || '<div class="done-item">Пока ничего не выполнено</div>';
+const box = document.getElementById('done-list');
+let list;
+if (isBoss(user)) {
+list = DATA.tasks.filter(t => isDone(t.id) && !isCanceled(t.id))
+.map(t => `<div class="done-item">✔ ${t.title} — ${nameOf(t.worker)} (рейтинг ${t.rating}/5, до ${t.to})</div>`);
+} else {
+list = DATA.tasks.filter(t => t.worker === user.login && isDone(t.id) && !isCanceled(t.id))
+.map(t => `<div class="done-item">✔ ${t.title} (рейтинг ${t.rating}/5, до ${t.to})</div>`);
+}
+box.innerHTML = list.join('') || '<div class="done-item">Пока ничего не выполнено</div>';
 }
 
 // ---------- ССЫЛКИ ----------
 async function addLink(){
-  if (!isBoss(user)) return;
-  const name = document.getElementById('f-link-name').value.trim();
-  const url  = document.getElementById('f-link-url').value.trim();
-  if (!name || !url) {
-    document.getElementById('save-hint').textContent = '⚠ Укажите название и адрес ссылки';
-    return;
-  }
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    document.getElementById('save-hint').textContent = '⚠ Адрес должен начинаться с http:// или https://';
-    return;
-  }
-  if (!DATA.links) DATA.links = [];
-  DATA.links.push({ name, url });
-  document.getElementById('f-link-name').value = '';
-  document.getElementById('f-link-url').value = '';
-  await saveData();
-  renderAll();
+if (!isBoss(user)) return;
+const name = document.getElementById('f-link-name').value.trim();
+const url = document.getElementById('f-link-url').value.trim();
+if (!name || !url) {
+document.getElementById('save-hint').textContent = '⚠ Укажите название и адрес ссылки';
+return;
+}
+if (!url.startsWith('http://') && !url.startsWith('https://')) {
+document.getElementById('save-hint').textContent = '⚠ Адрес должен начинаться с http:// или https://';
+return;
+}
+if (!DATA.links) DATA.links = [];
+DATA.links.push({ name, url });
+document.getElementById('f-link-name').value = '';
+document.getElementById('f-link-url').value = '';
+await saveData();
+renderAll();
 }
 
 async function deleteLink(i){
-  if (!isBoss(user)) return;
-  const l = (DATA.links || [])[i];
-  if (!l) return;
-  if (!confirm(`Удалить ссылку «${l.name}»?`)) return;
-  DATA.links.splice(i, 1);
-  await saveData();
-  renderAll();
+if (!isBoss(user)) return;
+const l = (DATA.links || [])[i];
+if (!l) return;
+if (!confirm(`Удалить ссылку «${l.name}»?`)) return;
+DATA.links.splice(i, 1);
+await saveData();
+renderAll();
 }
 
 function renderLinks(){
-  document.getElementById('links-list').innerHTML =
-    (DATA.links || []).map((l, i) => `
-      <div class="link-item">
-        <a href="${l.url}" target="_blank" rel="noopener">${l.name}</a>
-        ${isBoss(user) ? ` <span class="status-not" style="cursor:pointer;float:right" onclick="deleteLink(${i})">✕</span>` : ''}
-      </div>`).join('')
-    || '<div class="link-item" style="color:#999">Ссылок пока нет</div>';
+document.getElementById('links-list').innerHTML =
+(DATA.links || []).map((l, i) => `
+<div class="link-item">
+<a href="${l.url}" target="_blank" rel="noopener">${l.name}</a>
+${isBoss(user) ? ` <span class="status-not" style="cursor:pointer;float:right" onclick="deleteLink(${i})">✕</span>` : ''}
+</div>`).join('')
+|| '<div class="link-item" style="color:#999">Ссылок пока нет</div>';
 }
 
 // ---------- СЧЁТЧИК ДО ПРАЗДНИКА ----------
 function nearestHoliday(){
-  const now = new Date();
-  return (DATA.holidays || []).map(h => ({...h, t: new Date(h.date + 'T00:00:00')}))
-    .filter(h => h.t > now).sort((a,b) => a.t - b.t)[0];
+const now = new Date();
+return (DATA.holidays || []).map(h => ({...h, t: new Date(h.date + 'T00:00:00')}))
+.filter(h => h.t > now).sort((a,b) => a.t - b.t)[0];
 }
 function tick(){
-  const h = nearestHoliday();
-  const el = document.getElementById('h-name');
-  if (!h) { el.textContent = '—'; document.getElementById('countdown').textContent = 'Праздников больше нет'; return; }
-  el.textContent = h.name;
-  const diff = h.t - new Date();
-  const d = Math.floor(diff / 86400000), hh = Math.floor(diff / 3600000) % 24,
-        mm = Math.floor(diff / 60000) % 60, ss = Math.floor(diff / 1000) % 60;
-  document.getElementById('countdown').textContent = `${d} дн. ${hh} ч. ${mm} мин. ${ss} сек.`;
+const h = nearestHoliday();
+const el = document.getElementById('h-name');
+if (!h) { el.textContent = '—'; document.getElementById('countdown').textContent = 'Праздников больше нет'; return; }
+el.textContent = h.name;
+const diff = h.t - new Date();
+const d = Math.floor(diff / 86400000), hh = Math.floor(diff / 3600000) % 24,
+mm = Math.floor(diff / 60000) % 60, ss = Math.floor(diff / 1000) % 60;
+document.getElementById('countdown').textContent = `${d} дн. ${hh} ч. ${mm} мин. ${ss} сек.`;
 }
 
 // ---------- СНЕГ ----------
-const snowCv  = document.getElementById('snow-canvas');
+const snowCv = document.getElementById('snow-canvas');
 const snowCtx = snowCv.getContext('2d');
 let snowOn = localStorage.getItem('snow') !== 'off';
 let flakes = [];
 
 function resizeSnow(){
-  snowCv.width  = window.innerWidth;
-  snowCv.height = window.innerHeight;
+snowCv.width = window.innerWidth;
+snowCv.height = window.innerHeight;
 }
 window.addEventListener('resize', resizeSnow);
 resizeSnow();
 
 function makeFlake(){
-  return {
-    x: Math.random() * snowCv.width,
-    y: Math.random() * -snowCv.height,
-    r: 0.7 + Math.random() * 2.8,
-    sp: 0.4 + Math.random() * 1.4,
-    sw: Math.random() * Math.PI * 2,
-    sway: 0.3 + Math.random() * 0.9,
-    op: 0.35 + Math.random() * 0.6
-  };
+return {
+x: Math.random() * snowCv.width,
+y: Math.random() * -snowCv.height,
+r: 0.7 + Math.random() * 2.8,
+sp: 0.4 + Math.random() * 1.4,
+sw: Math.random() * Math.PI * 2,
+sway: 0.3 + Math.random() * 0.9,
+op: 0.35 + Math.random() * 0.6
+};
 }
 
 for (let i = 0; i < 150; i++) flakes.push(makeFlake());
 
 function drawSnow(){
-  if (snowOn) {
-    snowCtx.clearRect(0, 0, snowCv.width, snowCv.height);
-    const wind = Math.sin(Date.now() / 4000) * 0.35;
-    for (const f of flakes) {
-      f.y += f.sp;
-      f.sw += f.sway / 30;
-      f.x += Math.sin(f.sw) * 0.5 + wind * f.r * 0.4;
-      if (f.y > snowCv.height + 5) { Object.assign(f, makeFlake(), { y: -5 }); }
-      if (f.x > snowCv.width + 10) f.x = -10;
-      if (f.x < -10) f.x = snowCv.width + 10;
-      snowCtx.beginPath();
-      snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      snowCtx.fillStyle = 'rgba(255,255,255,' + f.op + ')';
-      snowCtx.shadowColor = 'rgba(255,255,255,.8)';
-      snowCtx.shadowBlur = f.r * 2;
-      snowCtx.fill();
-      snowCtx.shadowBlur = 0;
-    }
-  } else {
-    snowCtx.clearRect(0, 0, snowCv.width, snowCv.height);
-  }
-  requestAnimationFrame(drawSnow);
+if (snowOn) {
+snowCtx.clearRect(0, 0, snowCv.width, snowCv.height);
+const wind = Math.sin(Date.now() / 4000) * 0.35;
+for (const f of flakes) {
+f.y += f.sp;
+f.sw += f.sway / 30;
+f.x += Math.sin(f.sw) * 0.5 + wind * f.r * 0.4;
+if (f.y > snowCv.height + 5) { Object.assign(f, makeFlake(), { y: -5 }); }
+if (f.x > snowCv.width + 10) f.x = -10;
+if (f.x < -10) f.x = snowCv.width + 10;
+snowCtx.beginPath();
+snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+snowCtx.fillStyle = 'rgba(255,255,255,' + f.op + ')';
+snowCtx.shadowColor = 'rgba(255,255,255,.8)';
+snowCtx.shadowBlur = f.r * 2;
+snowCtx.fill();
+snowCtx.shadowBlur = 0;
+}
+} else {
+snowCtx.clearRect(0, 0, snowCv.width, snowCv.height);
+}
+requestAnimationFrame(drawSnow);
 }
 drawSnow();
 
 function toggleSnow(){
-  snowOn = !snowOn;
-  localStorage.setItem('snow', snowOn ? 'on' : 'off');
-  document.getElementById('snow-btn').textContent = snowOn ? '❄ Снег: вкл' : '❄ Снег: выкл';
+snowOn = !snowOn;
+localStorage.setItem('snow', snowOn ? 'on' : 'off');
+document.getElementById('snow-btn').textContent = snowOn ? '❄ Снег: вкл' : '❄ Снег: выкл';
 }
 if (!snowOn) document.getElementById('snow-btn').textContent = '❄ Снег: выкл';
 
 // ---------- ОБЩИЙ РЕНДЕР + УВЕДОМЛЕНИЯ ----------
 function renderAll(){
-  if (!user) return;
-  renderList(); renderLinks(); renderBusy(); renderDoneBox();
-  if (chatsTabActive()) markRead();
-  renderChatSidebar(); renderChat();
-  if (isBoss(user)) renderBoss();
-  updateStorageIndicator();
+if (!user) return;
+renderList(); renderLinks(); renderDoneBox();
+if (document.getElementById('cal-box').style.display !== 'none') renderCalendar();
+if (chatsTabActive()) markRead();
+renderChatSidebar(); renderChat();
+if (isBoss(user)) renderBoss();
+updateStorageIndicator();
 
-  const total = totalUnread();
-  if (!firstUnreadCheck && total > lastUnreadTotal) playBeep();
-  firstUnreadCheck = false;
-  lastUnreadTotal = total;
+const total = totalUnread();
+if (!firstUnreadCheck && total > lastUnreadTotal) playBeep();
+firstUnreadCheck = false;
+lastUnreadTotal = total;
 }
 
 async function refreshAll(){
-  if (savingNow || pendingSave) return;
-  try {
-    const server = await diskRead(DISK_STATE);
-    if (server) {
-      STATE = mergeState(server, STATE);
-      // автоочистка при опросе тоже: если на сервере всё разрослось
-      if (storageFree() < SAFE_MARGIN) trimState();
-    }
-    renderAll();
-  } catch(e){ document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
+if (savingNow || pendingSave) return;
+try {
+const server = await diskRead(DISK_STATE);
+if (server) {
+STATE = mergeState(server, STATE);
+if (storageFree() < SAFE_MARGIN) trimState();
+}
+renderAll();
+} catch(e){ document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
 }
 
 // ================================================================
-//  УСТОЙЧИВЫЙ ОПРОС: раз в 8 секунд, без помех остальному коду
+// УСТОЙЧИВЫЙ ОПРОС: раз в 8 секунд, без помех остальному коду
 // ================================================================
 const POLL_INTERVAL = 8000;
 let pollTimer = null;
 let pollBusy = false;
 
 async function pollTick(){
-  if (pollBusy) return;              // предыдущий опрос ещё идёт — пропускаем
-  if (savingNow || pendingSave) return; // не мешаем сохранению
-  if (document.hidden) return;       // вкладка свёрнута — не тратим трафик
-  pollBusy = true;
-  try { await refreshAll(); } catch(e){}
-  pollBusy = false;
+if (pollBusy) return; // предыдущий опрос ещё идёт — пропускаем
+if (savingNow || pendingSave) return; // не мешаем сохранению
+if (document.hidden) return; // вкладка свёрнута — не тратим трафик
+pollBusy = true;
+try { await refreshAll(); } catch(e){}
+pollBusy = false;
 }
 
 function startPolling(){
-  if (pollTimer) return;
-  pollTimer = setInterval(pollTick, POLL_INTERVAL);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) pollTick(); });
+if (pollTimer) return;
+pollTimer = setInterval(pollTick, POLL_INTERVAL);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollTick(); });
 }
 
 // ---------- ЗАПУСК ----------
 (async function(){
-  try {
-    DATA = await diskRead(DISK_DATA);
-    if (!DATA) { alert('Не найден раздел data в jsonbox — выполните один раз команду создания данных из консоли (F12)'); return; }
-    URLS = DATA.urls || {};
-    STATE = await diskRead(DISK_STATE) || { statuses:{}, busyDays:{}, chat:[], dm:{}, read:{} };
-    if (!STATE.dm) STATE.dm = {};
-    if (!STATE.read) STATE.read = {};
+try {
+DATA = await diskRead(DISK_DATA);
+if (!DATA) { alert('Не найден раздел data в jsonbox — выполните один раз команду создания данных из консоли (F12)'); return; }
+URLS = DATA.urls || {};
+STATE = await diskRead(DISK_STATE) || { statuses:{}, busyDays:{}, chat:[], dm:{}, read:{} };
+if (!STATE.dm) STATE.dm = {};
+if (!STATE.read) STATE.read = {};
 
-    const saved = localStorage.getItem('session');
-    const acc = saved && (DATA.accounts || []).find(a => a.login === saved);
-    if (acc) { user = acc; enterApp(); }
-    setInterval(tick, 1000);
-    startPolling();
-    updateStorageIndicator();
-  } catch(e){
-    console.error(e);
-    alert('Не удалось подключиться к jsonbox. Проверьте ключи и консоль браузера (F12).');
-  }
+const saved = localStorage.getItem('session');
+const acc = saved && (DATA.accounts || []).find(a => a.login === saved);
+if (acc) { user = acc; enterApp(); }
+setInterval(tick, 1000);
+startPolling();
+updateStorageIndicator();
+} catch(e){
+console.error(e);
+alert('Не удалось подключиться к jsonbox. Проверьте ключи и консоль браузера (F12).');
+}
 })();
 </script>
 </body>
