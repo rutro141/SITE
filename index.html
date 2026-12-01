@@ -151,7 +151,7 @@ border:2px solid #ff9800; box-shadow:0 4px 14px rgba(0,0,0,.25); }
 .countdown { margin-top:6px; font-size:15px; color:#5d4037; font-weight:bold; }
 .save-hint { font-size:13px; color:#b3e5fc; margin-top:6px; }
 
-/* ==== ИНДИКАТОР СВОБОДНОГО МЕСТА (внизу слева) ==== */
+/* ==== ИНДИКАТОР СВОБОДНОГО МЕСТА ==== */
 #storage-indicator {
 position:fixed; left:10px; bottom:10px; z-index:160;
 background:rgba(11,30,63,.85); color:#fff;
@@ -211,12 +211,18 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); }
 .task-row { opacity:0; transform:translateY(18px); }
 .task-row.revealed { animation:popin .45s ease forwards; }
 
-/* ==== ПАРАЛЛАКС (новогодний) ==== */
+/* ==== ПАРАЛЛАКС (свои картинки, следуют за курсором и наклоном телефона) ====
+   Файлы parallax-far.png / parallax-mid.png / parallax-near.png
+   лежат в корне репозитория рядом с index.html */
 #parallax-layer { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
-#parallax-layer div { position:absolute; will-change:transform; }
-.px-far  { left:-30px; top:55%; font-size:120px; opacity:.10; }
-.px-mid  { right:-40px; top:28%; font-size:160px; opacity:.12; }
-.px-near { left:5%; bottom:-30px; font-size:200px; opacity:.14; }
+#parallax-layer div { position:absolute; will-change:transform; background-size:contain;
+  background-repeat:no-repeat; transition:opacity .4s; }
+.px-far  { left:-30px; top:55%; width:420px; height:260px;
+  background-image:url('parallax-far.png'); opacity:.12; }
+.px-mid  { right:-40px; top:28%; width:200px; height:200px;
+  background-image:url('parallax-mid.png'); opacity:.15; }
+.px-near { left:5%; bottom:-30px; width:280px; height:320px;
+  background-image:url('parallax-near.png'); opacity:.18; }
 
 /* ==== ТЁМНАЯ ТЕМА ==== */
 body.dark { background: linear-gradient(180deg,#05080f 0%,#0a1220 45%,#101a2e 100%); }
@@ -274,11 +280,11 @@ body.decor-off { cursor:auto; }
 <!-- ===== ПАДАЮЩИЙ СНЕГ ===== -->
 <canvas id="snow-canvas" style="position:fixed; inset:0; pointer-events:none; z-index:150;"></canvas>
 
-<!-- ===== ПАРАЛЛАКС-ДЕКОРАЦИИ ===== -->
+<!-- ===== ПАРАЛЛАКС-ДЕКОРАЦИИ (картинки из репозитория) ===== -->
 <div id="parallax-layer">
-  <div class="px-far">🌲🌲🌲</div>
-  <div class="px-mid">🌙</div>
-  <div class="px-near">🎄</div>
+  <div class="px-far"></div>
+  <div class="px-mid"></div>
+  <div class="px-near"></div>
 </div>
 
 <!-- ===== ИНДИКАТОР СВОБОДНОГО МЕСТА (внизу слева, у всех) ===== -->
@@ -511,9 +517,8 @@ const DISK_DATA = "data";
 const DISK_STATE = "state";
 
 // ===== ПАМЯТЬ =====
-// Предел хранилища jsonbox: 1 МБ = 1024 КБ = 1 048 576 байтов
 const SIZE_LIMIT = 1048576;
-const SAFE_MARGIN = 10240; // 10 КБ: порог автоочистки
+const SAFE_MARGIN = 10240;
 const ENCODER = new TextEncoder();
 
 let sizeLimit = SIZE_LIMIT;
@@ -574,11 +579,10 @@ return r.ok;
 }
 
 // ================================================================
-// ПАМЯТЬ: точный подсчёт байтов + счётчик + автоочистка
-// Русские буквы — 2 байта, латиница/цифры — 1, эмодзи — 4.
+// ПАМЯТЬ: подсчёт байтов + счётчик + автоочистка
 // ================================================================
 function bytesOf(str){
-return ENCODER.encode(str).length; // реальное число байтов UTF-8
+return ENCODER.encode(str).length;
 }
 function usedBytes(){
 try {
@@ -593,7 +597,6 @@ if (b >= 1048576) return (b / 1048576).toFixed(2) + ' МБ';
 return Math.round(b / 1024) + ' КБ';
 }
 
-// обновление счётчика внизу слева — у всех пользователей
 function updateStorageIndicator(){
 const el = document.getElementById('storage-indicator');
 if (!el) return;
@@ -608,7 +611,7 @@ else if (free > SAFE_MARGIN * 3) el.classList.add('ok');
 
 // мягкая очистка: сначала старые сообщения чатов, затем старые фото
 function trimState(){
-let guard = 100000; // предохранитель от вечного цикла
+let guard = 100000;
 while (storageFree() < SAFE_MARGIN && guard-- > 0) {
 let removed = false;
 if (STATE.chat && STATE.chat.length) { STATE.chat.shift(); removed = true; }
@@ -623,10 +626,9 @@ if (t < oldestT) { oldestT = t; oldestKey = k; }
 }
 if (oldestKey) { STATE.dm[oldestKey].shift(); removed = true; }
 if (removed) continue;
-if (trimOldestPhoto()) continue; // чаты кончились — жертвуем самые старые фото
-break; // удалять больше нечего
+if (trimOldestPhoto()) continue;
+break;
 }
-// подгоняем счётчики «прочитано» под новые длины
 if (STATE.read) {
 Object.keys(STATE.read).forEach(lg => {
 const r = STATE.read[lg];
@@ -655,7 +657,6 @@ if (!arr.length) delete STATE.statuses[e.id].photos;
 return true;
 }
 
-// полная очистка чатов при переполнении памяти
 function fullClearChats(){
 STATE.chat = [];
 STATE.dm = {};
@@ -668,7 +669,7 @@ STATE.read[lg].dm = {};
 }
 
 // ================================================================
-// СЛИЯНИЕ СОСТОЯНИЙ (защита от «сами удаляются»)
+// СЛИЯНИЕ СОСТОЯНИЙ
 // ================================================================
 function msgKey(m){
 return (m.who||'') + '|' + (m.name||'') + '|' + (m.text||'') + '|' + (m.t||'');
@@ -795,7 +796,7 @@ if (isBoss(user)) return DATA.tasks;
 return DATA.tasks.filter(t => t.worker === user.login && !isCanceled(t.id));
 }
 
-// фильтр + поиск + сортировка: сначала важнее, внутри одинаковой важности — по дедлайну
+// фильтр + поиск + сортировка: сначала важнее, затем по дедлайну
 function filteredTasks(){
 let list = myTasks().slice();
 if (onlyMine) list = list.filter(t => t.worker === user.login);
@@ -898,7 +899,6 @@ try {
 const server = await diskRead(DISK_STATE);
 if (server) STATE = mergeState(server, STATE);
 
-// меньше 10 КБ свободно — мягкая автоочистка
 if (storageFree() < SAFE_MARGIN) {
 trimState();
 document.getElementById('save-hint').textContent = 'Мало места — старые сообщения и фото удалены автоматически';
@@ -906,7 +906,6 @@ document.getElementById('save-hint').textContent = 'Мало места — ст
 
 let ok = await diskWrite(DISK_STATE, STATE);
 
-// запись не прошла — память кончилась: полная очистка чатов и повтор
 if (!ok) {
 fullClearChats();
 dirtyStatusIds.clear();
@@ -954,7 +953,7 @@ updateStorageIndicator();
 }
 
 // ================================================================
-// ФОТООТЧЁТ (сжатие до 600px, JPEG 55% — экономим 1 МБ jsonbox)
+// ФОТООТЧЁТ (сжатие до 600px, JPEG 55%)
 // ================================================================
 function fileToCompressedBase64(file){
 return new Promise((resolve, reject) => {
@@ -1008,7 +1007,7 @@ strip.innerHTML = photos.length
 }
 
 // ================================================================
-// КАЛЕНДАРЬ ЗАНЯТОСТИ (всё считается в браузере)
+// КАЛЕНДАРЬ ЗАНЯТОСТИ
 // ================================================================
 const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const DOWS = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
@@ -1180,7 +1179,6 @@ STATE.dm[key].push(msg);
 ensureRead();
 STATE.read[user.login].dm[currentChat] = STATE.dm[key].length;
 }
-// сразу после отправки проверяем память: меньше 10 КБ — чистим тут же
 if (storageFree() < SAFE_MARGIN) {
 trimState();
 document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
@@ -1191,7 +1189,6 @@ updateStorageIndicator();
 saveState();
 }
 
-// ---------- ОЧИСТКА ОБЩЕГО ЧАТА ----------
 async function clearChat(){
 if (!isBoss(user)) return;
 if (!confirm('Вы уверены, что хотите удалить ВСЕ сообщения ОБЩЕГО чата? Личные переписки не пострадают.')) return;
@@ -1309,7 +1306,7 @@ if (lc) lc.textContent = URLS.lenta || 'не задан';
 if (isGenBoss(user)) renderGenBossAccounts();
 }
 
-// ---------- ЭКСПОРТ CSV (формируется в браузере) ----------
+// ---------- ЭКСПОРТ CSV ----------
 function exportCSV(){
 const rows = [["Название","Сотрудник","Статус","Приоритет","Дедлайн","Начало","Окончание","Рейтинг"]];
 DATA.tasks.slice()
@@ -1558,7 +1555,8 @@ document.getElementById('snow-btn').textContent = snowOn ? '❄ Снег: вкл
 if (!snowOn) document.getElementById('snow-btn').textContent = '❄ Снег: выкл';
 
 // ================================================================
-// УКРАШЕНИЯ: тема, декор, параллакс, скроллителлинг, игра
+// УКРАШЕНИЯ: тема, декор, параллакс (мышь + наклон телефона),
+// скроллителлинг, игра
 // ================================================================
 
 // ---------- ТЁМНАЯ ТЕМА ----------
@@ -1574,31 +1572,74 @@ applyTheme();
 }
 
 // ---------- ГЛАВНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ДЕКОРА ----------
-// выключает всё разом: снег, курсор, анимации, параллакс, всплытие заданий
 function applyDecor(){
 const off = localStorage.getItem('decor') === 'off';
 document.body.classList.toggle('decor-off', off);
 document.body.classList.toggle('decor-on', !off);
 const b = document.getElementById('decor-btn');
 if (b) b.textContent = off ? '✨ Декор: выкл' : '✨ Декор: вкл';
-if (!off) document.getElementById('snow-btn').textContent = snowOn ? '❄ Снег: вкл' : '❄ Снег: выкл';
 }
 function toggleDecor(){
 localStorage.setItem('decor', localStorage.getItem('decor') === 'off' ? 'on' : 'off');
 applyDecor();
+revealVisible();
 }
 
-// ---------- ПАРАЛЛАКС: слои едут с разной скоростью при прокрутке ----------
-window.addEventListener('scroll', () => {
+// ================================================================
+// ПАРАЛЛАКС: три слоя едут и за мышью, и за наклоном телефона.
+// Дальше слой — тем меньше сдвиг, отсюда ощущение глубины.
+// Движение сглажено (плавный «догоняющий» эффект).
+// ================================================================
+let pxTX = 0, pxTY = 0, pxX = 0, pxY = 0; // цель и текущее смещение
+
+// Мышь (на компьютере)
+window.addEventListener('mousemove', e => {
 if (document.body.classList.contains('decor-off')) return;
-const y = window.scrollY;
+pxTX = (e.clientX / window.innerWidth) - 0.5;
+pxTY = (e.clientY / window.innerHeight) - 0.5;
+});
+
+// Наклон телефона (гироскоп)
+// gamma — наклон влево/вправо, beta — наклон вперёд/назад
+window.addEventListener('deviceorientation', e => {
+if (document.body.classList.contains('decor-off')) return;
+if (e.gamma === null || e.beta === null) return;
+// нормируем углы: до ~30° — полный сдвиг, дальше не усиливаем
+pxTX = Math.max(-0.5, Math.min(0.5, (e.gamma || 0) / 60));
+pxTY = Math.max(-0.5, Math.min(0.5, ((e.beta || 0) - 40) / 60));
+});
+
+// На iPhone и iPad браузер просит разрешение на гироскоп.
+// Просим его при первом касании экрана — одним тихим запросом.
+let motionAsked = false;
+function askMotion(){
+if (motionAsked) return;
+motionAsked = true;
+if (typeof DeviceOrientationEvent !== 'undefined' &&
+typeof DeviceOrientationEvent.requestPermission === 'function') {
+DeviceOrientationEvent.requestPermission()
+.then(() => {})
+.catch(() => {});
+}
+}
+document.addEventListener('touchend', askMotion, { once: true });
+document.addEventListener('click', askMotion, { once: true });
+
+function animParallax(){
+if (!document.body.classList.contains('decor-off')) {
+// плавное приближение к цели — без рывков
+pxX += (pxTX - pxX) * 0.06;
+pxY += (pxTY - pxY) * 0.06;
 const f = document.querySelector('.px-far'),
 m = document.querySelector('.px-mid'),
 n = document.querySelector('.px-near');
-if (f) f.style.transform = 'translateY(' + (y * 0.15) + 'px)';
-if (m) m.style.transform = 'translateY(' + (y * 0.30) + 'px)';
-if (n) n.style.transform = 'translateY(' + (y * 0.50) + 'px)';
-});
+if (f) f.style.transform = `translate(${pxX * 30}px, ${pxY * 18}px)`;
+if (m) m.style.transform = `translate(${pxX * -60}px, ${pxY * 36}px)`;
+if (n) n.style.transform = `translate(${pxX * 100}px, ${pxY * 60}px)`;
+}
+requestAnimationFrame(animParallax);
+}
+animParallax();
 
 // ---------- СКРОЛЛТЕЛЛИНГ: строки заданий всплывают при появлении ----------
 const taskObserver = ('IntersectionObserver' in window)
@@ -1618,7 +1659,6 @@ return;
 taskObserver.observe(el);
 });
 }
-// оборачиваем рендер списка: после отрисовки запускаем анимации появления
 const _renderList = renderList;
 renderList = function(){ _renderList(); revealVisible(); };
 
@@ -1699,7 +1739,6 @@ renderGameButton(); saveState();
 
 function closeGame(){
 if (gameActive){
-// закрыл посреди игры — попытка считается потраченной
 gameActive = false;
 clearInterval(gameTimerId); clearInterval(gameSpawnId);
 document.getElementById('game-field').innerHTML = '';
@@ -1749,16 +1788,16 @@ renderAll();
 }
 
 // ================================================================
-// УСТОЙЧИВЫЙ ОПРОС: раз в 8 секунд, без помех остальному коду
+// УСТОЙЧИВЫЙ ОПРОС: раз в 8 секунд
 // ================================================================
 const POLL_INTERVAL = 8000;
 let pollTimer = null;
 let pollBusy = false;
 
 async function pollTick(){
-if (pollBusy) return; // предыдущий опрос ещё идёт — пропускаем
-if (savingNow || pendingSave) return; // не мешаем сохранению
-if (document.hidden) return; // вкладка свёрнута — не тратим трафик
+if (pollBusy) return;
+if (savingNow || pendingSave) return;
+if (document.hidden) return;
 pollBusy = true;
 try { await refreshAll(); } catch(e){}
 pollBusy = false;
