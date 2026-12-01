@@ -189,12 +189,97 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); }
 .done-box h3 { margin-bottom:8px; color:#1b5e20; }
 .done-box h3::before { content:"🏅 "; }
 .done-item { padding:5px 0; border-bottom:1px solid #a5d6a7; font-size:14px; color:#1b3a1e; }
+
+/* ================================================================
+   НОВОГОДНИЕ УКРАШЕНИЯ: микроанимации, параллакс, скроллителлинг,
+   тёмная тема, кастомный курсор, главный выключатель декора
+   ================================================================ */
+
+/* ==== МИКРОАНИМАЦИИ ==== */
+@keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+@keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+@keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-6deg)} 75%{transform:rotate(6deg)} }
+@keyframes popin { from{opacity:0; transform:translateY(14px) scale(.96)} to{opacity:1; transform:none} }
+.btn:hover { animation:pulse .5s ease; }
+.tab.active::after { display:inline-block; animation:floaty 2.2s ease-in-out infinite; }
+.header::before { animation:wiggle 3s ease-in-out infinite; }
+.msg { animation:popin .25s ease; }
+.task-row { transition:background .2s, transform .15s; }
+.task-row:hover { transform:translateX(4px); }
+
+/* ==== СКРОЛЛТЕЛЛИНГ: задания всплывают при прокрутке ==== */
+.task-row { opacity:0; transform:translateY(18px); }
+.task-row.revealed { animation:popin .45s ease forwards; }
+
+/* ==== ПАРАЛЛАКС (новогодний) ==== */
+#parallax-layer { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+#parallax-layer div { position:absolute; will-change:transform; }
+.px-far  { left:-30px; top:55%; font-size:120px; opacity:.10; }
+.px-mid  { right:-40px; top:28%; font-size:160px; opacity:.12; }
+.px-near { left:5%; bottom:-30px; font-size:200px; opacity:.14; }
+
+/* ==== ТЁМНАЯ ТЕМА ==== */
+body.dark { background: linear-gradient(180deg,#05080f 0%,#0a1220 45%,#101a2e 100%); }
+body.dark .task-window, body.dark .chat-side, body.dark .chat-box, body.dark .boss-form,
+body.dark .cal-box, body.dark .staff-card, body.dark .link-item, body.dark .busy-box {
+  background:#1b2436; color:#e8eef7; border-color:#3a4a66; }
+body.dark .task-row { border-color:#2a3750; color:#e8eef7; }
+body.dark .task-row:hover { background:#223052; }
+body.dark .tabs, body.dark .chat-input { background:#1b2436; }
+body.dark .tab { color:#9fb2d0; }
+body.dark .chat-msgs { background:linear-gradient(180deg,#101828,#16233c); }
+body.dark .chat-title { color:#ff8a80; border-color:#3a4a66; background:#1b2436; }
+body.dark .chat-side-item.active { background:#3a2a20; }
+body.dark .msg.other { background:#26334d; color:#e8eef7; }
+body.dark .meta { color:#9fb2d0; }
+body.dark .prio-mark { color:#9fb2d0; }
+body.dark .login-card { background:#1b2436; border-color:#5a2a2a; }
+body.dark .login-card h2 { color:#ff8a80; }
+body.dark .login-card input { background:#101828; color:#e8eef7; border-color:#3a4a66; }
+body.dark .done-box { background:linear-gradient(160deg,#12321a,#0f2a16); border-color:#1d4624; }
+body.dark .done-item { color:#cdeccb; border-color:#1d4624; }
+body.dark .holiday { background:linear-gradient(160deg,#3a2a10,#33240c); }
+body.dark .holiday b { color:#ffb74d; }
+body.dark .holiday .countdown { color:#ffd54f; }
+body.dark .boss-form input, body.dark .boss-form select, body.dark .boss-form textarea {
+  background:#101828; color:#e8eef7; border-color:#3a4a66; }
+body.dark .boss-list-item { background:#223052; border-color:#2a3750; color:#e8eef7; }
+body.dark .staff-card { background:#1b2436; border-color:#3a4a66; }
+body.dark .staff-card h4 { color:#ffcc80; }
+body.dark .cal-cell.free { background:#12321a; color:#66bb6a; }
+body.dark .cal-cell.busy { background:#3a1a1e; color:#ff8a80; }
+body.dark .search-box input { background:#101828; color:#e8eef7; border-color:#3a4a66; }
+body.dark .task-detail h3 { color:#ff8a80; }
+body.dark .task-detail p { color:#cfd8e6; }
+body.dark .status-not { color:#ff8a80; }
+body.dark .status-done { color:#66bb6a; }
+body.dark .link-item a { color:#64b5f6; }
+body.dark .save-hint { color:#80cbc4; }
+
+/* ==== КУСТОМНЫЙ КУРСОР (файл cursor.png в корне репозитория) ==== */
+body.decor-on { cursor: url('cursor.png'), auto; }
+body.decor-on .btn, body.decor-on button, body.decor-on .tab,
+body.decor-on .task-row, body.decor-on .chat-side-item,
+body.decor-on .boss-list-item { cursor: url('cursor.png'), pointer; }
+
+/* ==== ГЛАВНЫЙ ВЫКЛЮЧАТЕЛЬ ДЕКОРА ==== */
+body.decor-off #parallax-layer { display:none; }
+body.decor-off .task-row { opacity:1; transform:none; animation:none; }
+body.decor-off * { animation:none !important; }
+body.decor-off { cursor:auto; }
 </style>
 </head>
 <body>
 
 <!-- ===== ПАДАЮЩИЙ СНЕГ ===== -->
 <canvas id="snow-canvas" style="position:fixed; inset:0; pointer-events:none; z-index:150;"></canvas>
+
+<!-- ===== ПАРАЛЛАКС-ДЕКОРАЦИИ ===== -->
+<div id="parallax-layer">
+  <div class="px-far">🌲🌲🌲</div>
+  <div class="px-mid">🌙</div>
+  <div class="px-near">🎄</div>
+</div>
 
 <!-- ===== ИНДИКАТОР СВОБОДНОГО МЕСТА (внизу слева, у всех) ===== -->
 <div id="storage-indicator">💾 свободно: ...</div>
@@ -215,6 +300,8 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); }
 <div class="header">
 <a href="1.html"><button class="btn-top">Темперамент</button></a>
 <button class="btn-top" id="snow-btn" onclick="toggleSnow()">❄ Снег: вкл</button>
+<button class="btn-top" id="theme-btn" onclick="toggleTheme()">🌙 Тема</button>
+<button class="btn-top" id="decor-btn" onclick="toggleDecor()">✨ Декор: вкл</button>
 <div class="account" id="account" onclick="logout()"></div>
 </div>
 
@@ -258,6 +345,7 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); }
 </div>
 
 <button class="btn btn-blue" style="margin-top:16px;" onclick="toggleCal()">Календарь занятости</button>
+<button class="btn btn-green" id="game-btn" onclick="openGame()" style="display:none;">🎁 Играть (попытки: 0)</button>
 <button class="btn btn-gray" onclick="refreshAll()">Обновить</button>
 <div class="save-hint" id="save-hint"></div>
 
@@ -403,6 +491,16 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); }
 </div>
 </div>
 
+<!-- ===== ИГРА «ЛОВИМ ПОДАРКИ» ===== -->
+<div id="game-modal" style="display:none; position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.7); align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:14px; padding:20px; width:90%; max-width:420px; text-align:center;">
+    <h3 style="color:#b71c1c;">🎄 Ловите подарки! <span id="game-timer"></span></h3>
+    <div class="meta">Кликайте подарки 🎁, не трогайте угли 🔥. Поймано: <b id="game-score">0</b></div>
+    <div id="game-field" style="position:relative; height:300px; background:linear-gradient(180deg,#e3f2fd,#bbdefb); border-radius:10px; overflow:hidden; margin-top:10px; cursor:crosshair;"></div>
+    <button class="btn btn-gray" onclick="closeGame()">Закрыть</button>
+  </div>
+</div>
+
 <script>
 // ===== НАСТРОЙКИ JSONBOX (без изменений) =====
 const JB_URL = "https://jsonbox.ru/api.php";
@@ -450,7 +548,7 @@ const BASE_TITLE = document.title;
 const isBoss = u => u && (u.role === 'boss' || u.role === 'genboss');
 const isGenBoss = u => u && u.role === 'genboss';
 
-// ---------- JSONBOX: ЧТЕНИЕ И ЗАПИЬ ----------
+// ---------- JSONBOX: ЧТЕНИЕ И ЗАПИСЬ ----------
 async function jbGet(key){
 const r = await fetch(JB_URL + "?action=get",
 { headers: { Authorization: "Bearer " + key } });
@@ -600,6 +698,8 @@ const keys = new Set([...Object.keys(server.dm || {}), ...Object.keys(local.dm |
 keys.forEach(k => out.dm[k] = mergeMsgs(server.dm[k], local.dm[k]));
 out.read = Object.assign({}, server.read || {});
 if (user && local.read && local.read[user.login]) out.read[user.login] = local.read[user.login];
+out.game = Object.assign({}, server.game || {});
+if (user && local.game && local.game[user.login]) out.game[user.login] = local.game[user.login];
 return out;
 }
 
@@ -1425,7 +1525,7 @@ op: 0.35 + Math.random() * 0.6
 for (let i = 0; i < 150; i++) flakes.push(makeFlake());
 
 function drawSnow(){
-if (snowOn) {
+if (snowOn && !document.body.classList.contains('decor-off')) {
 snowCtx.clearRect(0, 0, snowCv.width, snowCv.height);
 const wind = Math.sin(Date.now() / 4000) * 0.35;
 for (const f of flakes) {
@@ -1456,6 +1556,169 @@ localStorage.setItem('snow', snowOn ? 'on' : 'off');
 document.getElementById('snow-btn').textContent = snowOn ? '❄ Снег: вкл' : '❄ Снег: выкл';
 }
 if (!snowOn) document.getElementById('snow-btn').textContent = '❄ Снег: выкл';
+
+// ================================================================
+// УКРАШЕНИЯ: тема, декор, параллакс, скроллителлинг, игра
+// ================================================================
+
+// ---------- ТЁМНАЯ ТЕМА ----------
+function applyTheme(){
+const dark = localStorage.getItem('theme') === 'dark';
+document.body.classList.toggle('dark', dark);
+const b = document.getElementById('theme-btn');
+if (b) b.textContent = dark ? '☀ Тема' : '🌙 Тема';
+}
+function toggleTheme(){
+localStorage.setItem('theme', localStorage.getItem('theme') === 'dark' ? 'light' : 'dark');
+applyTheme();
+}
+
+// ---------- ГЛАВНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ДЕКОРА ----------
+// выключает всё разом: снег, курсор, анимации, параллакс, всплытие заданий
+function applyDecor(){
+const off = localStorage.getItem('decor') === 'off';
+document.body.classList.toggle('decor-off', off);
+document.body.classList.toggle('decor-on', !off);
+const b = document.getElementById('decor-btn');
+if (b) b.textContent = off ? '✨ Декор: выкл' : '✨ Декор: вкл';
+if (!off) document.getElementById('snow-btn').textContent = snowOn ? '❄ Снег: вкл' : '❄ Снег: выкл';
+}
+function toggleDecor(){
+localStorage.setItem('decor', localStorage.getItem('decor') === 'off' ? 'on' : 'off');
+applyDecor();
+}
+
+// ---------- ПАРАЛЛАКС: слои едут с разной скоростью при прокрутке ----------
+window.addEventListener('scroll', () => {
+if (document.body.classList.contains('decor-off')) return;
+const y = window.scrollY;
+const f = document.querySelector('.px-far'),
+m = document.querySelector('.px-mid'),
+n = document.querySelector('.px-near');
+if (f) f.style.transform = 'translateY(' + (y * 0.15) + 'px)';
+if (m) m.style.transform = 'translateY(' + (y * 0.30) + 'px)';
+if (n) n.style.transform = 'translateY(' + (y * 0.50) + 'px)';
+});
+
+// ---------- СКРОЛЛТЕЛЛИНГ: строки заданий всплывают при появлении ----------
+const taskObserver = ('IntersectionObserver' in window)
+? new IntersectionObserver(es => {
+es.forEach(e => {
+if (e.isIntersecting){ e.target.classList.add('revealed'); taskObserver.unobserve(e.target); }
+});
+}, { threshold: 0.1 })
+: null;
+
+function revealVisible(){
+document.querySelectorAll('.task-row:not(.revealed)').forEach(el => {
+if (document.body.classList.contains('decor-off') || !taskObserver){
+el.classList.add('revealed');
+return;
+}
+taskObserver.observe(el);
+});
+}
+// оборачиваем рендер списка: после отрисовки запускаем анимации появления
+const _renderList = renderList;
+renderList = function(){ _renderList(); revealVisible(); };
+
+// ---------- ГЕЙМИФИКАЦИЯ: «Ловим подарки» ----------
+// попытки = выполненные задания − потраченные попытки.
+// Нет попыток — кнопки нет. Выполнил работу — появилась.
+function myGame(){ return (STATE && STATE.game && STATE.game[user.login]) || { spent: 0, best: 0 }; }
+
+function attemptsLeft(){
+const done = myTasks().filter(t => isDone(t.id) && !isCanceled(t.id)).length;
+return Math.max(0, done - (myGame().spent || 0));
+}
+
+function renderGameButton(){
+const btn = document.getElementById('game-btn');
+if (!btn || !user) return;
+const a = attemptsLeft();
+btn.style.display = a > 0 ? 'inline-block' : 'none';
+btn.textContent = '🎁 Играть (попытки: ' + a + ')';
+}
+
+let gameActive = false, gameScore = 0, gameTimerId = null, gameSpawnId = null, gameEndAt = 0;
+
+function openGame(){
+if (attemptsLeft() <= 0) return;
+gameActive = true; gameScore = 0;
+document.getElementById('game-score').textContent = '0';
+document.getElementById('game-timer').textContent = '· 20 с';
+document.getElementById('game-field').innerHTML = '';
+document.getElementById('game-modal').style.display = 'flex';
+gameEndAt = Date.now() + 20000;
+gameTimerId = setInterval(() => {
+const left = Math.max(0, Math.ceil((gameEndAt - Date.now()) / 1000));
+document.getElementById('game-timer').textContent = '· ' + left + ' с';
+if (Date.now() >= gameEndAt) endGame();
+}, 250);
+gameSpawnId = setInterval(spawnGift, 650);
+}
+
+function spawnGift(){
+if (!gameActive) return;
+const field = document.getElementById('game-field');
+const isCoal = Math.random() < 0.25;
+const el = document.createElement('div');
+el.textContent = isCoal ? '🔥' : '🎁';
+el.style.cssText = 'position:absolute; font-size:26px; cursor:pointer; user-select:none; left:' +
+Math.random() * 85 + '%; top:-30px;';
+el.onclick = () => {
+if (!gameActive) return;
+gameScore += isCoal ? -1 : 1;
+document.getElementById('game-score').textContent = gameScore;
+el.remove();
+};
+field.appendChild(el);
+let y = -30;
+const fall = setInterval(() => {
+if (!gameActive){ clearInterval(fall); el.remove(); return; }
+y += 6;
+el.style.top = y + 'px';
+if (y > 310){ clearInterval(fall); el.remove(); }
+}, 50);
+}
+
+function endGame(){
+gameActive = false;
+clearInterval(gameTimerId); clearInterval(gameSpawnId);
+document.getElementById('game-field').innerHTML = '';
+const g = myGame();
+g.spent = (g.spent || 0) + 1;
+if (gameScore > (g.best || 0)) g.best = gameScore;
+STATE.game = STATE.game || {};
+STATE.game[user.login] = g;
+alert('Игра окончена! Результат: ' + gameScore + ' 🎁\nРекорд: ' + g.best +
+'\nПопыток осталось: ' + attemptsLeft());
+document.getElementById('game-modal').style.display = 'none';
+renderGameButton(); saveState();
+}
+
+function closeGame(){
+if (gameActive){
+// закрыл посреди игры — попытка считается потраченной
+gameActive = false;
+clearInterval(gameTimerId); clearInterval(gameSpawnId);
+document.getElementById('game-field').innerHTML = '';
+const g = myGame();
+g.spent = (g.spent || 0) + 1;
+STATE.game = STATE.game || {};
+STATE.game[user.login] = g;
+saveState();
+}
+document.getElementById('game-modal').style.display = 'none';
+renderGameButton();
+}
+
+// оборачиваем общий рендер: кнопка игры обновляется вместе со всем сайтом
+const _renderAll = renderAll;
+renderAll = function(){ _renderAll(); renderGameButton(); };
+
+applyTheme();
+applyDecor();
 
 // ---------- ОБЩИЙ РЕНДЕР + УВЕДОМЛЕНИЯ ----------
 function renderAll(){
@@ -1516,6 +1779,7 @@ URLS = DATA.urls || {};
 STATE = await diskRead(DISK_STATE) || { statuses:{}, busyDays:{}, chat:[], dm:{}, read:{} };
 if (!STATE.dm) STATE.dm = {};
 if (!STATE.read) STATE.read = {};
+if (!STATE.game) STATE.game = {};
 
 const saved = localStorage.getItem('session');
 const acc = saved && (DATA.accounts || []).find(a => a.login === saved);
