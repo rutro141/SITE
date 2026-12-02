@@ -8,64 +8,65 @@
 * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
 
 body {
-  background: linear-gradient(180deg, #0b1e3f 0%, #14315c 45%, #1e4a7a 100%);
-  min-height:100vh;
-  background-attachment: fixed;
-  overflow-x: hidden;
+background: linear-gradient(180deg, #0b1e3f 0%, #14315c 45%, #1e4a7a 100%);
+min-height:100vh;
+background-attachment: fixed;
 }
 
 /* ==== ЭКРАН ВХОДА ==== */
 .login-screen { position:fixed; inset:0; z-index:100;
-  background: linear-gradient(160deg, #0b1e3f 0%, #143a6b 55%, #2b6cb0 100%);
-  display:flex; align-items:center; justify-content:center; }
+background: linear-gradient(160deg, #0b1e3f 0%, #143a6b 55%, #2b6cb0 100%);
+display:flex; align-items:center; justify-content:center; }
 .login-card { background:linear-gradient(180deg,#ffffff,#eef4ff); padding:30px; border-radius:14px; width:320px;
-  box-shadow:0 6px 30px rgba(0,0,0,.45); border:2px solid #d32f2f; }
+box-shadow:0 6px 30px rgba(0,0,0,.45); border:2px solid #d32f2f; }
 .login-card h2 { margin-bottom:16px; text-align:center; color:#b71c1c; }
 .login-card h2::before { content:"🎄 "; }
 .login-card h2::after { content:" 🎄"; }
 .login-card input { width:100%; padding:10px; margin-bottom:10px; border:1px solid #b0c4de;
-  border-radius:8px; font-size:14px; background:#f7fbff; }
+border-radius:8px; font-size:14px; background:#f7fbff; }
 .login-card input:focus { outline:2px solid #43a047; }
-.login-card .btn { width:100%; background:linear-gradient(180deg,#d32f2f,#9a1717); color:#fff; border:none; padding:12px; border-radius:8px; cursor:pointer; }
-.login-card .btn:hover { background:linear-gradient(180deg,#e53935,#b71c1c); }
+.login-card .btn { width:100%; margin:0; }
 .login-err { color:#c62828; font-size:13px; margin-bottom:8px; min-height:16px; }
+.decor-row { display:flex; align-items:center; gap:8px; padding:7px 0; font-size:14px; color:#333; }
+.decor-row input { width:auto; }
 
 .header { color:#fff; padding:12px 20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
-  background: linear-gradient(90deg, #b71c1c 0%, #d32f2f 45%, #1b5e20 100%);
-  box-shadow:0 2px 10px rgba(0,0,0,.4);
-  border-bottom: 3px solid #ffd54f; z-index:10; position:relative; }
-.header::before { content:"🎅"; font-size:22px; }
+background: linear-gradient(90deg, #b71c1c 0%, #d32f2f 45%, #1b5e20 100%);
+box-shadow:0 2px 10px rgba(0,0,0,.4);
+border-bottom: 3px solid #ffd54f; }
+.santa-emoji { font-size:22px; display:inline-block; }
 #header-greet { font-size:13px; opacity:.9; min-width:0; flex:1; text-align:center; }
 .header .account { margin-left:auto; background:rgba(255,255,255,.2); padding:8px 14px; border-radius:20px; cursor:pointer; transition:background .2s; }
 .header .account:hover { background:rgba(255,255,255,.35); }
-
 .btn-top { background:rgba(255,255,255,.2); color:#fff; border:none; padding:8px 16px; border-radius:20px; cursor:pointer; font-size:14px; text-decoration:none; }
 .btn-top:hover { background:rgba(255,255,255,.35); }
-
-/* Тряска шапки при наведении */
-.shake-on-hover { display:inline-block; transition:transform .1s; }
-.shake-on-hover:hover { animation:shake 0.4s cubic-bezier(.36,.07,.19,.97) both infinite; }
-@keyframes shake { 0%, 100% { transform: translate(0); } 25% { transform: translate(-5px, 0); } 50% { transform: translate(5px, 0); } 75% { transform: translate(-5px, 0); } }
 
 .tabs { display:flex; border-bottom:3px solid #ffd54f; background:linear-gradient(180deg,#fff,#f0f6ff); }
 .tab { flex:1; padding:14px; text-align:center; cursor:pointer; color:#4a5a74; font-weight:bold; transition:background .2s; }
 .tab:hover { background:#fff8e1; }
 .tab.active { color:#b71c1c; border-bottom:3px solid #d32f2f; background:#fff; }
+.tab:nth-child(1)::after { content:" 🎁"; }
+.tab:nth-child(2)::after { content:" ❄"; }
+.tab:nth-child(3)::after { content:" ⭐"; }
 .tab-badge { display:inline-block; min-width:20px; padding:1px 6px; margin-left:4px;
-  background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
+background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
 
 .page { display:none; padding:16px; max-width:700px; margin:0 auto; position:relative; z-index:2; }
 .page.active { display:block; }
 
 .task-window { background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-  border:2px solid #ffd54f; }
+border:2px solid #ffd54f; position:relative; }
 .task-row { padding:14px 16px; border-bottom:1px solid #e8eef7; cursor:pointer; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
 .task-row:hover { background:#fff8e1; }
+.status-done { color:#2e7d32; font-weight:bold; }
+.status-not { color:#c62828; font-weight:bold; }
+.task-detail { padding:18px; position:relative; }
+.task-detail h3 { margin-bottom:8px; color:#b71c1c; }
+.task-detail p { margin-bottom:10px; color:#444; }
+.meta { font-size:14px; color:#666; margin-bottom:6px; }
 
-/* Анимированные бейджи */
-.badge-status { display:inline-block; padding:3px 10px; border-radius:10px; color:#fff; font-size:12px; font-weight:bold; white-space:nowrap;
-  animation:badge-pulse 2.2s ease-in-out infinite; }
-@keyframes badge-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+/* ==== БЕЙДЖИ СТАТУСОВ (анимированные) ==== */
+.badge-status { display:inline-block; padding:3px 10px; border-radius:10px; color:#fff; font-size:12px; font-weight:bold; white-space:nowrap; }
 .st-new      { background:#9e9e9e; }
 .st-progress { background:#1565c0; }
 .st-done     { background:#2e7d32; }
@@ -77,16 +78,20 @@ body {
 .st-holiday  { background:#f9a825; }
 .st-wait     { background:#26c6da; }
 .st-prep     { background:#ec407a; }
-
-.meta { font-size:14px; color:#666; margin-bottom:6px; }
 .prio-mark { font-size:12px; color:#777; width:100%; }
 
+/* ==== ПРАЗДНИЧНАЯ БИРКА ==== */
+.holiday-tag { display:inline-block; font-size:11px; font-weight:bold; color:#fff;
+background:#c62828; padding:2px 8px; border-radius:6px; margin-left:6px;
+box-shadow:0 1px 3px rgba(0,0,0,.3); }
+
+/* ==== ПОИСК ==== */
 .search-box { display:flex; gap:8px; margin-bottom:12px; }
 .search-box input { flex:1; padding:10px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; background:#fff; }
 .search-box input:focus { outline:2px solid #2e7d32; }
 
 .btn { padding:10px 18px; border:none; border-radius:8px; cursor:pointer; font-size:14px; margin-right:8px; margin-top:8px;
-  transition: transform .15s, box-shadow .15s; }
+transition: transform .15s, box-shadow .15s; }
 .btn:hover { transform: translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,.25); }
 .btn-blue { background:linear-gradient(180deg,#1565c0,#0d47a1); color:#fff; }
 .btn-gray { background:linear-gradient(180deg,#eceff1,#cfd8dc); color:#263238; }
@@ -97,51 +102,60 @@ body {
 .under { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
 .under-row { display:flex; align-items:center; gap:10px; }
 
-/* КАЛЕНДАРЬ */
+/* ==== КАЛЕНДАРЬ ==== */
 .cal-box { background:#fff; border-radius:12px; padding:16px; margin-top:12px;
-  box-shadow:0 4px 14px rgba(0,0,0,.3); border:2px solid #90caf9; display:none; }
+box-shadow:0 4px 14px rgba(0,0,0,.3); border:2px solid #90caf9; display:none; position:relative; }
 .cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.cal-head b { font-size:16px; }
 .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
 .cal-dow { text-align:center; font-size:12px; color:#888; font-weight:bold; padding:4px 0; }
 .cal-cell { text-align:center; padding:8px 0; border-radius:6px; font-size:13px; cursor:pointer; }
+.cal-cell.empty { cursor:default; }
 .cal-cell.free { background:#e8f5e9; color:#2e7d32; }
 .cal-cell.busy { background:#ffebee; color:#c62828; font-weight:bold; }
 .cal-cell.weekend { background:#fff3e0; color:#e65100; }
 .cal-cell.hol { background:#ffe082; color:#5d4037; font-weight:bold; box-shadow:0 0 0 2px #ffca28 inset; }
 .cal-legend { font-size:12px; color:#777; margin-top:8px; }
+.busy-item { display:flex; justify-content:space-between; padding:6px 0; }
 
-/* ЧАТЫ */
+/* ==== ФОТООТЧЁТ ==== */
+.photo-strip { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.photo-strip img { width:80px; height:80px; object-fit:cover; border-radius:8px; border:1px solid #ddd; cursor:pointer; margin:2px; }
+.photo-caption { font-size:12px; color:#777; margin-top:4px; }
+
+/* ==== ЧАТЫ ==== */
 .chat-layout { display:flex; gap:12px; }
 .chat-side { width:200px; background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-  border:2px solid #ffd54f; padding:8px; flex-shrink:0; }
+border:2px solid #ffd54f; padding:8px; flex-shrink:0; position:relative; }
 .chat-side h4 { font-size:13px; color:#888; margin:6px 4px; }
 .chat-side-item { padding:10px; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;
-  font-size:14px; transition:background .2s; }
+font-size:14px; transition:background .2s; }
 .chat-side-item:hover { background:#fff8e1; }
 .chat-side-item.active { background:#ffe8cc; font-weight:bold; }
 .badge { display:inline-block; min-width:20px; text-align:center; padding:1px 6px;
-  background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
+background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
 .chat-box { background:#fff; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-  border:2px solid #ffd54f; display:flex; flex-direction:column; height:60vh; flex:1; min-width:0; }
+border:2px solid #ffd54f; display:flex; flex-direction:column; height:60vh; flex:1; min-width:0; position:relative; }
 .chat-title { padding:10px 14px; font-weight:bold; color:#b71c1c; border-bottom:2px solid #ffd54f; background:#fffdf5; }
 .chat-msgs { flex:1; overflow-y:auto; padding:14px;
-  background: linear-gradient(180deg,#eaf2ff,#f7fbff); }
+background: linear-gradient(180deg,#eaf2ff,#f7fbff); }
 .msg { max-width:70%; padding:8px 12px; border-radius:14px; margin-bottom:8px; font-size:14px; }
 .msg.me { background:linear-gradient(180deg,#1565c0,#0d47a1); color:#fff; margin-left:auto; }
 .msg.other { background:#e3eaf3; color:#222; }
 .chat-input { display:flex; border-top:2px solid #ffd54f; background:#fff; }
 .chat-input input { flex:1; border:none; padding:12px; font-size:14px; outline:none; }
 .chat-input button { border:none; background:linear-gradient(180deg,#d32f2f,#9a1717); color:#fff; padding:0 20px; cursor:pointer; font-size:18px; }
+@media (max-width:560px){ .chat-side{ width:130px; } #header-greet{ display:none; } }
 
 .link-item { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-  border-left:5px solid #2e7d32; transition:transform .15s; }
+border-left:5px solid #2e7d32; transition:transform .15s; position:relative; }
 .link-item:hover { transform:translateX(3px); }
 .link-item::before { content:"🔗 "; }
 .link-item a { color:#1565c0; text-decoration:none; font-weight:bold; }
 
 .holiday { margin-top:18px; border-radius:12px; padding:16px; text-align:center; font-size:16px;
-  background: linear-gradient(160deg,#fff3e0,#ffe0b2);
-  border:2px solid #ff9800; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+background: linear-gradient(160deg,#fff3e0,#ffe0b2);
+border:2px solid #ff9800; box-shadow:0 4px 14px rgba(0,0,0,.25); }
 .holiday::before { content:"🔔 "; font-size:20px; }
 #hol-greet { font-size:14px; color:#6d4c41; margin-bottom:6px; }
 .holiday b { font-size:20px; color:#e65100; }
@@ -149,28 +163,29 @@ body {
 .save-hint { font-size:13px; color:#b3e5fc; margin-top:6px; }
 
 #storage-indicator {
-  position:fixed; left:10px; bottom:10px; z-index:160;
-  background:rgba(11,30,63,.85); color:#fff;
-  padding:6px 12px; border-radius:20px; font-size:12px;
-  border:1px solid rgba(255,255,255,.25);
-  box-shadow:0 2px 8px rgba(0,0,0,.4);
-  pointer-events:none;
+position:fixed; left:10px; bottom:10px; z-index:160;
+background:rgba(11,30,63,.85); color:#fff;
+padding:6px 12px; border-radius:20px; font-size:12px;
+border:1px solid rgba(255,255,255,.25);
+box-shadow:0 2px 8px rgba(0,0,0,.4);
+pointer-events:none;
 }
 #storage-indicator.warn { background:rgba(183,28,28,.9); }
 #storage-indicator.ok { background:rgba(27,94,32,.9); }
 
 /* ==== ПАНЕЛЬ БОССА ==== */
 .boss-form { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-  margin-bottom:16px; border-top:4px solid #2e7d32; }
+margin-bottom:16px; border-top:4px solid #2e7d32; position:relative; }
 .boss-form h3 { margin-bottom:10px; color:#1b5e20; }
 .boss-form h3::before { content:"🎄 "; }
 .boss-form input, .boss-form select, .boss-form textarea {
-  width:100%; padding:9px; margin-bottom:8px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; background:#f7fbff; }
+width:100%; padding:9px; margin-bottom:8px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; background:#f7fbff; }
+.boss-form input:focus, .boss-form select:focus, .boss-form textarea:focus { outline:2px solid #2e7d32; }
 .boss-list-item { background:#f7fbff; border-radius:10px; padding:12px 16px; margin-bottom:8px;
-  border:1px solid #dde7f5; display:flex; justify-content:space-between; align-items:center; cursor:pointer; flex-wrap:wrap; gap:6px; }
+border:1px solid #dde7f5; display:flex; justify-content:space-between; align-items:center; cursor:pointer; flex-wrap:wrap; gap:6px; }
 .boss-list-item:hover { background:#fff8e1; }
 .staff-card { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 3px 10px rgba(0,0,0,.25);
-  border:1px solid #e0d5c0; }
+border:1px solid #e0d5c0; position:relative; }
 .staff-card h4 { margin-bottom:6px; color:#5d4037; }
 .staff-card h4::before { content:"🧑‍🎄 "; }
 .genboss-form { border-top:4px solid #f9a825; }
@@ -178,15 +193,15 @@ body {
 .genboss-form h3::before { content:"👑 "; }
 
 .done-box { margin-top:16px; border-radius:12px; padding:16px;
-  background: linear-gradient(160deg,#e8f5e9,#c8e6c9);
-  border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+background: linear-gradient(160deg,#e8f5e9,#c8e6c9);
+border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); position:relative; }
 .done-box h3 { margin-bottom:8px; color:#1b5e20; }
 .done-box h3::before { content:"🏅 "; }
 .done-item { padding:5px 0; border-bottom:1px solid #a5d6a7; font-size:14px; color:#1b3a1e; }
 
 /* ================================================================
    ДЕКОР: отдельные переключатели в панели «Декор»
-   no-snow / no-orn / no-parallax / no-anim / cursor-on
+   no-snow / no-orn / no-parallax / no-anim / cursor-on / no-sound
    ================================================================ */
 body.no-snow #snow-canvas { display:none; }
 body.no-orn #deco-layer, body.no-orn #stars-layer { display:none; }
@@ -198,12 +213,24 @@ body.cursor-on .btn, body.cursor-on button, body.cursor-on .tab,
 body.cursor-on .task-row, body.cursor-on .chat-side-item,
 body.cursor-on .boss-list-item { cursor: url('cursor.png'), pointer; }
 
-/* тряска шапки при наведении (включается в панели «Анимации») */
-@keyframes wiggle-shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-14deg)} 50%{transform:rotate(12deg)} 75%{transform:rotate(-7deg)} }
-body.anim-on .header::before { animation:wiggle 3s ease-in-out infinite; }
-body.anim-on .header:hover::before { animation:wiggle-shake .45s ease; }
+/* ==== МИКРОАНИМАЦИИ (переключатель «Анимации») ==== */
+@keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+@keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+@keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-6deg)} 75%{transform:rotate(6deg)} }
+@keyframes wiggle-shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-16deg)} 50%{transform:rotate(14deg)} 75%{transform:rotate(-8deg)} }
+@keyframes popin { from{opacity:0; transform:translateY(14px) scale(.96)} to{opacity:1; transform:none} }
+@keyframes badge-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+body.anim-on .btn:hover { animation:pulse .5s ease; }
+body.anim-on .tab.active::after { display:inline-block; animation:floaty 2.2s ease-in-out infinite; }
+body.anim-on .santa-emoji { animation:wiggle 3s ease-in-out infinite; }
+body.anim-on .header:hover .santa-emoji { animation:wiggle-shake .45s ease; }
+body.anim-on .msg { animation:popin .25s ease; }
+body.anim-on .task-row { transition:background .2s, transform .15s; opacity:0; transform:translateY(18px); }
+body.anim-on .task-row.revealed { animation:popin .45s ease forwards; }
+body.anim-on .task-row:hover { transform:translateX(4px); }
+body.anim-on .badge-status, body.anim-on .badge { animation:badge-pulse 2.2s ease-in-out infinite; }
 
-/* ==== ГИРЛЯНДЫ ПО КРАЯМ + ЁЛОЧНЫЕ ИГРУШКИ + ЗВЁЗДЫ ==== */
+/* ==== ГИРЛЯНДЫ, ШАРЫ, ЗВЁЗДЫ (переключатель «Украшения») ==== */
 #deco-layer { position:fixed; inset:0; z-index:155; pointer-events:none; }
 .garland-line { position:absolute; top:0; left:0; width:100%; height:6px;
   background:
@@ -226,7 +253,6 @@ body.anim-on .header:hover::before { animation:wiggle-shake .45s ease; }
 .garland-bulbs2 span:nth-child(4n+2) { background:#ffb74d; box-shadow:0 0 8px 2px rgba(255,183,77,.6); animation-delay:.4s; }
 .garland-bulbs2 span:nth-child(4n+3) { background:#f06292; box-shadow:0 0 8px 2px rgba(240,98,146,.6); animation-delay:.9s; }
 .garland-bulbs2 span:nth-child(4n)   { background:#aed581; box-shadow:0 0 8px 2px rgba(174,213,129,.6); animation-delay:1.3s; }
-/* боковые гирлянды вдоль краёв экрана */
 .side-lights { position:absolute; top:0; width:14px; height:100%;
   display:flex; flex-direction:column; justify-content:space-around; }
 .side-lights.left { left:0; } .side-lights.right { right:0; }
@@ -235,7 +261,6 @@ body.anim-on .header:hover::before { animation:wiggle-shake .45s ease; }
 .side-lights span:nth-child(3n+2) { background:#ef5350; box-shadow:0 0 6px 2px rgba(239,83,80,.55); animation-delay:.6s; }
 .side-lights span:nth-child(3n)   { background:#66bb6a; box-shadow:0 0 6px 2px rgba(102,187,106,.55); animation-delay:1.2s; }
 
-/* качающиеся ёлочные игрушки */
 .ornament-ball { position:absolute; width:34px; height:34px; border-radius:50%;
   transform-origin: top center; animation:ornament-swing 3.2s ease-in-out infinite;
   box-shadow: inset -4px -4px 8px rgba(0,0,0,.35), inset 4px 4px 6px rgba(255,255,255,.4); }
@@ -250,20 +275,84 @@ body.anim-on .header:hover::before { animation:wiggle-shake .45s ease; }
 .orn-4 { right:6%;  top:74px; background:radial-gradient(circle at 35% 30%, #ffd54f, #f9a825); animation-delay:1.6s; }
 .orn-5 { left:49%;  top:38px; background:radial-gradient(circle at 35% 30%, #ba68c8, #6a1b9a); animation-delay:.8s; }
 
-/* мерцающие звёзды поверх фона */
 #stars-layer { position:fixed; inset:0; z-index:1; pointer-events:none; }
 .star { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; animation:star-tw 3s infinite; }
 @keyframes star-tw { 0%,100%{opacity:.15} 50%{opacity:.9} }
 
-/* иней на границах + «запотевшее стекло» на карточках */
-body.orn-on .task-window, body.orn-on .chat-box, body.orn-on .chat-side,
-body.orn-on .boss-form, body.orn-on .cal-box, body.orn-on .staff-card,
-body.orn-on .link-item, body.orn-on .done-box, body.orn-on .login-card {
-  box-shadow: 0 0 0 2px rgba(255,255,255,.4), 0 0 12px rgba(160,210,255,.5), 0 4px 14px rgba(0,0,0,.3);
-  backdrop-filter: blur(8px) saturate(1.1);
+/* ================================================================
+   УЮТНЫЙ ПАКЕТ (тоже включается галочкой «Украшения»):
+   тёплый градиент фона, иней на границах, «заснеженные» края,
+   запотевшее стекло, тёплое свечение, искры на кнопках,
+   гирлянда из точек по контуру шапки
+   ================================================================ */
+body.orn-on {
+  background: linear-gradient(180deg, #0e2350 0%, #1d3d6e 45%, #2e5a8f 100%);
+}
+body.dark.orn-on {
+  background: linear-gradient(180deg, #071120 0%, #131e38 45%, #22345a 100%);
 }
 
-/* секретная кнопка-снежинка */
+/* иней: морозный пунктир по краям карточек */
+body.orn-on .task-window, body.orn-on .chat-box, body.orn-on .chat-side,
+body.orn-on .cal-box, body.orn-on .staff-card, body.orn-on .login-card {
+  border-style: dashed;
+  border-color: rgba(255,255,255,.5);
+}
+
+/* «заснеженные» края + запотевшее стекло */
+body.orn-on .task-window, body.orn-on .task-detail, body.orn-on .chat-box,
+body.orn-on .chat-side, body.orn-on .boss-form, body.orn-on .cal-box,
+body.orn-on .staff-card, body.orn-on .link-item, body.orn-on .done-box,
+body.orn-on .login-card {
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(8px) saturate(1.1);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 0 12px rgba(160,210,255,.45), 0 4px 14px rgba(0,0,0,.3);
+}
+body.orn-on .task-window::before, body.orn-on .chat-box::before,
+body.orn-on .boss-form::before, body.orn-on .cal-box::before,
+body.orn-on .done-box::before, body.orn-on .login-card::before {
+  content:"";
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:1;
+  background:
+    radial-gradient(circle at 4% 6%, rgba(255,255,255,.30), transparent 16px),
+    radial-gradient(circle at 96% 4%, rgba(255,255,255,.25), transparent 14px),
+    radial-gradient(circle at 92% 94%, rgba(255,255,255,.32), transparent 18px),
+    radial-gradient(circle at 8% 92%, rgba(255,255,255,.22), transparent 13px);
+}
+body.dark.orn-on .task-window, body.dark.orn-on .chat-box, body.dark.orn-on .chat-side,
+body.dark.orn-on .boss-form, body.dark.orn-on .cal-box, body.dark.orn-on .staff-card,
+body.dark.orn-on .link-item, body.dark.orn-on .done-box, body.dark.orn-on .login-card {
+  background: rgba(27,36,54,.75);
+  box-shadow: 0 0 0 2px rgba(120,170,255,.2), 0 0 12px rgba(60,110,200,.4), 0 4px 14px rgba(0,0,0,.5);
+}
+
+/* тёплое свечение вокруг важных кнопок и индикаторов */
+body.orn-on .btn-green, body.orn-on .btn-blue, body.orn-on .done-box,
+body.orn-on #storage-indicator.ok, body.orn-on .tree-fill-wrap {
+  box-shadow: 0 0 12px 4px rgba(255,215,0,.35), 0 0 24px 8px rgba(255,165,0,.18);
+}
+
+/* искры и мерцание на кнопках при наведении */
+body.orn-on .btn:hover {
+  box-shadow: 0 3px 10px rgba(0,0,0,.3), 0 0 14px 3px rgba(255,235,150,.55);
+}
+
+/* гирлянда из точек по контуру шапки (Аомот 🎅 теперь отдельный span) */
+body.orn-on .header { position:relative; }
+body.orn-on .header::before {
+  content:"";
+  position:absolute; top:-8px; left:0; right:0; height:8px;
+  background-image:
+    radial-gradient(circle, #ffd54f 2px, transparent 3px),
+    radial-gradient(circle, #ef5350 2px, transparent 3px),
+    radial-gradient(circle, #66bb6a 2px, transparent 3px);
+  background-size: 36px 8px, 36px 8px, 36px 8px;
+  background-position: 0 0, 12px 0, 24px 0;
+  background-repeat: repeat-x;
+  pointer-events:none;
+}
+
+/* секретная кнопка */
 #secret-btn { position:fixed; right:10px; bottom:12px; z-index:145; font-size:20px;
   opacity:.3; cursor:pointer; transition:opacity .3s, transform .3s; user-select:none; }
 #secret-btn:hover { opacity:1; transform:scale(1.25) rotate(20deg); }
@@ -276,11 +365,8 @@ body.orn-on .link-item, body.orn-on .done-box, body.orn-on .login-card {
 .px-near { left:5%; bottom:-30px; width:280px; height:320px; background-image:url('parallax-near.png'); opacity:.18; }
 
 /* ёлочный счётчик */
+.tree-fill-wrap { height:14px; background:rgba(255,255,255,.25); border-radius:8px; overflow:hidden; }
 #tree-fill { height:100%; width:0%; background:linear-gradient(90deg,#66bb6a,#43a047,#ffd54f); transition:width .5s; }
-
-/* панель декора */
-.decor-row { display:flex; align-items:center; gap:8px; padding:7px 0; font-size:14px; color:#333; text-align:left; }
-.decor-row input { width:auto; }
 
 /* игры */
 .game-select { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
@@ -367,12 +453,13 @@ body.dark .save-hint { color:#80cbc4; }
 <div class="login-err" id="login-err"></div>
 <input type="text" id="in-login" placeholder="Логин или почта">
 <input type="password" id="in-pass" placeholder="Пароль">
-<button class="btn" onclick="doLogin()">Войти</button>
+<button class="btn btn-blue" onclick="doLogin()">Войти</button>
 </div>
 </div>
 
 <div id="app" style="display:none;">
 <div class="header">
+<span class="santa-emoji">🎅</span>
 <a href="1.html"><button class="btn-top">Темперамент</button></a>
 <span id="header-greet"></span>
 <button class="btn-top" id="theme-btn" onclick="toggleTheme()">🌙 Тема</button>
@@ -406,7 +493,7 @@ body.dark .save-hint { color:#80cbc4; }
 <label>Статус:<br>
 <select id="d-status" onchange="changeStatus()" style="padding:8px; border:1px solid #b0c4de; border-radius:8px; margin-top:4px;"></select>
 </label>
-<div style="margin-top:10px;">
+<div style="margin-top:10px; position:relative;">
 <b>Фотоотчёт:</b><br>
 <input type="file" id="d-photo" accept="image/*" multiple onchange="addPhotos(this)" style="margin-top:6px;">
 <div class="photo-strip" id="d-photos"></div>
@@ -423,9 +510,7 @@ body.dark .save-hint { color:#80cbc4; }
 
 <div style="margin-top:10px;">
 <div class="meta" style="color:#fff;">🎄 Ёлочный счётчик: <b id="tree-label" style="color:#ffd54f">0 / 0</b></div>
-<div style="height:14px; background:rgba(255,255,255,.25); border-radius:8px; overflow:hidden;">
-  <div id="tree-fill"></div>
-</div>
+<div class="tree-fill-wrap"><div id="tree-fill"></div></div>
 </div>
 
 <div class="cal-box" id="cal-box">
@@ -562,14 +647,15 @@ body.dark .save-hint { color:#80cbc4; }
 
 <!-- ===== ПАНЕЛЬ ДЕКОРАЦИЙ ===== -->
 <div id="decor-modal" style="display:none; position:fixed; inset:0; z-index:210; background:rgba(0,0,0,.6); align-items:center; justify-content:center;">
-  <div class="login-card" style="width:300px; border-color:#2e7d32;">
+  <div class="login-card" style="width:310px; border-color:#2e7d32;">
     <h2>Декорации</h2>
     <label class="decor-row"><input type="checkbox" id="ck-snow" onchange="setOpt('snow',this.checked)"> ❄ Снег</label>
-    <label class="decor-row"><input type="checkbox" id="ck-orn" onchange="setOpt('orn',this.checked)"> 🎄 Украшения (гирлянды, шары, звёзды, иней)</label>
+    <label class="decor-row"><input type="checkbox" id="ck-orn" onchange="setOpt('orn',this.checked)"> 🎄 Украшения (гирлянды, шары, звёзды, иней, свечение, бирки, искры)</label>
     <label class="decor-row"><input type="checkbox" id="ck-parallax" onchange="setOpt('parallax',this.checked)"> 🌲 Параллакс</label>
     <label class="decor-row"><input type="checkbox" id="ck-anim" onchange="setOpt('anim',this.checked)"> ✨ Анимации</label>
     <label class="decor-row"><input type="checkbox" id="ck-cursor" onchange="setOpt('cursor',this.checked)"> 🖱 Кастомный курсор</label>
-    <div class="meta">Настройки запоминаются на этом устройстве.</div>
+    <label class="decor-row"><input type="checkbox" id="ck-sound" onchange="setOpt('sound',this.checked)"> 🔊 Праздничные звуки (при действиях)</label>
+    <div class="meta">Настройки запоминаются на этом устройстве. Звуки играют только по действию — автоматически ничего не включается.</div>
     <button class="btn btn-gray" onclick="closeDecorModal()">Закрыть</button>
   </div>
 </div>
@@ -586,11 +672,11 @@ body.dark .save-hint { color:#80cbc4; }
     <div class="meta" id="game-info">Выберите игру. Каждая игра — одна попытка. Попытки = выполненные задания.</div>
     <div class="meta">Результат: <b id="game-score">0</b> · Рекорд: <b id="game-best">0</b></div>
     <div id="game-field"></div>
-    <div id="pac-pad" style="display:none; margin-top:8px;">
+    <div id="pac-pad" style="display:none; margin-top:8px; line-height:1.1;">
       <button class="btn btn-gray" style="margin:2px; padding:6px 14px;" onclick="pacMove(0,-1)">↑</button><br>
       <button class="btn btn-gray" style="margin:2px; padding:6px 14px;" onclick="pacMove(-1,0)">←</button>
-      <button class="btn btn-gray" style="margin:2px; padding:6px 14px;" onclick="pacMove(1,0)">→</button>
       <button class="btn btn-gray" style="margin:2px; padding:6px 14px;" onclick="pacMove(0,1)">↓</button>
+      <button class="btn btn-gray" style="margin:2px; padding:6px 14px;" onclick="pacMove(1,0)">→</button>
     </div>
     <button class="btn btn-gray" onclick="closeGameModal()">Закрыть</button>
   </div>
@@ -607,9 +693,10 @@ const ENCODER = new TextEncoder();
 
 let DATA = null, STATE = null, user = null, editingTaskId = null, saveTimer = null, URLS = {};
 let savingNow = false, pendingSave = false, dirtyStatusIds = new Set();
+let deletedStatusIds = new Set(); // статусы удалённых заданий — вычищаются при синхронизации
 let onlyMine = false, openTaskId = null, calBase = new Date();
 let currentChat = '__general__';
-let lastUnreadTotal = 0, firstUnreadCheck = true, beepCtx = null;
+let lastUnreadTotal = 0, firstUnreadCheck = true, beepCtx = null, jingleCtx = null;
 const BASE_TITLE = document.title;
 const isBoss = u => u && (u.role === 'boss' || u.role === 'genboss');
 const isGenBoss = u => u && u.role === 'genboss';
@@ -688,6 +775,8 @@ function mergeState(server, local){
   const out = {};
   out.statuses = Object.assign({}, server.statuses || {});
   dirtyStatusIds.forEach(id => { if (local.statuses && local.statuses[id] !== undefined) out.statuses[id] = local.statuses[id]; });
+  // статусы удалённых заданий вычищаем — чтобы они не «пересели» на новое задание с тем же номером
+  deletedStatusIds.forEach(id => { if (out.statuses[id]) delete out.statuses[id]; });
   out.busyDays = Object.assign({}, server.busyDays || {});
   if (local.busyDays && user && local.busyDays[user.login]) out.busyDays[user.login] = local.busyDays[user.login];
   out.chat = mergeMsgs(server.chat, local.chat);
@@ -747,7 +836,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
 function chatsTabActive(){ return document.getElementById('page-chats').classList.contains('active'); }
 
 // ================================================================
-// СТАТУСЫ (с новогодними), ДЕДЛАЙНЫ
+// СТАТУСЫ, ДЕДЛАЙНЫ
 // ================================================================
 const STATUS_LABELS = {
   new: "❄ Новая", in_progress: "🎅 В работе", done: "✅ Готово",
@@ -816,9 +905,9 @@ function renderList(){
     const row = document.createElement('div');
     row.className = 'task-row';
     const who = isBoss(user) ? ' <small style="color:#888">(' + nameOf(t.worker) + ')</small>' : '';
-    const fest = isFestiveDeadline(t) ? '🎄 ' : '';
-    row.innerHTML = `<span><b>${t.title}</b>${who} ${badgeHtml(t.id)}</span>
-      <span class="prio-mark">${prioLabel(t)} · ${fest}дедлайн ${deadlineOf(t) || '—'} · рейтинг ${t.rating || '—'}/5</span>`;
+    const fest = isFestiveDeadline(t) ? '<span class="holiday-tag">🎄 Праздничный дедлайн</span>' : '';
+    row.innerHTML = `<span><b>${t.title}</b>${who} ${badgeHtml(t.id)}${fest}</span>
+      <span class="prio-mark">${prioLabel(t)} · дедлайн ${deadlineOf(t) || '—'} · рейтинг ${t.rating || '—'}/5</span>`;
     row.onclick = () => openTask(t.id);
     box.appendChild(row);
   });
@@ -849,10 +938,15 @@ function changeStatus(){
     document.getElementById('save-hint').textContent = 'Это не ваше задание — статус менять нельзя';
     return;
   }
-  const v = document.getElementById('d-status').value;
-  const wasDone = isDone(openTaskId);
+  const sel = document.getElementById('d-status');
+  const prev = statusOf(openTaskId).status || (statusOf(openTaskId).done ? 'done' : 'new');
+  const v = sel.value;
+  if (v === 'done' && prev !== 'done' && !confirm('Пометить задание как «Готово»?')) {
+    sel.value = prev;
+    return;
+  }
   setStatus(openTaskId, { status: v, done: v === 'done' });
-  if (v === 'done' && !wasDone) showConfetti(); // конфетти за «Готово»
+  if (v === 'done' && prev !== 'done') { showConfetti(); playJingle(); }
 }
 function backToList(){
   document.getElementById('task-detail').style.display = 'none';
@@ -864,6 +958,8 @@ function cancelTask(){
     document.getElementById('save-hint').textContent = 'Это не ваше задание — отменить его нельзя';
     return;
   }
+  const t = DATA.tasks.find(x => x.id === openTaskId);
+  if (!confirm('Отменить задание «' + (t ? t.title : '') + '»?')) return;
   setStatus(openTaskId, { canceled: true });
   backToList();
 }
@@ -1061,6 +1157,24 @@ function playBeep(){
     o.start(); o.stop(beepCtx.currentTime + 0.18);
   } catch(e){}
 }
+// Праздничная мелодия «Jingle Bells» (первые такты) — только по действию
+function playJingle(){
+  if (!optOn('sound')) return;
+  try {
+    if (!jingleCtx) jingleCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [659.25,659.25,659.25, 659.25,659.25,659.25, 659.25,987.77,783.99,659.25,587.33,523.25];
+    const dur = 0.18;
+    notes.forEach((f, i) => {
+      const o = jingleCtx.createOscillator(), g = jingleCtx.createGain();
+      o.connect(g); g.connect(jingleCtx.destination);
+      o.type = 'triangle'; o.frequency.value = f;
+      const t = jingleCtx.currentTime + i * dur;
+      g.gain.setValueAtTime(0.07, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.9);
+      o.start(t); o.stop(t + dur);
+    });
+  } catch(e){}
+}
 function openChatView(chat){
   currentChat = chat;
   renderChatSidebar(); renderChat(); markRead(); renderChatSidebar();
@@ -1111,7 +1225,7 @@ async function sendMsg(){
     ensureRead();
     STATE.read[user.login].dm[currentChat] = STATE.dm[key].length;
   }
-  showConfetti(); // конфетти за «Отправить»
+  showConfetti(); playJingle(); // конфетти + мелодия за «Отправить»
   if (storageFree() < SAFE_MARGIN) {
     trimState();
     document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
@@ -1138,9 +1252,13 @@ function fillWorkerSelect(){
 }
 function saveBossTask(){
   if (!isBoss(user)) return;
-  const title = document.getElementById('f-title').value.trim();
-  const worker = document.getElementById('f-worker').value;
-  if (!title || !worker) { document.getElementById('save-hint').textContent = 'Укажите название и сотрудника'; return; }
+  // пустое название — подставляем «Без названия»
+  const title = document.getElementById('f-title').value.trim() || 'Без названия';
+  const pool = (DATA.accounts || []).filter(a =>
+    a.role === 'worker' || (isGenBoss(user) && a.role === 'boss'));
+  const worker = document.getElementById('f-worker').value || (pool[0] && pool[0].login);
+  if (!worker) { document.getElementById('save-hint').textContent = '⚠ Нет сотрудников — сначала добавьте их (генбосс)'; return; }
+  const isNew = !editingTaskId;
   const t = {
     id: editingTaskId || Math.max(0, ...DATA.tasks.map(x => x.id || 0)) + 1,
     worker, title,
@@ -1153,6 +1271,12 @@ function saveBossTask(){
   };
   if (editingTaskId) DATA.tasks[DATA.tasks.findIndex(x => x.id === editingTaskId)] = t;
   else DATA.tasks.push(t);
+  if (isNew) {
+    // новое задание всегда начинается с чистого статуса «Новая»
+    STATE.statuses = STATE.statuses || {};
+    STATE.statuses[t.id] = { done:false, canceled:false, status:'new' };
+    dirtyStatusIds.add(t.id);
+  }
   clearBossForm();
   saveData().then(renderAll);
 }
@@ -1178,6 +1302,7 @@ function deleteBossTask(id){
   DATA.tasks = DATA.tasks.filter(x => x.id !== id);
   if (STATE && STATE.statuses) delete STATE.statuses[id];
   dirtyStatusIds.delete(id);
+  deletedStatusIds.add(id);
   saveData(); saveState().then(renderAll);
 }
 function clearBossForm(){
@@ -1193,9 +1318,9 @@ function renderBoss(){
   list.sort((a,b) => prioNum(b) - prioNum(a) || deadlineOf(a).localeCompare(deadlineOf(b)));
   document.getElementById('boss-tasks').innerHTML = list.map(t => `
     <div class="boss-list-item" onclick="editBossTask(${t.id})">
-      <span><b>${t.title}</b> → ${nameOf(t.worker)} ${badgeHtml(t.id)}</span>
+      <span><b>${t.title}</b> → ${nameOf(t.worker)} ${badgeHtml(t.id)}${isFestiveDeadline(t) ? '<span class="holiday-tag">🎄 Праздничный дедлайн</span>' : ''}</span>
       <span>
-        <span class="prio-mark">${isFestiveDeadline(t) ? '🎄 ' : ''}${prioLabel(t)} · дедлайн ${deadlineOf(t) || '—'}</span>
+        <span class="prio-mark">${prioLabel(t)} · дедлайн ${deadlineOf(t) || '—'}</span>
         <button class="btn btn-red" style="padding:4px 10px; margin:0 0 0 8px;" onclick="event.stopPropagation();deleteBossTask(${t.id})">✕</button>
       </span>
     </div>`).join('') || '<div class="boss-list-item">Заданий пока нет</div>';
@@ -1320,7 +1445,9 @@ async function addLink(){
 }
 async function deleteLink(i){
   if (!isBoss(user)) return;
-  if (!confirm(`Удалить ссылку «${(DATA.links||[])[i]?.name}»?`)) return;
+  const l = (DATA.links || [])[i];
+  if (!l) return;
+  if (!confirm(`Удалить ссылку «${l.name}»?`)) return;
   DATA.links.splice(i, 1);
   await saveData(); renderAll();
 }
@@ -1366,6 +1493,7 @@ setInterval(setGreetings, 60000);
 
 // ---------- КОНФЕТТИ ----------
 function showConfetti(){
+  if (!optOn('anim') && !optOn('orn')) return;
   const colors = ['#ffeb3b','#f44336','#4caf50','#2196f3','#9c27b0','#ffd54f'];
   for (let i = 0; i < 40; i++) {
     const c = document.createElement('div');
@@ -1391,6 +1519,7 @@ function secretSurprise(){
   s.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${window.innerWidth + 140}px) translateY(-70px)` }],
     { duration: 2200, easing: 'linear', fill: 'forwards' });
   setTimeout(() => s.remove(), 2300);
+  if (optOn('sound')) playJingle();
   alert('🎅 Секрет найден! С Новым годом' + (user ? ', ' + user.name : '') + '!');
 }
 document.getElementById('secret-btn').onclick = secretSurprise;
@@ -1446,6 +1575,7 @@ function openDecorModal(){
   document.getElementById('ck-parallax').checked = optOn('parallax');
   document.getElementById('ck-anim').checked = optOn('anim');
   document.getElementById('ck-cursor').checked = optOn('cursor');
+  document.getElementById('ck-sound').checked = optOn('sound');
   document.getElementById('decor-modal').style.display = 'flex';
 }
 function closeDecorModal(){ document.getElementById('decor-modal').style.display = 'none'; }
@@ -1460,7 +1590,7 @@ function applyDecorMode(){
 }
 applyDecorMode();
 
-// ---------- ЗВЁЗДЫ И ОГОНЬКИ (генерируются один раз) ----------
+// ---------- ЗВЁЗДЫ И ОГОНЬКИ ----------
 (function initDeco(){
   const stars = document.getElementById('stars-layer');
   for (let i = 0; i < 60; i++) {
@@ -1552,7 +1682,6 @@ function renderTreeCounter(){
 
 // ================================================================
 // ИГРЫ: попытки = выполненные задания − потраченные.
-// Работник выбирает игру сам. Попыток нет — кнопки нет.
 // ================================================================
 function myGame(){ return (STATE && STATE.game && STATE.game[user.login]) || { spent:0, bestCatch:0, bestPac:0, bestFlap:0 }; }
 function attemptsLeft(){
@@ -1567,7 +1696,7 @@ function renderGameButton(){
   btn.textContent = '🎁 Играть (попытки: ' + a + ')';
 }
 let gameActive = false, gameKind = 'catch', gameScore = 0, gameEndAt = 0;
-let gameTimerId = null, gameSpawnId = null, gameLoopId = null;
+let gameTimerId = null, gameSpawnId = null, gameLoopId = null, pacGhostId = null;
 
 function openGame(){
   renderGameButton();
@@ -1583,16 +1712,17 @@ function startGame(kind){
   if (attemptsLeft() <= 0) { document.getElementById('game-info').textContent = '⚠ Попыток нет — выполните работу!'; return; }
   gameKind = kind; gameActive = true; gameScore = 0;
   document.getElementById('game-score').textContent = '0';
-  document.getElementById('game-best').textContent = myGame()['best' + kind.charAt(0).toUpperCase() + kind.slice(1)] || 0;
+  const bestKey = 'best' + kind.charAt(0).toUpperCase() + kind.slice(1);
+  document.getElementById('game-best').textContent = myGame()[bestKey] || 0;
   const field = document.getElementById('game-field');
   field.innerHTML = '';
-  clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId);
+  clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
   if (kind === 'catch') startCatch();
   if (kind === 'pac') startPac();
   if (kind === 'flap') startFlap();
 }
 
-/* --- Игра 1: Ловим подарки --- */
+/* --- Игра 1: Ловим подарки (ловить легко) --- */
 function startCatch(){
   const field = document.getElementById('game-field');
   field.className = ''; field.style.display = 'block';
@@ -1604,15 +1734,15 @@ function startCatch(){
     document.getElementById('game-info').textContent = 'Осталось: ' + left + ' с';
     if (Date.now() >= gameEndAt) endGame();
   }, 250);
-  gameSpawnId = setInterval(spawnGift, 650);
+  gameSpawnId = setInterval(spawnGift, 500);
 }
 function spawnGift(){
   if (!gameActive || gameKind !== 'catch') return;
   const field = document.getElementById('game-field');
-  const isCoal = Math.random() < 0.25;
+  const isCoal = Math.random() < 0.10; // углей мало
   const el = document.createElement('div');
-  el.textContent = isCoal ? '🔥' : '🎁';
-  el.style.cssText = 'position:absolute; font-size:26px; cursor:pointer; user-select:none; left:' + Math.random()*85 + '%; top:-30px;';
+  el.textContent = isCoal ? '🔥' : (Math.random() < 0.1 ? '⭐' : '🎁');
+  el.style.cssText = 'position:absolute; font-size:34px; cursor:pointer; user-select:none; left:' + Math.random()*88 + '%; top:-36px;';
   el.onclick = () => {
     if (!gameActive) return;
     gameScore += isCoal ? -1 : 1;
@@ -1620,24 +1750,27 @@ function spawnGift(){
     el.remove();
   };
   field.appendChild(el);
-  let y = -30;
+  let y = -36;
   const fall = setInterval(() => {
     if (!gameActive){ clearInterval(fall); el.remove(); return; }
-    y += 6; el.style.top = y + 'px';
+    y += 3.5;
+    el.style.top = y + 'px';
     if (y > 310){ clearInterval(fall); el.remove(); }
   }, 50);
 }
 
-/* --- Игра 2: Санта-пакман (собери подарки в лабиринте) --- */
+/* --- Игра 2: Санта-пакман (призрак 👻 ловит игрока) --- */
 const PAC_W = 11, PAC_H = 9;
 let pacGrid = [], pacPos = { x: 5, y: 4 }, pacTotal = 0;
+let pacGhost = { x: 9, y: 1 };
+
 function startPac(){
   const field = document.getElementById('game-field');
   field.className = 'pac';
   field.style.display = 'grid';
   field.style.gridTemplateColumns = `repeat(${PAC_W}, 1fr)`;
   document.getElementById('pac-pad').style.display = 'block';
-  document.getElementById('game-info').textContent = 'Соберите все 🎁! Стрелки или кнопки.';
+  document.getElementById('game-info').textContent = 'Соберите все 🎁, но не дайте призраку 👻 вас поймать!';
   pacGrid = []; pacTotal = 0;
   for (let y = 0; y < PAC_H; y++){
     pacGrid.push([]);
@@ -1649,7 +1782,10 @@ function startPac(){
     }
   }
   pacPos = { x: 5, y: 4 };
+  pacGhost = { x: PAC_W - 2, y: 1 };
   renderPac();
+  clearInterval(pacGhostId);
+  pacGhostId = setInterval(ghostStep, 450);
 }
 function renderPac(){
   const field = document.getElementById('game-field');
@@ -1658,6 +1794,7 @@ function renderPac(){
     for (let x = 0; x < PAC_W; x++){
       const c = pacGrid[y][x];
       if (x === pacPos.x && y === pacPos.y) html += `<div class="pac-cell free">🎅</div>`;
+      else if (x === pacGhost.x && y === pacGhost.y) html += `<div class="pac-cell free">👻</div>`;
       else if (c.wall) html += `<div class="pac-cell wall"></div>`;
       else if (c.pellet) html += `<div class="pac-cell free">🎁</div>`;
       else html += `<div class="pac-cell free"></div>`;
@@ -1675,11 +1812,32 @@ function pacMove(dx, dy){
     gameScore++;
     document.getElementById('game-score').textContent = gameScore;
   }
+  if (pacGhost.x === pacPos.x && pacGhost.y === pacPos.y) { endGame(); return; }
+  renderPac();
+}
+function ghostStep(){
+  if (!gameActive || gameKind !== 'pac') return;
+  // призрак выбирает шаг, сокращающий расстояние до игрока
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]].map(d => ({
+    d,
+    dist: Math.abs((pacGhost.x + d[0]) - pacPos.x) + Math.abs((pacGhost.y + d[1]) - pacPos.y)
+  })).sort((a,b) => a.dist - b.dist);
+  for (const {d} of dirs) {
+    const nx = pacGhost.x + d[0], ny = pacGhost.y + d[1];
+    if (nx < 0 || ny < 0 || nx >= PAC_W || ny >= PAC_H || pacGrid[ny][nx].wall) continue;
+    pacGhost = { x: nx, y: ny };
+    break;
+  }
+  if (pacGhost.x === pacPos.x && pacGhost.y === pacPos.y) { endGame(); return; }
   renderPac();
 }
 
-/* --- Игра 3: Летящая снежинка (флапи-бёрд) --- */
+/* --- Игра 3: Летящая снежинка (мягче падение, честная коллизия) --- */
 let flapY = 140, flapVel = 0, flapPipes = [];
+const FLAP_GRAV = 0.16;
+const FLAP_JUMP = -4.2;
+const PIPE_SPEED = 2.2;
+
 function startFlap(){
   const field = document.getElementById('game-field');
   field.className = ''; field.style.display = 'block';
@@ -1693,59 +1851,60 @@ function startFlap(){
   field.appendChild(bird);
   field.onclick = flapJump;
   gameSpawnId = setInterval(spawnFlapPipe, 1600);
-  let step = 0;
   gameLoopId = setInterval(() => {
     if (!gameActive) return;
-    step++;
-    flapVel += 0.35;
+    flapVel += FLAP_GRAV;
     flapY += flapVel;
     const h = field.clientHeight;
     if (flapY > h - 20 || flapY < -10) { endGame(); return; }
     bird.style.top = flapY + 'px';
-    bird.style.transform = 'rotate(' + Math.max(-25, Math.min(45, flapVel*6)) + 'deg)';
+    bird.style.transform = 'rotate(' + Math.max(-25, Math.min(45, flapVel*8)) + 'deg)';
     flapPipes.forEach(p => {
-      p.x -= 3;
+      p.x -= PIPE_SPEED;
       p.top.style.left = p.x + 'px';
       p.bot.style.left = p.x + 'px';
-      if (!p.passed && p.x < 20) {
+      if (!p.passed && p.x + 34 < 40) {
         p.passed = true;
         gameScore++;
         document.getElementById('game-score').textContent = gameScore;
       }
-      if (p.x < 90 && p.x > 30) { // примерно зона снежинки
-        const gapTop = p.gapTop, gapH = 110;
-        if (flapY < gapTop || flapY > gapTop + gapH) { endGame(); return; }
+      // точная коллизия: труба шириной 34, снежинка на x=40..66
+      if (p.x < 66 && p.x + 34 > 40) {
+        if (flapY < p.gapTop || flapY > p.gapTop + 110) { endGame(); return; }
       }
-      if (p.x < -40) { p.top.remove(); p.bot.remove(); }
     });
-    flapPipes = flapPipes.filter(p => p.x > -50);
+    flapPipes = flapPipes.filter(p => {
+      if (p.x < -50) { p.top.remove(); p.bot.remove(); return false; }
+      return true;
+    });
   }, 30);
 }
 function spawnFlapPipe(){
   if (!gameActive || gameKind !== 'flap') return;
   const field = document.getElementById('game-field');
-  const h = field.clientHeight;
-  const gapTop = 30 + Math.random() * (h - 170);
+  const W = field.clientWidth;
+  const H = field.clientHeight;
+  const gapTop = 30 + Math.random() * (H - 170);
   const top = document.createElement('div');
   top.className = 'flap-pipe';
-  top.style.cssText = `left:${h+40}px; top:0; height:${gapTop}px;`;
+  top.style.cssText = `left:${W + 40}px; top:0; height:${gapTop}px;`;
   top.textContent = '☃';
   const bot = document.createElement('div');
   bot.className = 'flap-pipe';
-  bot.style.cssText = `left:${h+40}px; top:${gapTop+110}px; height:${h - gapTop - 110}px;`;
+  bot.style.cssText = `left:${W + 40}px; top:${gapTop+110}px; height:${H - gapTop - 110}px;`;
   bot.textContent = '☃';
   field.appendChild(top); field.appendChild(bot);
-  flapPipes.push({ x: h+40, gapTop, top, bot, passed: false });
+  flapPipes.push({ x: W + 40, gapTop, top, bot, passed: false });
 }
 function flapJump(){
-  if (gameActive && gameKind === 'flap') flapVel = -5.5;
+  if (gameActive && gameKind === 'flap') flapVel = FLAP_JUMP;
 }
 
 /* --- Завершение любой игры --- */
 function endGame(){
   if (!gameActive) return;
   gameActive = false;
-  clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId);
+  clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
   const field = document.getElementById('game-field');
   field.onclick = null;
   const g = myGame();
@@ -1763,14 +1922,14 @@ function endGame(){
   saveState();
 }
 function closeGameModal(){
-  if (gameActive){ gameActive = false; clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId);
+  if (gameActive){ gameActive = false;
+    clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
     const g = myGame(); g.spent = (g.spent || 0) + 1;
     STATE.game = STATE.game || {}; STATE.game[user.login] = g;
     saveState(); }
   document.getElementById('game-modal').style.display = 'none';
   renderGameButton();
 }
-// управление пакманом с клавиатуры
 document.addEventListener('keydown', e => {
   if (!gameActive || gameKind !== 'pac') return;
   const map = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
