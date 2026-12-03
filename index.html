@@ -8,6 +8,7 @@
 * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
 
 body {
+   window.allert("Это эксперемент сайт")
 background: linear-gradient(180deg, #0b1e3f 0%, #14315c 45%, #1e4a7a 100%);
 min-height:100vh;
 background-attachment: fixed;
@@ -173,6 +174,14 @@ pointer-events:none;
 #storage-indicator.warn { background:rgba(183,28,28,.9); }
 #storage-indicator.ok { background:rgba(27,94,32,.9); }
 
+/* ==== БАННЕР ОФЛАЙН-РЕЖИМА ==== */
+#offline-banner {
+display:none; position:fixed; top:0; left:0; right:0; z-index:170;
+background:rgba(230,81,0,.95); color:#fff; text-align:center;
+padding:8px 14px; font-size:14px; font-weight:bold;
+box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+
 /* ==== ПАНЕЛЬ БОССА ==== */
 .boss-form { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3);
 margin-bottom:16px; border-top:4px solid #2e7d32; position:relative; }
@@ -200,7 +209,7 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); position:relati
 .done-item { padding:5px 0; border-bottom:1px solid #a5d6a7; font-size:14px; color:#1b3a1e; }
 
 /* ================================================================
-   ДЕКОР: отдельные переключатели в панели «Декор»
+   ДЕКОР: переключатели панели «Декор»
    ================================================================ */
 body.no-snow #snow-canvas { display:none; }
 body.no-orn #deco-layer, body.no-orn #stars-layer { display:none; }
@@ -341,12 +350,13 @@ body.orn-on .header::before {
   opacity:.3; cursor:pointer; transition:opacity .3s, transform .3s; user-select:none; }
 #secret-btn:hover { opacity:1; transform:scale(1.25) rotate(20deg); }
 
-/* параллакс */
+/* ==== ПАРАЛЛАКС НА ВЕСЬ ЭКРАН ==== */
 #parallax-layer { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
-#parallax-layer div { position:absolute; will-change:transform; background-size:contain; background-repeat:no-repeat; }
-.px-far  { left:-30px; top:55%; width:420px; height:260px; background-image:url('parallax-far.png'); opacity:.12; }
-.px-mid  { right:-40px; top:28%; width:200px; height:200px; background-image:url('parallax-mid.png'); opacity:.15; }
-.px-near { left:5%; bottom:-30px; width:280px; height:320px; background-image:url('parallax-near.png'); opacity:.18; }
+#parallax-layer div { position:absolute; inset:0; will-change:transform;
+  background-size:cover; background-position:center; background-repeat:no-repeat; }
+.px-far  { background-image:url('parallax-far.png'); }
+.px-mid  { background-image:url('parallax-mid.png'); }
+.px-near { background-image:url('parallax-near.png'); }
 
 /* ёлочный счётчик */
 .tree-fill-wrap { height:14px; background:rgba(255,255,255,.25); border-radius:8px; overflow:hidden; }
@@ -428,6 +438,7 @@ body.dark .save-hint { color:#80cbc4; }
   <div class="px-near"></div>
 </div>
 
+<div id="offline-banner">📶 Офлайн — показаны сохранённые данные. Всё обновится, как появится интернет.</div>
 <div id="secret-btn" title="Что-то тут спрятано...">❄</div>
 <div id="storage-indicator">💾 свободно: ...</div>
 
@@ -685,6 +696,67 @@ const BASE_TITLE = document.title;
 const isBoss = u => u && (u.role === 'boss' || u.role === 'genboss');
 const isGenBoss = u => u && u.role === 'genboss';
 
+// ================================================================
+// ОФЛАЙН-РЕЖИМ
+// 1) Service Worker кэширует сайт: офлайн открывается последнее
+//    виденное, при возврате сети кэш обновляется.
+// 2) Изменения, сделанные офлайн, копятся в очереди и
+//    автоматически отправляются на jsonbox при появлении интернета.
+// ================================================================
+
+// --- регистрация service worker (файл sw.js в корне сайта) ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+// --- очередь несохранённых изменений ---
+const OFFLINE_QUEUE_KEY = 'pending_writes_v1';
+function queueWrite(file, obj){
+  try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify({ file, obj })); } catch(e){}
+}
+function hasQueuedWrite(){ return !!localStorage.getItem(OFFLINE_QUEUE_KEY); }
+async function flushQueue(){
+  if (!hasQueuedWrite() || !navigator.onLine) return;
+  try {
+    const q = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY));
+    const doc = (await jbGet(JB_KEY)) || {};
+    doc[q.file] = q.obj;
+    const r = await fetch(JB_URL + "?action=store", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + JB_KEY },
+      body: JSON.stringify({ data: doc })
+    });
+    if (r.ok) {
+      localStorage.removeItem(OFFLINE_QUEUE_KEY);
+      document.getElementById('save-hint').textContent = 'Синхронизировано ✔ — офлайн-изменения отправлены';
+      await refreshAll();
+    }
+  } catch(e){}
+}
+
+// --- баннер «офлайн» ---
+function updateOfflineBanner(){
+  const b = document.getElementById('offline-banner');
+  if (b) b.style.display = navigator.onLine ? 'none' : 'block';
+}
+function offlineHint(){
+  if (user) document.getElementById('save-hint').textContent =
+    '📶 Офлайн — изменения сохранены на устройстве и отправятся, когда появится интернет';
+}
+window.addEventListener('offline', () => {
+  updateOfflineBanner();
+  if (user) offlineHint();
+});
+window.addEventListener('online', async () => {
+  updateOfflineBanner();
+  if (user) {
+    document.getElementById('save-hint').textContent = 'Интернет вернулся — синхронизируем...';
+    await flushQueue();
+  }
+});
+updateOfflineBanner();
+
 // ---------- JSONBOX ----------
 async function jbGet(key){
   const r = await fetch(JB_URL + "?action=get", { headers: { Authorization: "Bearer " + key } });
@@ -693,17 +765,32 @@ async function jbGet(key){
   return (j && j.data) || null;
 }
 async function diskRead(file){
-  const doc = await jbGet(JB_KEYRO);
-  return doc && doc[file] !== undefined ? doc[file] : null;
+  try {
+    const doc = await jbGet(JB_KEYRO);
+    return doc && doc[file] !== undefined ? doc[file] : null;
+  } catch(e){ return null; } // офлайн: sw отдаст кэш; если кэша нет — null
 }
 async function diskWrite(file, obj){
-  const doc = (await jbGet(JB_KEY)) || {};
-  doc[file] = obj;
-  const r = await fetch(JB_URL + "?action=store", {
-    method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + JB_KEY },
-    body: JSON.stringify({ data: doc })
-  });
-  return r.ok;
+  // офлайн: не пытаемся писать в сеть — кладём в очередь на отправку
+  if (!navigator.onLine) {
+    queueWrite(file, obj);
+    offlineHint();
+    return true;
+  }
+  try {
+    const doc = (await jbGet(JB_KEY)) || {};
+    doc[file] = obj;
+    const r = await fetch(JB_URL + "?action=store", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + JB_KEY },
+      body: JSON.stringify({ data: doc })
+    });
+    return r.ok;
+  } catch(e) {
+    // сеть пропала в момент записи — тоже в очередь
+    queueWrite(file, obj);
+    offlineHint();
+    return true;
+  }
 }
 
 // ---------- ПАМЯТЬ ----------
@@ -930,8 +1017,6 @@ function changeStatus(){
   }
   setStatus(openTaskId, { status: v, done: v === 'done' });
   if (v === 'done' && prev !== 'done') { showConfetti(); playJingle(); }
-  // сразу пересчитываем попытки, ленту выполненного и ёлочный счётчик —
-  // не ждём очередного опроса сервера
   renderGameButton(); renderDoneBox(); renderTreeCounter();
 }
 function backToList(){
@@ -967,14 +1052,16 @@ async function saveState(){
       trimState();
       document.getElementById('save-hint').textContent = 'Мало места — старые сообщения и фото удалены автоматически';
     }
-    let ok = await diskWrite(DISK_STATE, STATE);
+    const ok = await diskWrite(DISK_STATE, STATE);
     if (!ok) {
       fullClearChats(); dirtyStatusIds.clear();
-      ok = await diskWrite(DISK_STATE, STATE);
-      document.getElementById('save-hint').textContent = ok ? '⚠ Память кончилась — чаты очищены полностью' : 'Ошибка сохранения — проверьте ключи';
-    } else document.getElementById('save-hint').textContent = 'Сохранено ✔';
+      const ok2 = await diskWrite(DISK_STATE, STATE);
+      document.getElementById('save-hint').textContent = ok2 ? '⚠ Память кончилась — чаты очищены полностью' : 'Ошибка сохранения — проверьте ключи';
+    } else if (navigator.onLine) {
+      document.getElementById('save-hint').textContent = 'Сохранено ✔';
+    }
     dirtyStatusIds.clear();
-  } catch(e){ document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
+  } catch(e){ if (navigator.onLine) document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
   savingNow = false;
   updateStorageIndicator();
   if (pendingSave) { pendingSave = false; saveState(); }
@@ -992,13 +1079,15 @@ async function saveData(){
     trimState();
     document.getElementById('save-hint').textContent = 'Мало места — старые сообщения удалены автоматически';
   }
-  let ok = await diskWrite(DISK_DATA, DATA);
+  const ok = await diskWrite(DISK_DATA, DATA);
   if (!ok) {
     fullClearChats();
     await diskWrite(DISK_STATE, STATE);
-    ok = await diskWrite(DISK_DATA, DATA);
-    document.getElementById('save-hint').textContent = ok ? '⚠ Память кончилась — чаты очищены полностью' : 'Ошибка сохранения — проверьте ключи';
-  } else document.getElementById('save-hint').textContent = 'Сохранено ✔';
+    const ok2 = await diskWrite(DISK_DATA, DATA);
+    document.getElementById('save-hint').textContent = ok2 ? '⚠ Память кончилась — чаты очищены полностью' : 'Ошибка сохранения — проверьте ключи';
+  } else if (navigator.onLine) {
+    document.getElementById('save-hint').textContent = 'Сохранено ✔';
+  }
   updateStorageIndicator();
 }
 
@@ -1603,7 +1692,11 @@ function toggleTheme(){
 }
 applyTheme();
 
-// ---------- ПАРАЛЛАКС ----------
+// ================================================================
+// ПАРАЛЛАКС НА ВЕСЬ ЭКРАН: мышь + наклон телефона.
+// Каждый слой растянут на весь экран с запасом (scale),
+// чтобы при сдвиге не вылезали пустые полосы по краям.
+// ================================================================
 let pxTX = 0, pxTY = 0, pxX = 0, pxY = 0;
 window.addEventListener('mousemove', e => {
   if (document.body.classList.contains('no-parallax')) return;
@@ -1630,10 +1723,12 @@ function animParallax(){
   if (!document.body.classList.contains('no-parallax')) {
     pxX += (pxTX - pxX) * 0.06;
     pxY += (pxTY - pxY) * 0.06;
-    const f = document.querySelector('.px-far'), m = document.querySelector('.px-mid'), n = document.querySelector('.px-near');
-    if (f) f.style.transform = `translate(${pxX*30}px, ${pxY*18}px)`;
-    if (m) m.style.transform = `translate(${pxX*-60}px, ${pxY*36}px)`;
-    if (n) n.style.transform = `translate(${pxX*100}px, ${pxY*60}px)`;
+    const f = document.querySelector('.px-far'),
+          m = document.querySelector('.px-mid'),
+          n = document.querySelector('.px-near');
+    if (f) f.style.transform = `translate(${pxX*30}px, ${pxY*18}px) scale(1.08)`;
+    if (m) m.style.transform = `translate(${pxX*-60}px, ${pxY*36}px) scale(1.12)`;
+    if (n) n.style.transform = `translate(${pxX*100}px, ${pxY*60}px) scale(1.16)`;
   }
   requestAnimationFrame(animParallax);
 }
@@ -1665,7 +1760,6 @@ function renderTreeCounter(){
 
 // ================================================================
 // ИГРЫ: попытки = выполненные задания − потраченные.
-// Хранятся в STATE.game[логин] — у каждого из 8 работников свои.
 // ================================================================
 function myGame(){ return (STATE && STATE.game && STATE.game[user.login]) || { spent:0, bestCatch:0, bestPac:0, bestFlap:0 }; }
 function attemptsLeft(){
@@ -1743,7 +1837,7 @@ function spawnGift(){
   }, 50);
 }
 
-/* --- Игра 2: Санта-пакман (призрак ловит игрока) --- */
+/* --- Игра 2: Санта-пакман --- */
 const PAC_W = 11, PAC_H = 9;
 let pacGrid = [], pacPos = { x: 5, y: 4 }, pacTotal = 0;
 let pacGhost = { x: 9, y: 1 };
@@ -1882,7 +1976,6 @@ function flapJump(){
   if (gameActive && gameKind === 'flap') flapVel = FLAP_JUMP;
 }
 
-/* --- Завершение любой игры --- */
 function endGame(){
   if (!gameActive) return;
   gameActive = false;
@@ -1944,12 +2037,13 @@ async function refreshAll(){
       if (storageFree() < SAFE_MARGIN) trimState();
     }
     renderAll();
-  } catch(e){ document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
+  } catch(e){ if (navigator.onLine) document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
 }
 const POLL_INTERVAL = 8000;
 let pollTimer = null, pollBusy = false;
 async function pollTick(){
   if (pollBusy || savingNow || pendingSave || document.hidden) return;
+  if (!navigator.onLine) return; // офлайн — не опрашиваем сеть
   pollBusy = true;
   try { await refreshAll(); } catch(e){}
   pollBusy = false;
@@ -1976,6 +2070,9 @@ function startPolling(){
     setInterval(tick, 1000);
     startPolling();
     updateStorageIndicator();
+    updateOfflineBanner();
+    // если остались неотправленные офлайн-изменения — отправляем
+    if (navigator.onLine) flushQueue();
   } catch(e){
     console.error(e);
     alert('Не удалось подключиться к jsonbox. Проверьте ключи и консоль браузера (F12).');
