@@ -8,7 +8,6 @@
 * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
 
 body {
-   window.allert("Это эксперемент сайт")
 background: linear-gradient(180deg, #0b1e3f 0%, #14315c 45%, #1e4a7a 100%);
 min-height:100vh;
 background-attachment: fixed;
@@ -697,21 +696,14 @@ const isBoss = u => u && (u.role === 'boss' || u.role === 'genboss');
 const isGenBoss = u => u && u.role === 'genboss';
 
 // ================================================================
-// ОФЛАЙН-РЕЖИМ
-// 1) Service Worker кэширует сайт: офлайн открывается последнее
-//    виденное, при возврате сети кэш обновляется.
-// 2) Изменения, сделанные офлайн, копятся в очереди и
-//    автоматически отправляются на jsonbox при появлении интернета.
+// ОФЛАЙН-РЕЖИМ: SW кэширует сайт, изменения офлайн копятся
+// в очереди и отправляются при возврате сети.
 // ================================================================
-
-// --- регистрация service worker (файл sw.js в корне сайта) ---
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
-
-// --- очередь несохранённых изменений ---
 const OFFLINE_QUEUE_KEY = 'pending_writes_v1';
 function queueWrite(file, obj){
   try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify({ file, obj })); } catch(e){}
@@ -734,8 +726,6 @@ async function flushQueue(){
     }
   } catch(e){}
 }
-
-// --- баннер «офлайн» ---
 function updateOfflineBanner(){
   const b = document.getElementById('offline-banner');
   if (b) b.style.display = navigator.onLine ? 'none' : 'block';
@@ -744,10 +734,7 @@ function offlineHint(){
   if (user) document.getElementById('save-hint').textContent =
     '📶 Офлайн — изменения сохранены на устройстве и отправятся, когда появится интернет';
 }
-window.addEventListener('offline', () => {
-  updateOfflineBanner();
-  if (user) offlineHint();
-});
+window.addEventListener('offline', () => { updateOfflineBanner(); if (user) offlineHint(); });
 window.addEventListener('online', async () => {
   updateOfflineBanner();
   if (user) {
@@ -768,10 +755,9 @@ async function diskRead(file){
   try {
     const doc = await jbGet(JB_KEYRO);
     return doc && doc[file] !== undefined ? doc[file] : null;
-  } catch(e){ return null; } // офлайн: sw отдаст кэш; если кэша нет — null
+  } catch(e){ return null; }
 }
 async function diskWrite(file, obj){
-  // офлайн: не пытаемся писать в сеть — кладём в очередь на отправку
   if (!navigator.onLine) {
     queueWrite(file, obj);
     offlineHint();
@@ -786,7 +772,6 @@ async function diskWrite(file, obj){
     });
     return r.ok;
   } catch(e) {
-    // сеть пропала в момент записи — тоже в очередь
     queueWrite(file, obj);
     offlineHint();
     return true;
@@ -1016,7 +1001,12 @@ function changeStatus(){
     return;
   }
   setStatus(openTaskId, { status: v, done: v === 'done' });
-  if (v === 'done' && prev !== 'done') { showConfetti(); playJingle(); }
+  if (v === 'done' && prev !== 'done') {
+    grantAttempt(openTaskId); // попытка начислена сразу и навсегда
+    showConfetti();
+    playJingle();
+    document.getElementById('save-hint').textContent = '🎁 Получена попытка в игру! Всего: ' + attemptsLeft();
+  }
   renderGameButton(); renderDoneBox(); renderTreeCounter();
 }
 function backToList(){
@@ -1693,9 +1683,7 @@ function toggleTheme(){
 applyTheme();
 
 // ================================================================
-// ПАРАЛЛАКС НА ВЕСЬ ЭКРАН: мышь + наклон телефона.
-// Каждый слой растянут на весь экран с запасом (scale),
-// чтобы при сдвиге не вылезали пустые полосы по краям.
+// ПАРАЛЛАКС НА ВЕСЬ ЭКРАН: мышь + наклон телефона
 // ================================================================
 let pxTX = 0, pxTY = 0, pxX = 0, pxY = 0;
 window.addEventListener('mousemove', e => {
@@ -1759,12 +1747,30 @@ function renderTreeCounter(){
 }
 
 // ================================================================
-// ИГРЫ: попытки = выполненные задания − потраченные.
+// ИГРЫ: попытка начисляется ОДИН раз за задание при «Готово»
+// и хранится в счётчике earned — не теряется при удалении
+// заданий или сбросе статусов. Старые данные мигрируют сами.
 // ================================================================
-function myGame(){ return (STATE && STATE.game && STATE.game[user.login]) || { spent:0, bestCatch:0, bestPac:0, bestFlap:0 }; }
+function myGame(){
+  const g = (STATE && STATE.game && STATE.game[user.login]) || { spent: 0 };
+  if (typeof g.earned !== 'number') g.earned = Math.max(g.spent || 0, 0);
+  if (!g.rewarded) g.rewarded = [];
+  return g;
+}
 function attemptsLeft(){
-  const done = myTasks().filter(t => isDone(t.id) && !isCanceled(t.id)).length;
-  return Math.max(0, done - (myGame().spent || 0));
+  const g = myGame();
+  return Math.max(0, (g.earned || 0) - (g.spent || 0));
+}
+function grantAttempt(taskId){
+  if (!user) return;
+  const g = myGame();
+  if (g.rewarded.includes(taskId)) return; // за задание — только одна попытка
+  g.rewarded.push(taskId);
+  if (g.rewarded.length > 200) g.rewarded.shift();
+  g.earned = (g.earned || 0) + 1;
+  STATE.game = STATE.game || {};
+  STATE.game[user.login] = g;
+  saveState();
 }
 function renderGameButton(){
   const btn = document.getElementById('game-btn');
@@ -1778,7 +1784,7 @@ let gameTimerId = null, gameSpawnId = null, gameLoopId = null, pacGhostId = null
 
 function openGame(){
   renderGameButton();
-  document.getElementById('game-info').textContent = 'Выберите игру. Каждая игра — одна попытка. Попытки = выполненные задания.';
+  document.getElementById('game-info').textContent = 'Выберите игру. Каждая игра — одна попытка.';
   document.getElementById('game-score').textContent = '0';
   const field = document.getElementById('game-field');
   field.className = ''; field.innerHTML = ''; field.style.display = 'block';
@@ -1787,11 +1793,17 @@ function openGame(){
   gameActive = false;
 }
 function startGame(kind){
-  if (attemptsLeft() <= 0) { document.getElementById('game-info').textContent = '⚠ Попыток нет — выполните работу!'; return; }
+  const a = attemptsLeft();
+  if (a <= 0) {
+    alert('Попыток нет 🎁\n\nВыполните задание (статус «Готово») — за каждое даётся одна попытка.');
+    document.getElementById('game-info').textContent = '⚠ Попыток нет — выполните задание!';
+    return;
+  }
   gameKind = kind; gameActive = true; gameScore = 0;
   document.getElementById('game-score').textContent = '0';
   const bestKey = 'best' + kind.charAt(0).toUpperCase() + kind.slice(1);
   document.getElementById('game-best').textContent = myGame()[bestKey] || 0;
+  document.getElementById('game-info').textContent = 'Попытка активна! После игры останется: ' + (a - 1);
   const field = document.getElementById('game-field');
   field.innerHTML = '';
   clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
@@ -2043,7 +2055,7 @@ const POLL_INTERVAL = 8000;
 let pollTimer = null, pollBusy = false;
 async function pollTick(){
   if (pollBusy || savingNow || pendingSave || document.hidden) return;
-  if (!navigator.onLine) return; // офлайн — не опрашиваем сеть
+  if (!navigator.onLine) return;
   pollBusy = true;
   try { await refreshAll(); } catch(e){}
   pollBusy = false;
@@ -2071,7 +2083,6 @@ function startPolling(){
     startPolling();
     updateStorageIndicator();
     updateOfflineBanner();
-    // если остались неотправленные офлайн-изменения — отправляем
     if (navigator.onLine) flushQueue();
   } catch(e){
     console.error(e);
