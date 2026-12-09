@@ -27,6 +27,8 @@ border-radius:8px; font-size:14px; background:#f7fbff; }
 .login-card input:focus { outline:2px solid #43a047; }
 .login-card .btn { width:100%; margin:0; }
 .login-err { color:#c62828; font-size:13px; margin-bottom:8px; min-height:16px; }
+.login-switch { text-align:center; font-size:13px; margin-top:10px; }
+.login-switch a { color:#1565c0; cursor:pointer; text-decoration:underline; }
 .decor-row { display:flex; align-items:center; gap:8px; padding:7px 0; font-size:14px; color:#333; }
 .decor-row input { width:auto; }
 
@@ -45,9 +47,6 @@ border-bottom: 3px solid #ffd54f; }
 .tab { flex:1; padding:14px; text-align:center; cursor:pointer; color:#4a5a74; font-weight:bold; transition:background .2s; }
 .tab:hover { background:#fff8e1; }
 .tab.active { color:#b71c1c; border-bottom:3px solid #d32f2f; background:#fff; }
-.tab:nth-child(1)::after { content:" 🎁"; }
-.tab:nth-child(2)::after { content:" ❄"; }
-.tab:nth-child(3)::after { content:" ⭐"; }
 .tab-badge { display:inline-block; min-width:20px; padding:1px 6px; margin-left:4px;
 background:#d32f2f; color:#fff; border-radius:10px; font-size:12px; }
 
@@ -207,9 +206,32 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); position:relati
 .done-box h3::before { content:"🏅 "; }
 .done-item { padding:5px 0; border-bottom:1px solid #a5d6a7; font-size:14px; color:#1b3a1e; }
 
-/* ================================================================
-   ДЕКОР: переключатели панели «Декор»
-   ================================================================ */
+/* ==== МОЯ СТРАНИЦА ==== */
+.me-hero { border-radius:14px; padding:26px 18px; text-align:center; color:#fff;
+box-shadow:0 4px 14px rgba(0,0,0,.3); margin-bottom:12px; position:relative; }
+.me-hero .me-emoji { font-size:44px; }
+.me-hero h2 { margin-top:6px; font-size:22px; text-shadow:0 1px 4px rgba(0,0,0,.4); }
+.me-block { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px;
+box-shadow:0 3px 10px rgba(0,0,0,.25); border:1px solid #e0d5c0; position:relative; }
+.me-block h4 { color:#5d4037; margin-bottom:6px; }
+.me-icon-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.me-icon { width:76px; padding:10px 4px; background:#fff; border-radius:12px; cursor:pointer;
+text-align:center; box-shadow:0 3px 8px rgba(0,0,0,.25); border:1px solid #e0d5c0;
+transition:transform .15s; position:relative; user-select:none; }
+.me-icon:hover { transform:translateY(-3px) scale(1.05); }
+.me-icon .ic { font-size:28px; display:block; }
+.me-icon .lb { font-size:11px; color:#555; margin-top:4px; word-break:break-word; }
+.me-icon .del { position:absolute; top:-7px; right:-7px; width:20px; height:20px; line-height:18px;
+background:#d32f2f; color:#fff; border-radius:50%; font-size:12px; display:none; cursor:pointer; }
+.me-icon:hover .del { display:block; }
+.me-edit-box { background:#fff; border-radius:12px; padding:14px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+margin-bottom:12px; border-top:4px solid #f9a825; }
+.me-edit-box input, .me-edit-box select, .me-edit-box textarea {
+width:100%; padding:8px; margin-bottom:6px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; }
+.me-row { display:flex; gap:8px; }
+.me-row > * { flex:1; }
+
+/* ==== ДЕКОР: переключатели ==== */
 body.no-snow #snow-canvas { display:none; }
 body.no-orn #deco-layer, body.no-orn #stars-layer { display:none; }
 body.no-parallax #parallax-layer { display:none; }
@@ -218,7 +240,7 @@ body.no-anim * { animation:none !important; }
 body.cursor-on { cursor: url('cursor.png'), auto; }
 body.cursor-on .btn, body.cursor-on button, body.cursor-on .tab,
 body.cursor-on .task-row, body.cursor-on .chat-side-item,
-body.cursor-on .boss-list-item { cursor: url('cursor.png'), pointer; }
+body.cursor-on .boss-list-item, body.cursor-on .me-icon { cursor: url('cursor.png'), pointer; }
 
 /* ==== МИКРОАНИМАЦИИ ==== */
 @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
@@ -228,7 +250,6 @@ body.cursor-on .boss-list-item { cursor: url('cursor.png'), pointer; }
 @keyframes popin { from{opacity:0; transform:translateY(14px) scale(.96)} to{opacity:1; transform:none} }
 @keyframes badge-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
 body.anim-on .btn:hover { animation:pulse .5s ease; }
-body.anim-on .tab.active::after { display:inline-block; animation:floaty 2.2s ease-in-out infinite; }
 body.anim-on .santa-emoji { animation:wiggle 3s ease-in-out infinite; }
 body.anim-on .header:hover .santa-emoji { animation:wiggle-shake .45s ease; }
 body.anim-on .msg { animation:popin .25s ease; }
@@ -286,65 +307,49 @@ body.anim-on .badge-status, body.anim-on .badge { animation:badge-pulse 2.2s eas
 .star { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; animation:star-tw 3s infinite; }
 @keyframes star-tw { 0%,100%{opacity:.15} 50%{opacity:.9} }
 
-/* ==== УЮТНЫЙ ПАКЕТ (галочка «Украшения») ==== */
-body.orn-on {
-  background: linear-gradient(180deg, #0e2350 0%, #1d3d6e 45%, #2e5a8f 100%);
-}
-body.dark.orn-on {
-  background: linear-gradient(180deg, #071120 0%, #131e38 45%, #22345a 100%);
-}
+/* ==== УЮТНЫЙ ПАКЕТ ==== */
+body.orn-on { background: linear-gradient(180deg, #0e2350 0%, #1d3d6e 45%, #2e5a8f 100%); }
+body.dark.orn-on { background: linear-gradient(180deg, #071120 0%, #131e38 45%, #22345a 100%); }
 body.orn-on .task-window, body.orn-on .chat-box, body.orn-on .chat-side,
 body.orn-on .cal-box, body.orn-on .staff-card, body.orn-on .login-card {
-  border-style: dashed;
-  border-color: rgba(255,255,255,.5);
-}
+  border-style: dashed; border-color: rgba(255,255,255,.5); }
 body.orn-on .task-window, body.orn-on .task-detail, body.orn-on .chat-box,
 body.orn-on .chat-side, body.orn-on .boss-form, body.orn-on .cal-box,
 body.orn-on .staff-card, body.orn-on .link-item, body.orn-on .done-box,
-body.orn-on .login-card {
+body.orn-on .login-card, body.orn-on .me-block, body.orn-on .me-edit-box {
   background: rgba(255,255,255,.85);
   backdrop-filter: blur(8px) saturate(1.1);
-  box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 0 12px rgba(160,210,255,.45), 0 4px 14px rgba(0,0,0,.3);
-}
+  box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 0 12px rgba(160,210,255,.45), 0 4px 14px rgba(0,0,0,.3); }
+body.orn-on .me-icon { background: rgba(255,255,255,.9); }
 body.orn-on .task-window::before, body.orn-on .chat-box::before,
 body.orn-on .boss-form::before, body.orn-on .cal-box::before,
 body.orn-on .done-box::before, body.orn-on .login-card::before {
-  content:"";
-  position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:1;
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:1;
   background:
     radial-gradient(circle at 4% 6%, rgba(255,255,255,.30), transparent 16px),
     radial-gradient(circle at 96% 4%, rgba(255,255,255,.25), transparent 14px),
     radial-gradient(circle at 92% 94%, rgba(255,255,255,.32), transparent 18px),
-    radial-gradient(circle at 8% 92%, rgba(255,255,255,.22), transparent 13px);
-}
+    radial-gradient(circle at 8% 92%, rgba(255,255,255,.22), transparent 13px); }
 body.dark.orn-on .task-window, body.dark.orn-on .chat-box, body.dark.orn-on .chat-side,
 body.dark.orn-on .boss-form, body.dark.orn-on .cal-box, body.dark.orn-on .staff-card,
 body.dark.orn-on .link-item, body.dark.orn-on .done-box, body.dark.orn-on .login-card {
   background: rgba(27,36,54,.75);
-  box-shadow: 0 0 0 2px rgba(120,170,255,.2), 0 0 12px rgba(60,110,200,.4), 0 4px 14px rgba(0,0,0,.5);
-}
+  box-shadow: 0 0 0 2px rgba(120,170,255,.2), 0 0 12px rgba(60,110,200,.4), 0 4px 14px rgba(0,0,0,.5); }
 body.orn-on .btn-green, body.orn-on .btn-blue, body.orn-on .done-box,
 body.orn-on #storage-indicator.ok, body.orn-on .tree-fill-wrap {
-  box-shadow: 0 0 12px 4px rgba(255,215,0,.35), 0 0 24px 8px rgba(255,165,0,.18);
-}
-body.orn-on .btn:hover {
-  box-shadow: 0 3px 10px rgba(0,0,0,.3), 0 0 14px 3px rgba(255,235,150,.55);
-}
+  box-shadow: 0 0 12px 4px rgba(255,215,0,.35), 0 0 24px 8px rgba(255,165,0,.18); }
+body.orn-on .btn:hover { box-shadow: 0 3px 10px rgba(0,0,0,.3), 0 0 14px 3px rgba(255,235,150,.55); }
 body.orn-on .header { position:relative; }
 body.orn-on .header::before {
-  content:"";
-  position:absolute; top:-8px; left:0; right:0; height:8px;
+  content:""; position:absolute; top:-8px; left:0; right:0; height:8px;
   background-image:
     radial-gradient(circle, #ffd54f 2px, transparent 3px),
     radial-gradient(circle, #ef5350 2px, transparent 3px),
     radial-gradient(circle, #66bb6a 2px, transparent 3px);
   background-size: 36px 8px, 36px 8px, 36px 8px;
   background-position: 0 0, 12px 0, 24px 0;
-  background-repeat: repeat-x;
-  pointer-events:none;
-}
+  background-repeat: repeat-x; pointer-events:none; }
 
-/* секретная кнопка */
 #secret-btn { position:fixed; right:10px; bottom:12px; z-index:145; font-size:20px;
   opacity:.3; cursor:pointer; transition:opacity .3s, transform .3s; user-select:none; }
 #secret-btn:hover { opacity:1; transform:scale(1.25) rotate(20deg); }
@@ -357,7 +362,6 @@ body.orn-on .header::before {
 .px-mid  { background-image:url('parallax-mid.png'); }
 .px-near { background-image:url('parallax-near.png'); }
 
-/* ёлочный счётчик */
 .tree-fill-wrap { height:14px; background:rgba(255,255,255,.25); border-radius:8px; overflow:hidden; }
 #tree-fill { height:100%; width:0%; background:linear-gradient(90deg,#66bb6a,#43a047,#ffd54f); transition:width .5s; }
 
@@ -373,7 +377,7 @@ body.orn-on .header::before {
 .flap-pipe { position:absolute; width:34px; background:linear-gradient(90deg,#2e7d32,#1b5e20);
   border:2px solid #ffd54f; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:20px; }
 
-/* ТЁМНАЯ ТЕМА */
+/* ==== ТЁМНАЯ ТЕМА ==== */
 body.dark { background: linear-gradient(180deg,#05080f 0%,#0a1220 45%,#101a2e 100%); }
 body.dark .task-window, body.dark .chat-side, body.dark .chat-box, body.dark .boss-form,
 body.dark .cal-box, body.dark .staff-card, body.dark .link-item {
@@ -410,6 +414,13 @@ body.dark .status-not { color:#ff8a80; }
 body.dark .status-done { color:#66bb6a; }
 body.dark .link-item a { color:#64b5f6; }
 body.dark .save-hint { color:#80cbc4; }
+body.dark .me-block { background:#1b2436; color:#e8eef7; border-color:#3a4a66; }
+body.dark .me-block h4 { color:#ffcc80; }
+body.dark .me-edit-box { background:#1b2436; color:#e8eef7; }
+body.dark .me-edit-box input, body.dark .me-edit-box select, body.dark .me-edit-box textarea {
+  background:#101828; color:#e8eef7; border-color:#3a4a66; }
+body.dark .me-icon { background:#1b2436; color:#e8eef7; border-color:#3a4a66; }
+body.dark .me-icon .lb { color:#9fb2d0; }
 </style>
 </head>
 <body>
@@ -443,11 +454,23 @@ body.dark .save-hint { color:#80cbc4; }
 
 <div class="login-screen" id="login-screen">
 <div class="login-card">
-<h2>Вход</h2>
-<div class="login-err" id="login-err"></div>
-<input type="text" id="in-login" placeholder="Логин или почта">
-<input type="password" id="in-pass" placeholder="Пароль">
-<button class="btn btn-blue" onclick="doLogin()">Войти</button>
+  <div id="login-form-wrap">
+    <h2>Вход</h2>
+    <div class="login-err" id="login-err"></div>
+    <input type="text" id="in-login" placeholder="Логин или почта">
+    <input type="password" id="in-pass" placeholder="Пароль">
+    <button class="btn btn-blue" onclick="doLogin()">Войти</button>
+    <div class="login-switch">Нет аккаунта? <a onclick="toggleReg(true)">Создать</a></div>
+  </div>
+  <div id="reg-form-wrap" style="display:none;">
+    <h2>Регистрация</h2>
+    <div class="login-err" id="reg-err"></div>
+    <input type="text" id="reg-login" placeholder="Логин (латиница, без пробелов)">
+    <input type="text" id="reg-name" placeholder="Имя (как показывать)">
+    <input type="password" id="reg-pass" placeholder="Пароль">
+    <button class="btn btn-green" onclick="registerAccount()">Создать аккаунт</button>
+    <div class="login-switch">Уже есть аккаунт? <a onclick="toggleReg(false)">Войти</a></div>
+  </div>
 </div>
 </div>
 
@@ -458,13 +481,14 @@ body.dark .save-hint { color:#80cbc4; }
 <span id="header-greet"></span>
 <button class="btn-top" id="theme-btn" onclick="toggleTheme()">🌙 Тема</button>
 <button class="btn-top" id="decor-btn" onclick="openDecorModal()">✨ Декор</button>
-<div class="account" id="account" onclick="logout()"></div>
+<div class="account" id="account" onclick="openAccModal()"></div>
 </div>
 
 <div class="tabs" id="tabs">
 <div class="tab active" data-page="page-tasks">Задания</div>
 <div class="tab" data-page="page-chats">Чаты <span id="tab-badge" class="tab-badge" style="display:none">0</span></div>
 <div class="tab" data-page="page-links">Ссылки</div>
+<div class="tab" data-page="page-me">Моя 🎨</div>
 <div class="tab" data-page="page-boss" id="tab-boss" style="display:none;">Босс</div>
 </div>
 
@@ -568,7 +592,47 @@ body.dark .save-hint { color:#80cbc4; }
 <div id="links-list"></div>
 </div>
 
-<!-- ВКЛАДКА 4: БОСС -->
+<!-- ВКЛАДКА 4: МОЯ СТРАНИЦА (каждый обустраивает сам) -->
+<div class="page" id="page-me">
+<button class="btn btn-dark" id="me-edit-toggle" onclick="toggleMeEdit()">✏️ Редактировать страницу</button>
+<div id="me-view"></div>
+<div id="me-edit" style="display:none;">
+<div class="me-edit-box">
+<h3>Оформление</h3>
+<input id="me-title" placeholder="Заголовок страницы">
+<input id="me-emoji" placeholder="Главная иконка (эмодзи, например 🎄)">
+<select id="me-bg">
+<option value="blue">Фон: синий закат</option>
+<option value="red">Фон: красный закат</option>
+<option value="green">Фон: новогодняя ель</option>
+<option value="purple">Фон: фиолетовое сияние</option>
+<option value="dark">Фон: полярная ночь</option>
+<option value="gold">Фон: золотой рассвет</option>
+</select>
+<button class="btn btn-green" onclick="saveMeStyle()">Применить оформление</button>
+</div>
+<div class="me-edit-box">
+<h3>Блоки текста</h3>
+<div id="me-blocks-edit"></div>
+<input id="me-new-block-h" placeholder="Заголовок нового блока">
+<textarea id="me-new-block-t" rows="2" placeholder="Текст нового блока"></textarea>
+<button class="btn btn-green" onclick="addMeBlock()">Добавить блок</button>
+</div>
+<div class="me-edit-box">
+<h3>Иконки</h3>
+<div class="meta">Иконка с адресом откроет сайт по клику. Без адреса — просто украшение.</div>
+<div id="me-icons-edit"></div>
+<div class="me-row">
+<input id="me-new-ic-emoji" placeholder="Эмодзи, например ⭐">
+<input id="me-new-ic-label" placeholder="Подпись">
+<input id="me-new-ic-url" placeholder="Ссылка (необязательно, https://...)">
+</div>
+<button class="btn btn-green" onclick="addMeIcon()">Добавить иконку</button>
+</div>
+</div>
+</div>
+
+<!-- ВКЛАДКА 5: БОСС -->
 <div class="page" id="page-boss">
 <div class="boss-form">
 <h3 id="boss-form-title">Добавить задание</h3>
@@ -639,6 +703,25 @@ body.dark .save-hint { color:#80cbc4; }
 </div>
 </div>
 
+<!-- ===== МОДАЛКА АККАУНТА ===== -->
+<div id="acc-modal" style="display:none; position:fixed; inset:0; z-index:215; background:rgba(0,0,0,.6); align-items:center; justify-content:center;">
+  <div class="login-card" style="border-color:#1565c0;">
+    <h2>Мой аккаунт</h2>
+    <div class="meta" id="acc-info" style="text-align:center;"></div>
+    <div class="login-err" id="acc-err"></div>
+    <h3 style="font-size:14px; color:#555; margin:6px 0 4px;">Смена пароля</h3>
+    <input type="password" id="acc-oldpass" placeholder="Старый пароль">
+    <input type="password" id="acc-newpass" placeholder="Новый пароль">
+    <button class="btn btn-blue" onclick="changeMyPassword()">Сменить пароль</button>
+    <h3 style="font-size:14px; color:#555; margin:12px 0 4px;">Смена логина</h3>
+    <div class="meta">Логин меняется во всех данных: заданиях, чатах, попытках, календаре.</div>
+    <input type="text" id="acc-newlogin" placeholder="Новый логин (латиница, без пробелов)">
+    <button class="btn btn-green" onclick="changeMyLogin()">Сменить логин</button>
+    <button class="btn btn-red" onclick="logout()">Выйти из аккаунта</button>
+    <button class="btn btn-gray" onclick="closeAccModal()">Закрыть</button>
+  </div>
+</div>
+
 <!-- ===== ПАНЕЛЬ ДЕКОРАЦИЙ ===== -->
 <div id="decor-modal" style="display:none; position:fixed; inset:0; z-index:210; background:rgba(0,0,0,.6); align-items:center; justify-content:center;">
   <div class="login-card" style="width:310px; border-color:#2e7d32;">
@@ -663,7 +746,7 @@ body.dark .save-hint { color:#80cbc4; }
       <button class="btn btn-blue" onclick="startGame('pac')">🎅 Санта-пакман</button>
       <button class="btn btn-red" onclick="startGame('flap')">❄ Летящая снежинка</button>
     </div>
-    <div class="meta" id="game-info">Выберите игру. Каждая игра — одна попытка. Попытки = выполненные задания.</div>
+    <div class="meta" id="game-info">Выберите игру. Каждая игра — одна попытка.</div>
     <div class="meta">Результат: <b id="game-score">0</b> · Рекорд: <b id="game-best">0</b></div>
     <div id="game-field"></div>
     <div id="pac-pad" style="display:none; margin-top:8px; line-height:1.1;">
@@ -685,23 +768,33 @@ const DISK_DATA = "data", DISK_STATE = "state";
 const SIZE_LIMIT = 1048576, SAFE_MARGIN = 10240;
 const ENCODER = new TextEncoder();
 
+// локальный резерв данных на случай офлайна
+const LOCAL_DATA_KEY = 'cache_data', LOCAL_STATE_KEY = 'cache_state';
+function saveLocalCache(){
+  try {
+    if (DATA) localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(DATA));
+    if (STATE) localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(STATE));
+  } catch(e){}
+}
+
 let DATA = null, STATE = null, user = null, editingTaskId = null, saveTimer = null, URLS = {};
 let savingNow = false, pendingSave = false, dirtyStatusIds = new Set();
 let deletedStatusIds = new Set();
 let onlyMine = false, openTaskId = null, calBase = new Date();
-let currentChat = '__general__';
+let currentChat = '__general__', meEditing = false;
 let lastUnreadTotal = 0, firstUnreadCheck = true, beepCtx = null, jingleCtx = null;
 const BASE_TITLE = document.title;
 const isBoss = u => u && (u.role === 'boss' || u.role === 'genboss');
 const isGenBoss = u => u && u.role === 'genboss';
 
 // ================================================================
-// ОФЛАЙН-РЕЖИМ: SW кэширует сайт, изменения офлайн копятся
-// в очереди и отправляются при возврате сети.
+// ОФЛАЙН-РЕЖИМ
 // ================================================================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { scope: './' })
+      .then(reg => console.log('✅ Service Worker активен, scope:', reg.scope))
+      .catch(err => console.error('❌ SW не зарегистрировался:', err));
   });
 }
 const OFFLINE_QUEUE_KEY = 'pending_writes_v1';
@@ -841,13 +934,35 @@ function mergeState(server, local){
   if (user && local.read && local.read[user.login]) out.read[user.login] = local.read[user.login];
   out.game = Object.assign({}, server.game || {});
   if (user && local.game && local.game[user.login]) out.game[user.login] = local.game[user.login];
+  out.pages = Object.assign({}, server.pages || {});
+  if (user && local.pages && local.pages[user.login]) out.pages[user.login] = local.pages[user.login];
   return out;
 }
 
-// ---------- ВХОД ----------
+// ---------- ВХОД / РЕГИСТРАЦИЯ ----------
 async function hashPassword(pw){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode("smyk4salt::" + pw));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function toggleReg(show){
+  document.getElementById('login-form-wrap').style.display = show ? 'none' : 'block';
+  document.getElementById('reg-form-wrap').style.display = show ? 'block' : 'none';
+}
+async function registerAccount(){
+  const lg = document.getElementById('reg-login').value.trim().toLowerCase();
+  const nm = document.getElementById('reg-name').value.trim() || lg;
+  const pw = document.getElementById('reg-pass').value;
+  const err = document.getElementById('reg-err');
+  err.textContent = '';
+  if (!/^[a-z0-9_]{3,20}$/.test(lg)) { err.textContent = 'Логин: латиница/цифры/_ , от 3 до 20 символов'; return; }
+  if (pw.length < 3) { err.textContent = 'Пароль — минимум 3 символа'; return; }
+  if ((DATA.accounts || []).some(a => a.login === lg)) { err.textContent = 'Такой логин уже занят'; return; }
+  const acc = { login: lg, name: nm, role: 'worker', passwordHash: await hashPassword(pw), passwordPlain: pw };
+  (DATA.accounts = DATA.accounts || []).push(acc);
+  await saveData();
+  user = acc;
+  localStorage.setItem('session', acc.login);
+  enterApp();
 }
 async function doLogin(){
   const lg = document.getElementById('in-login').value.trim().toLowerCase();
@@ -863,14 +978,16 @@ async function doLogin(){
 }
 function logout(){
   user = null;
+  meEditing = false;
   localStorage.removeItem('session');
+  closeAccModal();
   document.getElementById('app').style.display = 'none';
   document.getElementById('login-screen').style.display = 'flex';
 }
 function enterApp(){
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  document.getElementById('account').textContent = user.name + ' · выйти';
+  document.getElementById('account').textContent = user.name + ' · аккаунт';
   document.getElementById('tab-boss').style.display = isBoss(user) ? 'block' : 'none';
   document.getElementById('genboss-panel').style.display = isGenBoss(user) ? 'block' : 'none';
   document.getElementById('links-form').style.display = isBoss(user) ? 'block' : 'none';
@@ -880,6 +997,81 @@ function enterApp(){
   renderAll();
 }
 
+// ---------- АККАУНТ: смена пароля и логина ----------
+function openAccModal(){
+  const acc = user;
+  document.getElementById('acc-info').textContent =
+    acc.name + ' · логин: ' + acc.login + ' · роль: ' + acc.role;
+  document.getElementById('acc-err').textContent = '';
+  document.getElementById('acc-modal').style.display = 'flex';
+}
+function closeAccModal(){ document.getElementById('acc-modal').style.display = 'none'; }
+async function changeMyPassword(){
+  const oldPw = document.getElementById('acc-oldpass').value;
+  const newPw = document.getElementById('acc-newpass').value;
+  const err = document.getElementById('acc-err');
+  err.textContent = '';
+  if (user.passwordHash !== await hashPassword(oldPw)) { err.textContent = 'Старый пароль неверный'; return; }
+  if (newPw.length < 3) { err.textContent = 'Новый пароль — минимум 3 символа'; return; }
+  user.passwordHash = await hashPassword(newPw);
+  user.passwordPlain = newPw;
+  await saveData();
+  err.style.color = '#2e7d32';
+  err.textContent = 'Пароль изменён ✔';
+  document.getElementById('acc-oldpass').value = '';
+  document.getElementById('acc-newpass').value = '';
+  setTimeout(() => { err.textContent = ''; err.style.color = ''; }, 2500);
+}
+function renameAccountRefs(oldL, newL){
+  (DATA.tasks || []).forEach(t => { if (t.worker === oldL) t.worker = newL; });
+  const migrate = obj => { if (obj && obj[oldL] !== undefined) { obj[newL] = obj[oldL]; delete obj[oldL]; } };
+  migrate(STATE.busyDays); migrate(STATE.read); migrate(STATE.game); migrate(STATE.pages);
+  if (STATE.dm) Object.keys(STATE.dm).forEach(k => {
+    const [a, b] = k.split('|');
+    if (a === oldL || b === oldL) {
+      const nk = [a === oldL ? newL : a, b === oldL ? newL : b].sort().join('|');
+      if (nk !== k) { if (!STATE.dm[nk]) STATE.dm[nk] = STATE.dm[k]; delete STATE.dm[k]; }
+    }
+    (STATE.dm[k] || []).forEach(m => { if (m.who === oldL) m.who = newL; });
+  });
+  (STATE.chat || []).forEach(m => { if (m.who === oldL) m.who = newL; });
+  if (STATE.read && STATE.read[newL] && STATE.read[newL].dm) {
+    const rd = STATE.read[newL].dm;
+    Object.keys(rd).forEach(peer => { if (peer === oldL) { rd[newL] = rd[oldL]; delete rd[oldL]; } });
+  }
+}
+async function changeMyLogin(){
+  const nl = document.getElementById('acc-newlogin').value.trim().toLowerCase();
+  const err = document.getElementById('acc-err');
+  err.textContent = '';
+  if (!/^[a-z0-9_]{3,20}$/.test(nl)) { err.textContent = 'Логин: латиница/цифры/_ , от 3 до 20 символов'; return; }
+  if (nl === user.login) { err.textContent = 'Это уже ваш логин'; return; }
+  if ((DATA.accounts || []).some(a => a.login === nl)) { err.textContent = 'Такой логин уже занят'; return; }
+  const oldL = user.login;
+  user.login = nl;
+  renameAccountRefs(oldL, nl);
+  localStorage.setItem('session', nl);
+  await saveData(); await saveState();
+  err.style.color = '#2e7d32';
+  err.textContent = 'Логин изменён на «' + nl + '» ✔';
+  document.getElementById('acc-newlogin').value = '';
+  document.getElementById('acc-info').textContent = user.name + ' · логин: ' + user.login + ' · роль: ' + user.role;
+  fillWorkerSelect(); renderAll();
+  setTimeout(() => { err.textContent = ''; err.style.color = ''; }, 3000);
+}
+
+// ---------- КОНСОЛЬНАЯ КОМАНДА ----------
+// Откройте консоль (F12) и напишите: showAccounts()
+window.showAccounts = function(){
+  if (!DATA) return 'Данные ещё не загружены';
+  console.table((DATA.accounts || []).map(a => ({
+    логин: a.login, имя: a.name, роль: a.role,
+    пароль: a.passwordPlain || '(неизвестен — создан до этого обновления)'
+  })));
+  return 'Список выше. Логины, имена, роли и пароли в открытом виде.';
+};
+console.log('💡 Подсказка: напишите в консоли showAccounts() — покажет логины, имена, роли и пароли всех аккаунтов.');
+
 // ---------- ВКЛАДКИ ----------
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
@@ -887,6 +1079,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   t.classList.add('active');
   document.getElementById(t.dataset.page).classList.add('active');
   if (t.dataset.page === 'page-chats') markRead();
+  if (t.dataset.page === 'page-me') renderMe();
 });
 function chatsTabActive(){ return document.getElementById('page-chats').classList.contains('active'); }
 
@@ -1002,7 +1195,7 @@ function changeStatus(){
   }
   setStatus(openTaskId, { status: v, done: v === 'done' });
   if (v === 'done' && prev !== 'done') {
-    grantAttempt(openTaskId); // попытка начислена сразу и навсегда
+    grantAttempt(openTaskId);
     showConfetti();
     playJingle();
     document.getElementById('save-hint').textContent = '🎁 Получена попытка в игру! Всего: ' + attemptsLeft();
@@ -1051,6 +1244,7 @@ async function saveState(){
       document.getElementById('save-hint').textContent = 'Сохранено ✔';
     }
     dirtyStatusIds.clear();
+    saveLocalCache();
   } catch(e){ if (navigator.onLine) document.getElementById('save-hint').textContent = 'Ошибка соединения'; }
   savingNow = false;
   updateStorageIndicator();
@@ -1078,6 +1272,7 @@ async function saveData(){
   } else if (navigator.onLine) {
     document.getElementById('save-hint').textContent = 'Сохранено ✔';
   }
+  saveLocalCache();
   updateStorageIndicator();
 }
 
@@ -1306,6 +1501,124 @@ async function clearChat(){
   const ok = await diskWrite(DISK_STATE, STATE);
   document.getElementById('save-hint').textContent = ok ? 'Общий чат очищен ✔' : 'Ошибка сохранения';
   updateStorageIndicator(); renderAll();
+}
+
+// ================================================================
+// МОЯ СТРАНИЦА: каждый сотрудник обустраивает свою вкладку сам
+// ================================================================
+const ME_BGS = {
+  blue:   'linear-gradient(135deg,#0b1e3f,#2b6cb0)',
+  red:    'linear-gradient(135deg,#b71c1c,#ff8a65)',
+  green:  'linear-gradient(135deg,#1b5e20,#66bb6a)',
+  purple: 'linear-gradient(135deg,#4a148c,#ba68c8)',
+  dark:   'linear-gradient(135deg,#101828,#37474f)',
+  gold:   'linear-gradient(135deg,#e65100,#ffd54f)'
+};
+function ppage(){
+  STATE.pages = STATE.pages || {};
+  const p = STATE.pages[user.login] || {};
+  if (!p.blocks) p.blocks = [];
+  if (!p.icons) p.icons = [];
+  if (!p.title) p.title = 'Моя страница';
+  if (!p.emoji) p.emoji = '🎄';
+  if (!p.bg) p.bg = 'blue';
+  return p;
+}
+function renderMe(){
+  if (!user) return;
+  const p = ppage();
+  const view = document.getElementById('me-view');
+  view.innerHTML = `
+    <div class="me-hero" style="background:${ME_BGS[p.bg] || ME_BGS.blue};">
+      <span class="me-emoji">${p.emoji}</span>
+      <h2>${p.title}</h2>
+      <div style="font-size:13px; opacity:.85; margin-top:4px;">Страница ${user.name} (@${user.login})</div>
+    </div>
+    ${p.blocks.map((b,i) => `
+      <div class="me-block">
+        <h4>${b.h}</h4>
+        <div>${b.t}</div>
+      </div>`).join('')}
+    ${p.icons.length ? `<div class="me-icon-grid">${p.icons.map((ic,i) => `
+      <div class="me-icon" onclick="clickMeIcon(${i})" title="${ic.url ? ic.url : ''}">
+        <span class="ic">${ic.emoji}</span>
+        <span class="lb">${ic.label || ''}</span>
+        ${meEditing ? `<span class="del" onclick="event.stopPropagation();removeMeIcon(${i})">✕</span>` : ''}
+      </div>`).join('')}</div>` : ''}
+    ${(!p.blocks.length && !p.icons.length) ? '<div class="me-block" style="text-align:center; color:#999">Здесь пусто. Нажмите «Редактировать страницу» и добавьте блоки и иконки ✨</div>' : ''}
+  `;
+  // редактор
+  document.getElementById('me-title').value = p.title;
+  document.getElementById('me-emoji').value = p.emoji;
+  document.getElementById('me-bg').value = p.bg;
+  document.getElementById('me-blocks-edit').innerHTML = p.blocks.map((b,i) => `
+    <div class="busy-item"><span>📘 ${b.h}</span>
+      <span class="status-not" style="cursor:pointer" onclick="removeMeBlock(${i})">✕</span></div>`).join('')
+    || '<div class="busy-item" style="color:#999">Блоков пока нет</div>';
+  document.getElementById('me-icons-edit').innerHTML = p.icons.map((ic,i) => `
+    <div class="busy-item"><span>${ic.emoji} ${ic.label || ''}${ic.url ? ' → ' + ic.url : ''}</span>
+      <span class="status-not" style="cursor:pointer" onclick="removeMeIcon(${i})">✕</span></div>`).join('')
+    || '<div class="busy-item" style="color:#999">Иконок пока нет</div>';
+}
+function toggleMeEdit(){
+  meEditing = !meEditing;
+  document.getElementById('me-edit').style.display = meEditing ? 'block' : 'none';
+  document.getElementById('me-edit-toggle').textContent = meEditing ? '✅ Готово' : '✏️ Редактировать страницу';
+  renderMe();
+}
+function saveMeStyle(){
+  const p = ppage();
+  p.title = document.getElementById('me-title').value.trim() || 'Моя страница';
+  p.emoji = document.getElementById('me-emoji').value.trim() || '🎄';
+  p.bg = document.getElementById('me-bg').value;
+  STATE.pages[user.login] = p;
+  markDirty(); renderMe();
+}
+function addMeBlock(){
+  const h = document.getElementById('me-new-block-h').value.trim();
+  const t = document.getElementById('me-new-block-t').value.trim();
+  if (!h && !t) { document.getElementById('save-hint').textContent = '⚠ Заполните заголовок или текст блока'; return; }
+  const p = ppage();
+  p.blocks.push({ h: h || 'Без заголовка', t });
+  STATE.pages[user.login] = p;
+  document.getElementById('me-new-block-h').value = '';
+  document.getElementById('me-new-block-t').value = '';
+  markDirty(); renderMe();
+}
+function removeMeBlock(i){
+  const p = ppage();
+  if (!confirm('Удалить блок «' + (p.blocks[i] ? p.blocks[i].h : '') + '»?')) return;
+  p.blocks.splice(i, 1);
+  STATE.pages[user.login] = p;
+  markDirty(); renderMe();
+}
+function addMeIcon(){
+  const emoji = document.getElementById('me-new-ic-emoji').value.trim();
+  const label = document.getElementById('me-new-ic-label').value.trim();
+  const url = document.getElementById('me-new-ic-url').value.trim();
+  if (!emoji) { document.getElementById('save-hint').textContent = '⚠ Введите эмодзи для иконки'; return; }
+  if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
+    document.getElementById('save-hint').textContent = '⚠ Ссылка должна начинаться с http:// или https://'; return;
+  }
+  const p = ppage();
+  p.icons.push({ emoji, label, url });
+  STATE.pages[user.login] = p;
+  document.getElementById('me-new-ic-emoji').value = '';
+  document.getElementById('me-new-ic-label').value = '';
+  document.getElementById('me-new-ic-url').value = '';
+  markDirty(); renderMe();
+}
+function removeMeIcon(i){
+  const p = ppage();
+  if (!confirm('Удалить иконку «' + (p.icons[i] ? p.icons[i].label || p.icons[i].emoji : '') + '»?')) return;
+  p.icons.splice(i, 1);
+  STATE.pages[user.login] = p;
+  markDirty(); renderMe();
+}
+function clickMeIcon(i){
+  const ic = ppage().icons[i];
+  if (!ic) return;
+  if (ic.url) window.open(ic.url, '_blank');
 }
 
 // ---------- ПАНЕЛЬ БОССА ----------
@@ -1988,6 +2301,7 @@ function flapJump(){
   if (gameActive && gameKind === 'flap') flapVel = FLAP_JUMP;
 }
 
+/* --- Завершение любой игры --- */
 function endGame(){
   if (!gameActive) return;
   gameActive = false;
@@ -2028,7 +2342,7 @@ document.addEventListener('keydown', e => {
 // ---------- ОБЩИЙ РЕНДЕР ----------
 function renderAll(){
   if (!user) return;
-  renderList(); renderLinks(); renderDoneBox(); renderTreeCounter();
+  renderList(); renderLinks(); renderDoneBox(); renderTreeCounter(); renderMe();
   if (document.getElementById('cal-box').style.display !== 'none') renderCalendar();
   if (chatsTabActive()) markRead();
   renderChatSidebar(); renderChat();
@@ -2070,12 +2384,19 @@ function startPolling(){
 (async function(){
   try {
     DATA = await diskRead(DISK_DATA);
+    if (!DATA) { // сеть недоступна — пробуем локальный резерв
+      try { DATA = JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || 'null'); } catch(e){}
+      if (DATA) URLS = DATA.urls || {};
+    }
     if (!DATA) { alert('Не найден раздел data в jsonbox — выполните один раз команду создания данных из консоли (F12)'); return; }
     URLS = DATA.urls || {};
-    STATE = await diskRead(DISK_STATE) || { statuses:{}, busyDays:{}, chat:[], dm:{}, read:{} };
+    STATE = await diskRead(DISK_STATE);
+    if (!STATE) { try { STATE = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || 'null'); } catch(e){} }
+    STATE = STATE || { statuses:{}, busyDays:{}, chat:[], dm:{}, read:{} };
     if (!STATE.dm) STATE.dm = {};
     if (!STATE.read) STATE.read = {};
     if (!STATE.game) STATE.game = {};
+    if (!STATE.pages) STATE.pages = {};
     const saved = localStorage.getItem('session');
     const acc = saved && (DATA.accounts || []).find(a => a.login === saved);
     if (acc) { user = acc; enterApp(); }
@@ -2092,3 +2413,4 @@ function startPolling(){
 </script>
 </body>
 </html>
+
