@@ -10,7 +10,6 @@
 body { background: linear-gradient(180deg, #0b1e3f 0%, #14315c 45%, #1e4a7a 100%);
 min-height:100vh; background-attachment: fixed; }
 
-/* ==== ЭКРАН ВХОДА ==== */
 .login-screen { position:fixed; inset:0; z-index:100;
 background: linear-gradient(160deg, #0b1e3f 0%, #143a6b 55%, #2b6cb0 100%);
 display:flex; align-items:center; justify-content:center; }
@@ -99,7 +98,7 @@ box-shadow:0 4px 14px rgba(0,0,0,.3); border:2px solid #90caf9; display:none; po
 .cal-legend { font-size:12px; color:#777; margin-top:8px; }
 .busy-item { display:flex; justify-content:space-between; padding:6px 0; gap:6px; }
 
-.photo-strip { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.photo-strip { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:flex-start; }
 .photo-strip img { width:80px; height:80px; object-fit:cover; border-radius:8px; border:1px solid #ddd; cursor:pointer; margin:2px; }
 .photo-caption { font-size:12px; color:#777; margin-top:4px; }
 
@@ -176,7 +175,7 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); position:relati
 
 /* ==== МОЯ СТРАНИЦА ==== */
 .me-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
-.me-toolbar select, .me-toolbar input { padding:8px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; }
+.me-toolbar select { padding:8px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; }
 .me-hero { border-radius:14px; padding:26px 18px; text-align:center; color:#fff;
 box-shadow:0 4px 14px rgba(0,0,0,.3); margin-bottom:12px; position:relative; }
 .me-hero .me-emoji { font-size:44px; }
@@ -254,7 +253,6 @@ body.anim-on .task-row { transition:background .2s, transform .15s; opacity:0; t
 body.anim-on .task-row.revealed { animation:popin .45s ease forwards; }
 body.anim-on .task-row:hover { transform:translateX(4px); }
 body.anim-on .badge-status, body.anim-on .badge { animation:badge-pulse 2.2s ease-in-out infinite; }
-body.anim-on .me-like:hover { animation:pulse .4s ease; }
 
 #deco-layer { position:fixed; inset:0; z-index:155; pointer-events:none; }
 .garland-line { position:absolute; top:0; left:0; width:100%; height:6px;
@@ -371,6 +369,7 @@ body.orn-on .header::before {
 .flap-pipe { position:absolute; width:34px; background:linear-gradient(90deg,#2e7d32,#1b5e20);
   border:2px solid #ffd54f; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:20px; }
 
+/* ==== ТЁМНАЯ ТЕМА ==== */
 body.dark { background: linear-gradient(180deg,#05080f 0%,#0a1220 45%,#101a2e 100%); }
 body.dark .task-window, body.dark .chat-side, body.dark .chat-box, body.dark .boss-form,
 body.dark .cal-box, body.dark .staff-card, body.dark .link-item {
@@ -417,7 +416,7 @@ body.dark .me-icon .lb { color:#9fb2d0; }
 body.dark .me-stat { background:rgba(255,255,255,.08); }
 body.dark .me-stat b { color:#64b5f6; }
 body.dark .me-stat span { color:#9fb2d0; }
-body.dark .me-toolbar select, body.dark .me-toolbar input { background:#101828; color:#e8eef7; border-color:#3a4a66; }
+body.dark .me-toolbar select { background:#101828; color:#e8eef7; border-color:#3a4a66; }
 body.dark .me-wall-form input { background:#101828; color:#e8eef7; border-color:#3a4a66; }
 body.dark .ip-card { background:#1b2436; color:#e8eef7; }
 body.dark .ip-card h3 { color:#ff8a80; }
@@ -594,7 +593,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <div class="me-edit-box">
 <h3>Оформление</h3>
 <input id="me-title" placeholder="Заголовок страницы">
-<input id="me-emoji" placeholder="Главная иконка (эмодзи, например 🎄)" readonly style="cursor:pointer;" onclick="openIconPicker('me-emoji')">
+<input id="me-emoji" placeholder="Главная иконка" readonly style="cursor:pointer;" onclick="openIconPicker('me-emoji')">
 <select id="me-bg">
 <option value="blue">Фон: синий закат</option>
 <option value="red">Фон: красный закат</option>
@@ -603,7 +602,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <option value="dark">Фон: полярная ночь</option>
 <option value="gold">Фон: золотой рассвет</option>
 </select>
-<label class="decor-row"><input type="checkbox" id="me-show-stats"> Показывать блок статистики (выполнено, попытки, рекорды)</label>
+<label class="decor-row"><input type="checkbox" id="me-show-stats"> Показывать блок статистики</label>
 <label class="decor-row"><input type="checkbox" id="me-public"> 🌍 Публичная страница (видна коллегам в списке)</label>
 <button class="btn btn-green" onclick="saveMeStyle()">Применить оформление</button>
 </div>
@@ -633,6 +632,34 @@ body.dark .ip-card h3 { color:#ff8a80; }
 </div>
 <button class="btn btn-green" onclick="addMeIcon()">Добавить иконку</button>
 <button class="btn btn-gray" onclick="openIconPicker('me-new-ic-emoji')">🎨 Выбрать из каталога</button>
+</div>
+<div class="me-edit-box">
+<h3>Фотоальбом</h3>
+<div class="meta">До 4 фото. Хранятся на вашей странице.</div>
+<input type="file" id="me-photo" accept="image/*" multiple onchange="addMePhotos(this)">
+<div class="photo-strip" id="me-photos"></div>
+</div>
+<div class="me-edit-box">
+<h3>Интерактивные виджеты</h3>
+<div class="meta">Гости вашей страницы смогут кликать, голосовать и отвечать на вопросы.</div>
+<div id="me-widgets-edit"></div>
+<select id="me-new-w-type" onchange="toggleWidgetFields()">
+<option value="clicker">🖱 Кликер — счётчик нажатий</option>
+<option value="poll">📊 Опрос — голосование по вариантам</option>
+<option value="quiz">❓ Викторина — вопрос с правильным ответом</option>
+<option value="secret">✨ Кнопка-сюрприз — конфетти и музыка</option>
+</select>
+<div id="w-opts" style="display:none;">
+<input id="w-q" placeholder="Вопрос (для опроса и викторины)">
+<input id="w-v" placeholder="Варианты через точку с запятой: Да; Нет; Может быть">
+<div class="meta" id="w-hint" style="display:none;">Укажите правильный номер варианта, считая с 1:</div>
+<input id="w-correct" type="number" min="1" placeholder="1">
+</div>
+<div class="me-row">
+<input id="w-emoji" placeholder="Эмодзи" readonly style="cursor:pointer;" onclick="openIconPicker('w-emoji')">
+<input id="w-label" placeholder="Подпись виджета">
+</div>
+<button class="btn btn-green" onclick="addMeWidget()">Добавить виджет</button>
 </div>
 </div>
 </div>
@@ -718,7 +745,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <!-- ===== МОДАЛКА АККАУНТА ===== -->
 <div id="acc-modal" style="display:none; position:fixed; inset:0; z-index:215; background:rgba(0,0,0,.6); align-items:center; justify-content:center; overflow-y:auto; padding:20px;">
   <div class="login-card" style="border-color:#1565c0;">
-    <h2>Мой аккаунт</h2>
+    <h2>Мой аккаунt</h2>
     <div class="meta" id="acc-info" style="text-align:center;"></div>
     <div class="login-err" id="acc-err"></div>
     <h3 style="font-size:14px; color:#555; margin:6px 0 4px;">Смена пароля</h3>
@@ -728,6 +755,9 @@ body.dark .ip-card h3 { color:#ff8a80; }
     <h3 style="font-size:14px; color:#555; margin:12px 0 4px;">Смена имени</h3>
     <input type="text" id="acc-newname" placeholder="Как показывать имя">
     <button class="btn btn-blue" onclick="changeMyName()">Сменить имя</button>
+    <h3 style="font-size:14px; color:#555; margin:12px 0 4px;">Иконка аккаунта</h3>
+    <input type="text" id="acc-avatar" readonly style="cursor:pointer; text-align:center; font-size:20px;" onclick="openIconPicker('acc-avatar')" placeholder="Эмодзи-аватар">
+    <button class="btn btn-blue" onclick="changeMyAvatar()">Сменить иконку</button>
     <h3 style="font-size:14px; color:#555; margin:12px 0 4px;">Смена логина</h3>
     <div class="meta">Логин меняется во всех данных: заданиях, чатах, попытках, календаре.</div>
     <input type="text" id="acc-newlogin" placeholder="Новый логин (латиница, без пробелов)">
@@ -758,12 +788,12 @@ body.dark .ip-card h3 { color:#ff8a80; }
   <div class="login-card" style="width:310px; border-color:#2e7d32;">
     <h2>Декорации</h2>
     <label class="decor-row"><input type="checkbox" id="ck-snow" onchange="setOpt('snow',this.checked)"> ❄ Снег</label>
-    <label class="decor-row"><input type="checkbox" id="ck-orn" onchange="setOpt('orn',this.checked)"> 🎄 Украшения (гирлянды, шары, звёзды, иней, свечение, бирки, искры)</label>
+    <label class="decor-row"><input type="checkbox" id="ck-orn" onchange="setOpt('orn',this.checked)"> 🎄 Украшения</label>
     <label class="decor-row"><input type="checkbox" id="ck-parallax" onchange="setOpt('parallax',this.checked)"> 🌲 Параллакс</label>
     <label class="decor-row"><input type="checkbox" id="ck-anim" onchange="setOpt('anim',this.checked)"> ✨ Анимации</label>
     <label class="decor-row"><input type="checkbox" id="ck-cursor" onchange="setOpt('cursor',this.checked)"> 🖱 Кастомный курсор</label>
-    <label class="decor-row"><input type="checkbox" id="ck-sound" onchange="setOpt('sound',this.checked)"> 🔊 Праздничные звуки (при действиях)</label>
-    <div class="meta">Настройки запоминаются на этом устройстве. Звуки играют только по действию.</div>
+    <label class="decor-row"><input type="checkbox" id="ck-sound" onchange="setOpt('sound',this.checked)"> 🔊 Праздничные звуки</label>
+    <div class="meta">Настройки запоминаются на этом устройстве.</div>
     <button class="btn btn-gray" onclick="closeDecorModal()">Закрыть</button>
   </div>
 </div>
@@ -786,6 +816,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
       <button class="btn btn-green" onclick="startGame('catch')">🎁 Ловим подарки</button>
       <button class="btn btn-blue" onclick="startGame('pac')">🎅 Санта-пакман</button>
       <button class="btn btn-red" onclick="startGame('flap')">❄ Летящая снежинка</button>
+      <button class="btn btn-dark" onclick="startGame('mem')">🧠 Новогодняя память</button>
     </div>
     <div class="meta" id="game-info">Выберите игру. Каждая игра — одна попытка.</div>
     <div class="meta">Результат: <b id="game-score">0</b> · Рекорд: <b id="game-best">0</b></div>
@@ -1013,7 +1044,7 @@ function switchAccount(){ logout(true); }
 function enterApp(){
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  document.getElementById('account').textContent = user.name + ' · аккаунт';
+  document.getElementById('account').textContent = (user.avatar ? user.avatar + ' ' : '') + user.name + ' · аккаунт';
   document.getElementById('tab-boss').style.display = isBoss(user) ? 'block' : 'none';
   document.getElementById('genboss-panel').style.display = isGenBoss(user) ? 'block' : 'none';
   document.getElementById('links-form').style.display = isBoss(user) ? 'block' : 'none';
@@ -1023,12 +1054,13 @@ function enterApp(){
   renderAll();
 }
 
-// ---------- АККАУНТ: смена пароля / имени / логина ----------
+// ---------- АККАУНТ ----------
 function openAccModal(){
   document.getElementById('acc-info').textContent =
     user.name + ' · логин: ' + user.login + ' · роль: ' + user.role;
   document.getElementById('acc-err').textContent = '';
   document.getElementById('acc-newname').value = user.name;
+  document.getElementById('acc-avatar').value = user.avatar || '';
   document.getElementById('acc-modal').style.display = 'flex';
 }
 function closeAccModal(){ document.getElementById('acc-modal').style.display = 'none'; }
@@ -1055,10 +1087,21 @@ async function changeMyName(){
   if (!nn || nn.length > 30) { err.textContent = 'Имя: от 1 до 30 символов'; return; }
   user.name = nn;
   await saveData();
-  document.getElementById('account').textContent = user.name + ' · аккаунт';
+  document.getElementById('account').textContent = (user.avatar ? user.avatar + ' ' : '') + user.name + ' · аккаунт';
   document.getElementById('acc-info').textContent = user.name + ' · логин: ' + user.login + ' · роль: ' + user.role;
   err.style.color = '#2e7d32';
   err.textContent = 'Имя изменено ✔';
+  renderAll();
+  setTimeout(() => { err.textContent = ''; err.style.color = ''; }, 2500);
+}
+async function changeMyAvatar(){
+  const av = document.getElementById('acc-avatar').value.trim();
+  user.avatar = av || '';
+  await saveData();
+  const err = document.getElementById('acc-err');
+  err.style.color = '#2e7d32';
+  err.textContent = 'Иконка аккаунта изменена ' + (av || '(убрана)') + ' ✔';
+  document.getElementById('account').textContent = (user.avatar ? user.avatar + ' ' : '') + user.name + ' · аккаунт';
   renderAll();
   setTimeout(() => { err.textContent = ''; err.style.color = ''; }, 2500);
 }
@@ -1144,6 +1187,7 @@ function isCanceled(id){ return statusOf(id).canceled; }
 function isDone(id){ const s = statusOf(id); return !!s.done || s.status === 'done'; }
 function statusKey(id){ const s = statusOf(id); return s.canceled ? "canceled" : (s.status || (s.done ? "done" : "new")); }
 function nameOf(login){ const a = (DATA.accounts||[]).find(x => x.login === login); return a ? a.name : login; }
+function avatarOf(login){ const a = (DATA.accounts||[]).find(x => x.login === login); return (a && a.avatar) || ''; }
 function prioNum(t){
   if (typeof t.priority === 'number') return t.priority;
   return PRIO_MAP[String(t.priority||'').toLowerCase()] || 1;
@@ -1485,7 +1529,7 @@ function renderChatSidebar(){
   document.getElementById('dm-list').innerHTML = (DATA.accounts || []).filter(a => a.login !== user.login).map(a => {
     const mark = a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '');
     const u = unreadDm(a.login);
-    return `<div class="chat-side-item ${currentChat === a.login ? 'active' : ''}" onclick="openChatView('${a.login}')"><span>${a.name}${mark}</span>${u ? `<span class="badge">${u}</span>` : ''}</div>`;
+    return `<div class="chat-side-item ${currentChat === a.login ? 'active' : ''}" onclick="openChatView('${a.login}')"><span>${a.avatar ? a.avatar + ' ' : ''}${a.name}${mark}</span>${u ? `<span class="badge">${u}</span>` : ''}</div>`;
   }).join('') || '<div class="meta" style="padding:6px">Пока только вы</div>';
   const total = totalUnread();
   const tabBadge = document.getElementById('tab-badge');
@@ -1508,7 +1552,7 @@ function renderChat(){
   }
   const box = document.getElementById('chat-msgs');
   box.innerHTML = currentChatMessages().map(m =>
-    `<div class="msg ${m.who === user.login ? 'me' : 'other'}"><b>${m.name}:</b> ${m.text}</div>`).join('');
+    `<div class="msg ${m.who === user.login ? 'me' : 'other'}"><b>${avatarOf(m.who) ? avatarOf(m.who) + ' ' : ''}${m.name}:</b> ${m.text}</div>`).join('');
   box.scrollTop = box.scrollHeight;
 }
 async function sendMsg(){
@@ -1543,8 +1587,8 @@ async function clearChat(){
 }
 
 // ================================================================
-// МОЯ СТРАНИЦА: личное хранилище, публичность, статистика,
-// лайки, просмотры, стена комментариев, страницы коллег.
+// МОЯ СТРАНИЦА: личное хранилище, публичность, фотоальбом,
+// виджеты, статистика, лайки, просмотры, стена комментариев.
 // ================================================================
 const ME_BGS = {
   blue:   'linear-gradient(135deg,#0b1e3f,#2b6cb0)',
@@ -1577,8 +1621,6 @@ async function jbStoreKeyed(key, obj){
   });
   return r.ok;
 }
-
-// ---------- КЛЮЧИ И СИНХРОНИЗАЦИЯ ----------
 function openStorageModal(){
   document.getElementById('st-write').value = user.jbWrite || '';
   document.getElementById('st-read').value = user.jbRo || '';
@@ -1624,6 +1666,8 @@ function ppage(login){
   const p = STATE.pages[login] || {};
   if (!p.blocks) p.blocks = [];
   if (!p.icons) p.icons = [];
+  if (!p.photos) p.photos = [];
+  if (!p.widgets) p.widgets = [];
   if (!p.wall) p.wall = [];
   if (!p.likes) p.likes = [];
   if (typeof p.views !== 'number') p.views = 0;
@@ -1662,7 +1706,7 @@ function meStatsFor(login){
   const mine = DATA.tasks.filter(t => t.worker === login && !isCanceled(t.id));
   const done = mine.filter(t => isDone(t.id)).length;
   const g = (STATE.game && STATE.game[login]) || {};
-  const best = Math.max(g.bestCatch || 0, g.bestPac || 0, g.bestFlap || 0);
+  const best = Math.max(g.bestCatch || 0, g.bestPac || 0, g.bestFlap || 0, g.bestMem || 0);
   const attempts = Math.max(0, (g.earned || g.spent || 0) - (g.spent || 0));
   return { total: mine.length, done, best, attempts };
 }
@@ -1674,6 +1718,7 @@ function renderMe(){
   const p = ppage(who);
   const st = meStatsFor(who);
   const liked = p.likes.includes(user.login);
+  const av = avatarOf(who);
   const editBtn = document.getElementById('me-edit-toggle');
   editBtn.style.display = own ? 'inline-block' : 'none';
   if (!own) { meEditing = false; document.getElementById('me-edit').style.display = 'none'; }
@@ -1682,7 +1727,7 @@ function renderMe(){
     <div class="me-hero" style="background:${ME_BGS[p.bg] || ME_BGS.blue};">
       <span class="me-emoji">${p.emoji}</span>
       <h2>${p.title}</h2>
-      <div class="me-sub">Страница ${nameOf(who)} (@${who})${own ? ' — это ваша' : ''}${p.public ? ' · 🌍 публичная' : ' · 🔒 приватная'}</div>
+      <div class="me-sub">${av ? av + ' ' : ''}Страница ${nameOf(who)} (@${who})${own ? ' — это ваша' : ''}${p.public ? ' · 🌍 публичная' : ' · 🔒 приватная'}</div>
       <div class="me-meta">
         <span>👁 ${p.views}</span>
         <span>❤️ ${p.likes.length}</span>
@@ -1708,6 +1753,56 @@ function renderMe(){
       <h4>${b.h}</h4>
       <div>${b.t}</div>
     </div>`).join('');
+  if (p.photos && p.photos.length) {
+    html += `<div class="me-block"><h4>📸 Фотоальбом</h4><div class="photo-strip">` +
+      p.photos.map((ph,i) =>
+        `<span style="position:relative; display:inline-block;">
+           <img src="${ph.data}" title="${ph.date}" onclick="window.open('${ph.data}')">
+           ${own && meEditing ? `<span class="del" style="display:block; position:absolute; top:2px; right:2px;" onclick="removeMePhoto(${i})">✕</span>` : ''}
+         </span>`).join('') + `</div></div>`;
+  }
+  // виджеты
+  p.widgets.forEach((w, i) => {
+    let inner = '';
+    if (w.type === 'clicker') {
+      inner = `<div class="me-stat-row"><div class="me-stat"><b>${p.clicks || 0}</b><span>нажатий всего</span></div></div>
+        <button class="me-like" style="margin-top:10px; color:#1b5e20; background:rgba(46,125,50,.15);" onclick="clickMeWidget('${who}',${i})">${w.emoji} Нажать!</button>`;
+    }
+    if (w.type === 'secret') {
+      inner = `<button class="me-like" style="margin-top:10px; color:#1b5e20; background:rgba(46,125,50,.15);" onclick="clickMeWidget('${who}',${i})">${w.emoji} ${w.label} — нажми и узнай, что будет</button>`;
+    }
+    if (w.type === 'poll') {
+      const votes = (p.pollVotes && p.pollVotes[i]) || {};
+      const total = Object.keys(votes).length;
+      const my = votes[user.login];
+      inner = `<div class="meta"><b>${w.q}</b> · голосов: ${total}${my !== undefined ? ' · ваш голос: «' + w.v[my] + '»' : ''}</div>` +
+        w.v.map((opt, c) => {
+          const n = Object.values(votes).filter(x => x === c).length;
+          const pct = total ? Math.round(n / total * 100) : 0;
+          return `<div class="busy-item" style="cursor:pointer" onclick="voteMePoll('${who}',${i},${c})">
+            <span>${my === c ? '✅ ' : ''}${opt}</span>
+            <span class="prio-mark" style="width:auto">${n} (${pct}%)</span></div>`;
+        }).join('');
+    }
+    if (w.type === 'quiz') {
+      const done = (p.quizDone || {})[user.login + '|' + i];
+      if (done === undefined) {
+        inner = `<div class="meta"><b>${w.q}</b></div>` +
+          w.v.map((opt, c) =>
+            `<div class="busy-item" style="cursor:pointer" onclick="answerMeQuiz('${who}',${i},${c})"><span>${opt}</span></div>`).join('');
+      } else {
+        const ok = done === w.correct;
+        inner = `<div class="meta"><b>${w.q}</b></div>
+          <div class="meta">${ok ? '🎉 Верно! Это «' + w.v[w.correct] + '»' : '❌ Неверно. Правильный ответ: «' + w.v[w.correct] + '»'}</div>` +
+          w.v.map((opt, c) =>
+            `<div class="busy-item"><span>${c === w.correct ? '✅ ' : (c === done ? '❌ ' : '')}${opt}</span></div>`).join('');
+      }
+    }
+    html += `<div class="me-block">
+      ${own && meEditing ? `<div class="ctrls"><button onclick="removeMeWidget(${i})">✕</button></div>` : ''}
+      <h4>${w.emoji} ${w.label}</h4>${inner}
+    </div>`;
+  });
   if (p.icons.length) {
     html += `<div class="me-icon-grid">${p.icons.map((ic,i) => `
       <div class="me-icon" onclick="clickMeIcon('${who}',${i})" title="${ic.url || ''}">
@@ -1719,7 +1814,7 @@ function renderMe(){
   html += `<div class="me-wall"><h4>💬 Стена страницы</h4>
     ${p.wall.length ? p.wall.map((w,i) => `
       <div class="me-wall-item">
-        <span><b>${w.name}:</b> ${w.text} <small>· ${w.date || ''}</small></span>
+        <span><b>${avatarOf(w.who) ? avatarOf(w.who) + ' ' : ''}${w.name}:</b> ${w.text} <small>· ${w.date || ''}</small></span>
         ${(own || w.who === user.login) ? `<span class="status-not" style="cursor:pointer" onclick="removeMeWall('${who}',${i})">✕</span>` : ''}
       </div>`).join('') : '<div class="meta">Пока тихо. Будьте первым! ✨</div>'}
     <div class="me-wall-form">
@@ -1746,6 +1841,13 @@ function renderMe(){
       <div class="busy-item"><span>${ic.emoji} ${ic.label || ''}${ic.url ? ' → ' + ic.url : ''}</span>
         <span class="status-not" style="cursor:pointer" onclick="removeMeIcon(${i})">✕</span></div>`).join('')
       || '<div class="busy-item" style="color:#999">Иконок пока нет</div>';
+    document.getElementById('me-photos').innerHTML = (p.photos || []).map(ph =>
+      `<img src="${ph.data}" title="${ph.date}" onclick="window.open('${ph.data}')">`).join('')
+      || '<span class="photo-caption">Фото пока нет</span>';
+    document.getElementById('me-widgets-edit').innerHTML = p.widgets.map((w,i) => `
+      <div class="busy-item"><span>${w.emoji} ${w.label} (${w.type})</span>
+        <span class="status-not" style="cursor:pointer" onclick="removeMeWidget(${i})">✕</span></div>`).join('')
+      || '<div class="busy-item" style="color:#999">Виджетов пока нет</div>';
   }
 }
 function toggleMeEdit(){
@@ -1820,6 +1922,31 @@ function clickMeIcon(who, i){
   if (!ic) return;
   if (ic.url) window.open(ic.url, '_blank');
 }
+async function addMePhotos(input){
+  if (!input.files.length) return;
+  const p = ppage();
+  if (p.photos.length + input.files.length > 4) {
+    document.getElementById('save-hint').textContent = '⚠ Максимум 4 фото на страницу';
+    input.value = '';
+    return;
+  }
+  for (const f of input.files) {
+    try {
+      const b64 = await fileToCompressedBase64(f);
+      p.photos.push({ data: b64, date: new Date().toISOString().slice(0,10) });
+    } catch(e){ document.getElementById('save-hint').textContent = 'Не удалось обработать фото'; }
+  }
+  input.value = '';
+  STATE.pages[user.login] = p;
+  markDirty(); scheduleSyncPage(); renderMe();
+}
+function removeMePhoto(i){
+  const p = ppage();
+  if (!confirm('Удалить фото?')) return;
+  p.photos.splice(i, 1);
+  STATE.pages[user.login] = p;
+  markDirty(); scheduleSyncPage(); renderMe();
+}
 function likeMePage(who){
   const p = ppage(who);
   const i = p.likes.indexOf(user.login);
@@ -1846,6 +1973,79 @@ function removeMeWall(who, i){
   if (!confirm('Удалить комментарий?')) return;
   p.wall.splice(i, 1);
   STATE.pages[who] = p;
+  markDirty(); renderMe();
+}
+
+// ---------- ИНТЕРАКТИВНЫЕ ВИДЖЕТЫ ----------
+function toggleWidgetFields(){
+  const t = document.getElementById('me-new-w-type').value;
+  document.getElementById('w-opts').style.display = (t === 'poll' || t === 'quiz') ? 'block' : 'none';
+  document.getElementById('w-hint').style.display = t === 'quiz' ? 'block' : 'none';
+}
+function addMeWidget(){
+  const t = document.getElementById('me-new-w-type').value;
+  const emoji = document.getElementById('w-emoji').value.trim() || '✨';
+  const label = document.getElementById('w-label').value.trim() || 'Виджет';
+  const w = { type: t, emoji, label };
+  if (t === 'poll' || t === 'quiz') {
+    const q = document.getElementById('w-q').value.trim();
+    const v = document.getElementById('w-v').value.split(';').map(s => s.trim()).filter(Boolean);
+    if (!q || v.length < 2) {
+      document.getElementById('save-hint').textContent = '⚠ Нужны вопрос и минимум 2 варианта через «;»';
+      return;
+    }
+    w.q = q; w.v = v;
+    if (t === 'quiz') {
+      const c = Number(document.getElementById('w-correct').value) - 1;
+      if (!(c >= 0 && c < v.length)) {
+        document.getElementById('save-hint').textContent = '⚠ Укажите правильный номер варианта (1…' + v.length + ')';
+        return;
+      }
+      w.correct = c;
+    }
+  }
+  const p = ppage();
+  p.widgets.push(w);
+  STATE.pages[user.login] = p;
+  document.getElementById('w-q').value = ''; document.getElementById('w-v').value = '';
+  document.getElementById('w-correct').value = ''; document.getElementById('w-emoji').value = '';
+  document.getElementById('w-label').value = '';
+  markDirty(); scheduleSyncPage(); renderMe();
+}
+function removeMeWidget(i){
+  const p = ppage();
+  if (!confirm('Удалить виджет?')) return;
+  p.widgets.splice(i, 1);
+  STATE.pages[user.login] = p;
+  markDirty(); scheduleSyncPage(); renderMe();
+}
+function clickMeWidget(who, i){
+  const p = ppage(who);
+  const w = p.widgets[i];
+  if (!w) return;
+  if (w.type === 'clicker') { p.clicks = (p.clicks || 0) + 1; showConfetti(); }
+  if (w.type === 'secret') { showConfetti(); playJingle(); }
+  STATE.pages[who] = p;
+  markDirty(); renderMe();
+}
+function voteMePoll(who, i, choice){
+  const p = ppage(who);
+  const w = p.widgets[i];
+  if (!w) return;
+  p.pollVotes = p.pollVotes || {};
+  p.pollVotes[i] = p.pollVotes[i] || {};
+  p.pollVotes[i][user.login] = choice;
+  STATE.pages[who] = p;
+  playBeep(); markDirty(); renderMe();
+}
+function answerMeQuiz(who, i, choice){
+  const p = ppage(who);
+  const w = p.widgets[i];
+  if (!w) return;
+  p.quizDone = p.quizDone || {};
+  p.quizDone[user.login + '|' + i] = choice;
+  STATE.pages[who] = p;
+  if (choice === w.correct) showConfetti();
   markDirty(); renderMe();
 }
 
@@ -1978,7 +2178,7 @@ function renderBoss(){
       const photoCount = mine.reduce((n,t) => n + (statusOf(t.id).photos || []).length, 0);
       const mark = a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '');
       return `<div class="staff-card">
-        <h4>${a.name}${mark}</h4>
+        <h4>${a.avatar ? a.avatar + ' ' : ''}${a.name}${mark}</h4>
         <div class="meta">Выполнено: <b style="color:#2e7d32">${done}</b> из ${mine.length - canceled}${canceled ? ' · отменено: ' + canceled : ''} · фотоотчётов: ${photoCount}</div>
         <div class="meta">Не сможет работать: ${busy.slice().sort().join(', ') || 'все дни свободны'}</div>
         <div class="meta">Задания: ${mine.map(t => `${t.title} — ${STATUS_LABELS[statusKey(t.id)] || 'не готово'}`).join('; ') || 'нет'}</div>
@@ -2048,7 +2248,7 @@ function openLenta(){
 function renderGenBossAccounts(){
   document.getElementById('genboss-accounts').innerHTML = (DATA.accounts || []).map(a => `
     <div class="staff-card">
-      <h4>${a.name}${a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '')} <small style="color:#888">(${a.login})</small></h4>
+      <h4>${a.avatar ? a.avatar + ' ' : ''}${a.name}${a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '')} <small style="color:#888">(${a.login})</small></h4>
       <div class="meta">Роль: <b>${a.role}</b> · Email: ${a.email || '—'}</div>
       <button class="btn btn-blue" onclick="setRole('${a.login}','${a.role === 'genboss' ? 'boss' : 'genboss'}')">${a.role === 'genboss' ? 'Снять генбосса' : 'Сделать генбоссом'}</button>
       <button class="btn btn-gray" onclick="setRole('${a.login}','${a.role === 'worker' ? 'boss' : 'worker'}')">${a.role === 'worker' ? 'Сделать боссом' : 'Сделать работником'}</button>
@@ -2385,6 +2585,7 @@ function startGame(kind){
   if (kind === 'catch') startCatch();
   if (kind === 'pac') startPac();
   if (kind === 'flap') startFlap();
+  if (kind === 'mem') startMem();
 }
 
 /* --- Игра 1: Ловим подарки --- */
@@ -2560,6 +2761,59 @@ function flapJump(){
   if (gameActive && gameKind === 'flap') flapVel = FLAP_JUMP;
 }
 
+/* --- Игра 4: Новогодняя память (найди пары) --- */
+let memCards = [], memOpen = [], memMoves = 0, memMatched = 0;
+
+function startMem(){
+  const field = document.getElementById('game-field');
+  field.className = ''; field.style.display = 'block';
+  document.getElementById('pac-pad').style.display = 'none';
+  document.getElementById('game-info').textContent = 'Найдите все пары за минимум ходов!';
+  const set = ['🎄','🎅','🎁','❄','⭐','🔔','⛄','🕯'];
+  memCards = [...set, ...set].sort(() => Math.random() - 0.5)
+    .map(e => ({ e, open:false, done:false }));
+  memOpen = []; memMoves = 0; memMatched = 0;
+  renderMem();
+}
+function renderMem(){
+  const field = document.getElementById('game-field');
+  field.style.display = 'grid';
+  field.style.gridTemplateColumns = 'repeat(4, 1fr)';
+  field.style.gap = '6px';
+  field.style.padding = '6px';
+  field.innerHTML = memCards.map((c,i) => `
+    <div class="me-icon" style="width:auto; font-size:30px; padding:14px 4px;"
+      onclick="memClick(${i})">${c.done || c.open ? c.e : '❔'}</div>`).join('');
+  document.getElementById('game-score').textContent = memMoves;
+}
+function memClick(i){
+  if (!gameActive || gameKind !== 'mem') return;
+  const c = memCards[i];
+  if (c.done || c.open) return;
+  c.open = true;
+  memOpen.push(i);
+  renderMem();
+  if (memOpen.length === 2) {
+    memMoves++;
+    const [a, b] = memOpen;
+    if (memCards[a].e === memCards[b].e) {
+      memCards[a].done = memCards[b].done = true;
+      memMatched++;
+      memOpen = [];
+      renderMem();
+      if (memMatched === memCards.length / 2) endGame();
+    } else {
+      setTimeout(() => {
+        if (!gameActive) return;
+        memCards[a].open = memCards[b].open = false;
+        memOpen = [];
+        renderMem();
+      }, 700);
+    }
+  }
+}
+
+/* --- Завершение любой игры --- */
 function endGame(){
   if (!gameActive) return;
   gameActive = false;
