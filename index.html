@@ -8,8 +8,11 @@
 * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
 
 body { background: linear-gradient(180deg, #0b1e3f 0%, #14315c 45%, #1e4a7a 100%);
-min-height:100vh; background-attachment: fixed; }
+min-height:100vh; background-attachment: fixed; transition: background 1.5s ease; }
+body.wallpaper-on { background-size:cover; background-position:center; background-attachment:fixed;
+background-repeat:no-repeat; transition: background 1.5s ease; }
 
+/* ==== ЭКРАН ВХОДА ==== */
 .login-screen { position:fixed; inset:0; z-index:100;
 background: linear-gradient(160deg, #0b1e3f 0%, #143a6b 55%, #2b6cb0 100%);
 display:flex; align-items:center; justify-content:center; }
@@ -36,8 +39,8 @@ box-shadow:0 2px 10px rgba(0,0,0,.4); border-bottom: 3px solid #ffd54f; }
 .btn-top { background:rgba(255,255,255,.2); color:#fff; border:none; padding:8px 16px; border-radius:20px; cursor:pointer; font-size:14px; text-decoration:none; }
 .btn-top:hover { background:rgba(255,255,255,.35); }
 
-.tabs { display:flex; border-bottom:3px solid #ffd54f; background:linear-gradient(180deg,#fff,#f0f6ff); }
-.tab { flex:1; padding:14px; text-align:center; cursor:pointer; color:#4a5a74; font-weight:bold; transition:background .2s; }
+.tabs { display:flex; flex-wrap:wrap; border-bottom:3px solid #ffd54f; background:linear-gradient(180deg,#fff,#f0f6ff); }
+.tab { flex:1 1 auto; padding:12px 10px; text-align:center; cursor:pointer; color:#4a5a74; font-weight:bold; font-size:13px; transition:background .2s; white-space:nowrap; }
 .tab:hover { background:#fff8e1; }
 .tab.active { color:#b71c1c; border-bottom:3px solid #d32f2f; background:#fff; }
 .tab-badge { display:inline-block; min-width:20px; padding:1px 6px; margin-left:4px;
@@ -56,6 +59,8 @@ border:2px solid #ffd54f; position:relative; }
 .task-detail h3 { margin-bottom:8px; color:#b71c1c; }
 .task-detail p { margin-bottom:10px; color:#444; }
 .meta { font-size:14px; color:#666; margin-bottom:6px; }
+.deadline-timer { font-size:15px; font-weight:bold; }
+.deadline-ok { color:#2e7d32; } .deadline-soon { color:#e65100; } .deadline-over { color:#c62828; }
 
 .badge-status { display:inline-block; padding:3px 10px; border-radius:10px; color:#fff; font-size:12px; font-weight:bold; white-space:nowrap; }
 .st-new { background:#9e9e9e; } .st-progress { background:#1565c0; } .st-done { background:#2e7d32; }
@@ -79,6 +84,7 @@ transition: transform .15s, box-shadow .15s; }
 .btn-red { background:linear-gradient(180deg,#d32f2f,#9a1717); color:#fff; }
 .btn-green { background:linear-gradient(180deg,#2e7d32,#1b5e20); color:#fff; }
 .btn-dark { background:linear-gradient(180deg,#37474f,#263238); color:#fff; }
+.btn-gold { background:linear-gradient(180deg,#ffb300,#e65100); color:#fff; }
 
 .under { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
 .under-row { display:flex; align-items:center; gap:10px; }
@@ -172,62 +178,127 @@ border:2px solid #2e7d32; box-shadow:0 4px 14px rgba(0,0,0,.25); position:relati
 .done-box h3 { margin-bottom:8px; color:#1b5e20; }
 .done-box h3::before { content:"🏅 "; }
 .done-item { padding:5px 0; border-bottom:1px solid #a5d6a7; font-size:14px; color:#1b3a1e; }
+/* ==== ДОСКА ПОЧЁТА И СТРЕМЯНКА ДОСТИЖЕНИЙ ==== */
+.honor-card { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px;
+box-shadow:0 3px 10px rgba(0,0,0,.25); border:1px solid #e0d5c0; display:flex; align-items:center; gap:12px; position:relative; }
+.honor-card.place1 { background:linear-gradient(135deg,#fff8e1,#ffe082); border-color:#ffb300; }
+.honor-card.place2 { background:linear-gradient(135deg,#f5f5f5,#e0e0e0); border-color:#9e9e9e; }
+.honor-card.place3 { background:linear-gradient(135deg,#fbe9e7,#ffccbc); border-color:#bf360c; }
+.honor-place { font-size:28px; min-width:40px; text-align:center; }
+.honor-name { flex:1; }
+.honor-name b { color:#5d4037; }
+.honor-score { text-align:right; font-size:13px; color:#777; }
+.honor-score b { display:block; font-size:20px; color:#e65100; }
+.ladder-box { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+margin-bottom:16px; border:2px solid #8e24aa; }
+.ladder-track { display:flex; gap:2px; margin:10px 0; align-items:flex-end; }
+.ladder-step { flex:1; height:14px; border-radius:3px 3px 0 0; background:#e0d5f0; min-width:0; }
+.ladder-step.filled { background:linear-gradient(180deg,#ba68c8,#8e24aa); }
+.ladder-step.mine { background:linear-gradient(180deg,#ffd54f,#f9a825); box-shadow:0 0 8px 2px rgba(255,213,79,.6); }
+.ladder-mark { text-align:center; font-size:11px; color:#8e24aa; font-weight:bold; }
+.ladder-badge { display:inline-block; padding:3px 10px; border-radius:10px; color:#fff; font-size:12px; margin:3px 4px 3px 0; }
+.lb-bronze { background:#8d6e63; } .lb-silver { background:#78909c; } .lb-gold { background:#ffb300; }
+.lb-diamond { background:#00bcd4; } .lb-legend { background:linear-gradient(90deg,#8e24aa,#1565c0); }
 
-/* ==== МОЯ СТРАНИЦА ==== */
-.me-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
-.me-toolbar select { padding:8px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; }
-.me-hero { border-radius:14px; padding:26px 18px; text-align:center; color:#fff;
-box-shadow:0 4px 14px rgba(0,0,0,.3); margin-bottom:12px; position:relative; }
-.me-hero .me-emoji { font-size:44px; }
-.me-hero h2 { margin-top:6px; font-size:22px; text-shadow:0 1px 4px rgba(0,0,0,.4); }
-.me-hero .me-sub { font-size:13px; opacity:.85; margin-top:4px; }
-.me-hero .me-meta { margin-top:8px; font-size:13px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
-.me-like { background:rgba(255,255,255,.25); border:none; color:#fff; padding:6px 14px; border-radius:20px; cursor:pointer; font-size:14px; margin-top:8px; }
-.me-like:hover { background:rgba(255,255,255,.4); }
-.me-block { background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px;
-box-shadow:0 3px 10px rgba(0,0,0,.25); border:1px solid #e0d5c0; position:relative; }
-.me-block h4 { color:#5d4037; margin-bottom:6px; }
-.me-block .ctrls { position:absolute; top:8px; right:8px; display:flex; gap:4px; }
-.me-block .ctrls button { border:none; background:#f0f0f0; border-radius:6px; width:26px; height:24px; cursor:pointer; font-size:12px; }
-.me-block .ctrls button:hover { background:#ffe082; }
-.me-stat-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
-.me-stat { flex:1; min-width:100px; background:rgba(255,255,255,.7); border-radius:10px; padding:10px; text-align:center; }
-.me-stat b { font-size:22px; display:block; color:#1565c0; }
-.me-stat span { font-size:12px; color:#666; }
-.me-icon-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
-.me-icon { width:76px; padding:10px 4px; background:#fff; border-radius:12px; cursor:pointer;
-text-align:center; box-shadow:0 3px 8px rgba(0,0,0,.25); border:1px solid #e0d5c0;
-transition:transform .15s; position:relative; user-select:none; }
-.me-icon:hover { transform:translateY(-3px) scale(1.05); }
-.me-icon .ic { font-size:28px; display:block; }
-.me-icon .lb { font-size:11px; color:#555; margin-top:4px; word-break:break-word; }
-.me-icon .del { position:absolute; top:-7px; right:-7px; width:20px; height:20px; line-height:18px;
-background:#d32f2f; color:#fff; border-radius:50%; font-size:12px; display:none; cursor:pointer; }
-.me-icon:hover .del { display:block; }
-.me-wall { background:#fff; border-radius:12px; padding:14px; box-shadow:0 3px 10px rgba(0,0,0,.25); border:1px solid #e0d5c0; }
-.me-wall h4 { color:#5d4037; margin-bottom:8px; }
-.me-wall-item { padding:8px 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between; gap:8px; font-size:14px; }
-.me-wall-item small { color:#999; }
-.me-wall-form { display:flex; gap:8px; margin-top:10px; }
-.me-wall-form input { flex:1; padding:8px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; }
-.me-edit-box { background:#fff; border-radius:12px; padding:14px; box-shadow:0 4px 14px rgba(0,0,0,.3);
-margin-bottom:12px; border-top:4px solid #f9a825; }
-.me-edit-box h3 { margin-bottom:8px; color:#e65100; }
-.me-edit-box input, .me-edit-box select, .me-edit-box textarea {
-width:100%; padding:8px; margin-bottom:6px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; }
-.me-row { display:flex; gap:8px; }
-.me-row > * { flex:1; }
+/* ==== КОЛЕСО ФОРТУНЫ ==== */
+.wheel-box { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+text-align:center; border:2px solid #f9a825; }
+.wheel-wrap { width:220px; height:220px; margin:14px auto; position:relative; }
+.wheel-disc { width:220px; height:220px; border-radius:50%; position:relative; overflow:hidden;
+border:6px solid #b71c1c; box-shadow:0 4px 14px rgba(0,0,0,.4); transition: transform 4s cubic-bezier(.15,.8,.25,1); }
+.wheel-slice { position:absolute; width:50%; height:50%; left:50%; top:50%; transform-origin: 0 0; }
+.wheel-label { position:absolute; font-size:11px; font-weight:bold; color:#fff; left:56%; white-space:nowrap; }
+.wheel-pointer { position:absolute; top:-12px; left:50%; transform:translateX(-50%); font-size:26px; z-index:2; }
+.wheel-prize { font-size:18px; font-weight:bold; color:#e65100; margin-top:10px; min-height:24px; }
 
-/* ==== КАТАЛОГ ИКОНОК ==== */
-#icon-picker { display:none; position:fixed; inset:0; z-index:225; background:rgba(0,0,0,.6);
-  align-items:center; justify-content:center; }
-.ip-card { background:#fff; border-radius:14px; padding:16px; width:90%; max-width:440px;
-  max-height:80vh; overflow-y:auto; box-shadow:0 6px 30px rgba(0,0,0,.5); }
-.ip-card h3 { color:#b71c1c; margin-bottom:8px; }
-.ip-cat { font-size:13px; color:#888; margin:10px 0 4px; font-weight:bold; }
-.ip-grid { display:flex; flex-wrap:wrap; gap:6px; }
-.ip-grid span { font-size:26px; padding:6px; border-radius:8px; cursor:pointer; user-select:none; }
-.ip-grid span:hover { background:#fff8e1; transform:scale(1.2); }
+/* ==== ПИСЬМА ДЕДУ МОРОЗУ ==== */
+.letter-card { background:linear-gradient(135deg,#fffdf5,#fff3e0); border-radius:12px; padding:14px 16px; margin-bottom:10px;
+box-shadow:0 3px 10px rgba(0,0,0,.25); border:1px solid #ffcc80; position:relative; }
+.letter-card::before { content:"✉️"; position:absolute; top:10px; right:14px; font-size:20px; opacity:.7; }
+.letter-card .l-text { font-size:14px; color:#4e342e; margin:6px 0; white-space:pre-wrap; }
+.letter-card .l-reply { background:rgba(46,125,50,.12); border-left:3px solid #2e7d32; padding:8px 10px; border-radius:6px; margin-top:8px; font-size:13px; color:#1b3a1e; }
+.letter-input-box { background:#fff; border-radius:12px; padding:14px; box-shadow:0 4px 14px rgba(0,0,0,.3); margin-bottom:14px; }
+.letter-input-box textarea { width:100%; padding:10px; border:1px solid #b0c4de; border-radius:8px; font-size:14px; resize:vertical; }
+
+/* ==== РЫБАЛКА НА СНОВАНИЯХ ==== */
+.fish-pond { position:relative; height:320px; background:linear-gradient(180deg,#0d47a1,#42a5f5 55%,#90caf9);
+border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,.3); cursor:crosshair; }
+.fish { position:absolute; font-size:26px; transition:left 1.8s linear, top 1.8s linear; cursor:pointer; user-select:none; z-index:2; }
+.fish-caught { font-size:20px; font-weight:bold; color:#1b5e20; }
+.fish-caught-p { font-size:15px; color:#5d4037; margin-top:6px; }
+.fish-counter { font-size:14px; color:#fff; position:absolute; top:8px; left:10px; z-index:3;
+background:rgba(0,0,0,.35); padding:4px 12px; border-radius:12px; }
+.fish-album { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.fish-card { background:#e3f2fd; border:1px solid #90caf9; border-radius:10px; padding:8px 12px; font-size:13px; }
+.fish-rod { font-size:30px; position:absolute; right:10px; bottom:4px; z-index:2; }
+
+/* ==== ТАМАГОЧИ-ПОМОЩНИК ==== */
+.pet-box { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+text-align:center; border:2px solid #26c6da; }
+.pet-stage { font-size:64px; line-height:1.2; display:inline-block; animation:floaty 3s ease-in-out infinite; }
+.pet-mood { font-size:15px; color:#5d4037; margin-top:6px; font-weight:bold; }
+.pet-bar { height:14px; background:rgba(0,0,0,.1); border-radius:8px; overflow:hidden; margin:10px auto; max-width:320px; }
+.pet-bar > div { height:100%; background:linear-gradient(90deg,#26c6da,#66bb6a); transition:width .5s; }
+.pet-actions button { margin:4px; }
+
+/* ==== ЧЕК-ЛИСТЫ И ПОДЗАДАЧИ ==== */
+.checklist { margin-top:10px; }
+.checklist-item { display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed #dde7f5; font-size:14px; }
+.checklist-item input[type=checkbox] { width:auto; transform:scale(1.2); cursor:pointer; }
+.checklist-item.done span { text-decoration:line-through; color:#999; }
+.checklist-bar { height:10px; background:#eee; border-radius:6px; overflow:hidden; margin:6px 0; }
+.checklist-bar > div { height:100%; background:linear-gradient(90deg,#66bb6a,#43a047); transition:width .4s; }
+.cl-new { display:flex; gap:6px; margin-top:6px; }
+.cl-new input { flex:1; padding:6px; border:1px solid #b0c4de; border-radius:6px; font-size:13px; }
+
+/* ==== ДИАГРАММА ЗАГРУЗКИ ==== */
+.loadchart { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,.3); margin-bottom:16px; }
+.lc-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.lc-name { width:110px; font-size:13px; color:#444; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lc-bar-wrap { flex:1; height:16px; background:#f0f0f0; border-radius:8px; overflow:hidden; }
+.lc-bar { height:100%; border-radius:8px; transition:width .6s; }
+.lc-num { width:30px; text-align:right; font-size:12px; color:#777; }
+
+/* ==== БЫСТРАЯ КОМАНДА (Ctrl+K) ==== */
+#cmdk-overlay { display:none; position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.55);
+align-items:flex-start; justify-content:center; padding-top:12vh; }
+#cmdk { background:#fff; border-radius:14px; width:90%; max-width:520px; box-shadow:0 10px 40px rgba(0,0,0,.5); overflow:hidden; }
+#cmdk-input { width:100%; padding:16px; border:none; outline:none; font-size:16px; border-bottom:2px solid #ffd54f; }
+#cmdk-results { max-height:50vh; overflow-y:auto; }
+.cmdk-item { padding:11px 16px; cursor:pointer; display:flex; justify-content:space-between; gap:10px; align-items:center; border-bottom:1px solid #f0f0f0; }
+.cmdk-item:hover, .cmdk-item.sel { background:#fff8e1; }
+.cmdk-item .ck-kind { font-size:11px; color:#888; white-space:nowrap; }
+.cmdk-empty { padding:16px; text-align:center; color:#999; }
+
+/* ==== ТЕМЫ-СКИНЫ И ОБОИ ==== */
+.skin-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.skin-card { width:150px; border-radius:12px; padding:14px 10px; cursor:pointer; text-align:center;
+color:#fff; box-shadow:0 3px 8px rgba(0,0,0,.25); border:3px solid transparent; transition:transform .15s; }
+.skin-card:hover { transform:translateY(-3px); }
+.skin-card.active-skin { border-color:#ffd54f; box-shadow:0 0 12px 3px rgba(255,213,79,.7); }
+.skin-swatch { width:100%; height:44px; border-radius:8px; margin-bottom:8px; }
+.wall-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.wall-card { width:150px; border-radius:12px; overflow:hidden; cursor:pointer; border:3px solid transparent;
+box-shadow:0 3px 8px rgba(0,0,0,.25); position:relative; transition:transform .15s; }
+.wall-card:hover { transform:translateY(-3px); }
+.wall-card.active-skin { border-color:#43a047; box-shadow:0 0 12px 3px rgba(102,187,106,.6); }
+.wall-prev { width:100%; height:90px; object-fit:cover; }
+.wall-name { padding:6px; font-size:12px; text-align:center; color:#fff; background:rgba(0,0,0,.5); position:absolute; bottom:0; left:0; right:0; }
+.wall-upload { margin-top:12px; }
+
+/* ==== НОЧНОЙ РЕЖИМ (плавный) ==== */
+body.auto-night .task-window, body.auto-night .chat-side, body.auto-night .chat-box,
+body.auto-night .boss-form, body.auto-night .cal-box, body.auto-night .staff-card,
+body.auto-night .link-item, body.auto-night .me-block, body.auto-night .me-wall,
+body.auto-night .me-edit-box, body.auto-night .ip-card, body.auto-night .honor-card,
+body.auto-night .ladder-box, body.auto-night .wheel-box, body.auto-night .letter-card,
+body.auto-night .letter-input-box, body.auto-night .pet-box, body.auto-night .loadchart,
+body.auto-night .checklist-item { filter: brightness(.82) saturate(.9); transition: filter 1.2s ease; }
+body.auto-night { filter: brightness(.9); transition: filter 1.2s ease; }
+#night-btn { position:fixed; right:12px; bottom:44px; z-index:146; background:rgba(255,255,255,.15);
+border:none; color:#fff; padding:8px 14px; border-radius:20px; cursor:pointer; font-size:13px;
+box-shadow:0 2px 8px rgba(0,0,0,.4); transition:opacity .5s; }
+#night-btn:hover { background:rgba(255,255,255,.3); }
 
 /* ==== ДЕКОР ==== */
 body.no-snow #snow-canvas { display:none; }
@@ -238,9 +309,11 @@ body.no-anim * { animation:none !important; }
 body.cursor-on { cursor: url('cursor.png'), auto; }
 body.cursor-on .btn, body.cursor-on button, body.cursor-on .tab,
 body.cursor-on .task-row, body.cursor-on .chat-side-item,
-body.cursor-on .boss-list-item, body.cursor-on .me-icon, body.cursor-on .ip-grid span { cursor: url('cursor.png'), pointer; }
+body.cursor-on .boss-list-item, body.cursor-on .me-icon, body.cursor-on .ip-grid span,
+body.cursor-on .fish, body.cursor-on .cmdk-item { cursor: url('cursor.png'), pointer; }
 
 @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+@keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
 @keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-6deg)} 75%{transform:rotate(6deg)} }
 @keyframes wiggle-shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-16deg)} 50%{transform:rotate(14deg)} 75%{transform:rotate(-8deg)} }
 @keyframes popin { from{opacity:0; transform:translateY(14px) scale(.96)} to{opacity:1; transform:none} }
@@ -253,6 +326,7 @@ body.anim-on .task-row { transition:background .2s, transform .15s; opacity:0; t
 body.anim-on .task-row.revealed { animation:popin .45s ease forwards; }
 body.anim-on .task-row:hover { transform:translateX(4px); }
 body.anim-on .badge-status, body.anim-on .badge { animation:badge-pulse 2.2s ease-in-out infinite; }
+body.anim-on .pet-stage { animation:floaty 3s ease-in-out infinite; }
 
 #deco-layer { position:fixed; inset:0; z-index:155; pointer-events:none; }
 .garland-line { position:absolute; top:0; left:0; width:100%; height:6px;
@@ -301,48 +375,6 @@ body.anim-on .badge-status, body.anim-on .badge { animation:badge-pulse 2.2s eas
 #stars-layer { position:fixed; inset:0; z-index:1; pointer-events:none; }
 .star { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; animation:star-tw 3s infinite; }
 @keyframes star-tw { 0%,100%{opacity:.15} 50%{opacity:.9} }
-
-body.orn-on { background: linear-gradient(180deg, #0e2350 0%, #1d3d6e 45%, #2e5a8f 100%); }
-body.dark.orn-on { background: linear-gradient(180deg, #071120 0%, #131e38 45%, #22345a 100%); }
-body.orn-on .task-window, body.orn-on .chat-box, body.orn-on .chat-side,
-body.orn-on .cal-box, body.orn-on .staff-card, body.orn-on .login-card {
-  border-style: dashed; border-color: rgba(255,255,255,.5); }
-body.orn-on .task-window, body.orn-on .task-detail, body.orn-on .chat-box,
-body.orn-on .chat-side, body.orn-on .boss-form, body.orn-on .cal-box,
-body.orn-on .staff-card, body.orn-on .link-item, body.orn-on .done-box,
-body.orn-on .login-card, body.orn-on .me-block, body.orn-on .me-edit-box, body.orn-on .me-wall {
-  background: rgba(255,255,255,.85);
-  backdrop-filter: blur(8px) saturate(1.1);
-  box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 0 12px rgba(160,210,255,.45), 0 4px 14px rgba(0,0,0,.3); }
-body.orn-on .me-icon { background: rgba(255,255,255,.9); }
-body.orn-on .task-window::before, body.orn-on .chat-box::before,
-body.orn-on .boss-form::before, body.orn-on .cal-box::before,
-body.orn-on .done-box::before, body.orn-on .login-card::before {
-  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:1;
-  background:
-    radial-gradient(circle at 4% 6%, rgba(255,255,255,.30), transparent 16px),
-    radial-gradient(circle at 96% 4%, rgba(255,255,255,.25), transparent 14px),
-    radial-gradient(circle at 92% 94%, rgba(255,255,255,.32), transparent 18px),
-    radial-gradient(circle at 8% 92%, rgba(255,255,255,.22), transparent 13px); }
-body.dark.orn-on .task-window, body.dark.orn-on .chat-box, body.dark.orn-on .chat-side,
-body.dark.orn-on .boss-form, body.dark.orn-on .cal-box, body.dark.orn-on .staff-card,
-body.dark.orn-on .link-item, body.dark.orn-on .done-box, body.dark.orn-on .login-card {
-  background: rgba(27,36,54,.75);
-  box-shadow: 0 0 0 2px rgba(120,170,255,.2), 0 0 12px rgba(60,110,200,.4), 0 4px 14px rgba(0,0,0,.5); }
-body.orn-on .btn-green, body.orn-on .btn-blue, body.orn-on .done-box,
-body.orn-on #storage-indicator.ok, body.orn-on .tree-fill-wrap {
-  box-shadow: 0 0 12px 4px rgba(255,215,0,.35), 0 0 24px 8px rgba(255,165,0,.18); }
-body.orn-on .btn:hover { box-shadow: 0 3px 10px rgba(0,0,0,.3), 0 0 14px 3px rgba(255,235,150,.55); }
-body.orn-on .header { position:relative; }
-body.orn-on .header::before {
-  content:""; position:absolute; top:-8px; left:0; right:0; height:8px;
-  background-image:
-    radial-gradient(circle, #ffd54f 2px, transparent 3px),
-    radial-gradient(circle, #ef5350 2px, transparent 3px),
-    radial-gradient(circle, #66bb6a 2px, transparent 3px);
-  background-size: 36px 8px, 36px 8px, 36px 8px;
-  background-position: 0 0, 12px 0, 24px 0;
-  background-repeat: repeat-x; pointer-events:none; }
 
 #secret-btn { position:fixed; right:10px; bottom:12px; z-index:145; font-size:20px;
   opacity:.3; cursor:pointer; transition:opacity .3s, transform .3s; user-select:none; }
@@ -420,6 +452,15 @@ body.dark .me-toolbar select { background:#101828; color:#e8eef7; border-color:#
 body.dark .me-wall-form input { background:#101828; color:#e8eef7; border-color:#3a4a66; }
 body.dark .ip-card { background:#1b2436; color:#e8eef7; }
 body.dark .ip-card h3 { color:#ff8a80; }
+body.dark .honor-card, body.dark .ladder-box, body.dark .wheel-box,
+body.dark .letter-card, body.dark .letter-input-box, body.dark .pet-box,
+body.dark .loadchart { background:#1b2436; color:#e8eef7; border-color:#3a4a66; }
+body.dark .honor-name b { color:#ffcc80; }
+body.dark #cmdk { background:#1b2436; color:#e8eef7; }
+body.dark #cmdk-input { background:#101828; color:#e8eef7; }
+body.dark .cmdk-item:hover, body.dark .cmdk-item.sel { background:#223052; }
+body.dark .wheel-prize { color:#ffb74d; }
+body.dark .fish-caught { color:#66bb6a; }
 </style>
 </head>
 <body>
@@ -450,6 +491,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <div id="offline-banner">📶 Офлайн — показаны сохранённые данные. Всё обновится, как появится интернет.</div>
 <div id="secret-btn" title="Что-то тут спрятано...">❄</div>
 <div id="storage-indicator">💾 свободно: ...</div>
+<button id="night-btn" onclick="toggleNight()" title="Ночной режим">🌙 Ночь</button>
 
 <div class="login-screen" id="login-screen">
 <div class="login-card">
@@ -467,6 +509,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <span class="santa-emoji">🎅</span>
 <a href="1.html"><button class="btn-top">Темперамент</button></a>
 <span id="header-greet"></span>
+<button class="btn-top" onclick="openCmdK()">🔎 Ctrl+K</button>
 <button class="btn-top" id="theme-btn" onclick="toggleTheme()">🌙 Тема</button>
 <button class="btn-top" id="decor-btn" onclick="openDecorModal()">✨ Декор</button>
 <div class="account" id="account" onclick="openAccModal()"></div>
@@ -475,11 +518,16 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <div class="tabs" id="tabs">
 <div class="tab active" data-page="page-tasks">Задания</div>
 <div class="tab" data-page="page-chats">Чаты <span id="tab-badge" class="tab-badge" style="display:none">0</span></div>
+<div class="tab" data-page="page-honor">🏆 Почёт</div>
+<div class="tab" data-page="page-wheel">🎲 Колесо</div>
+<div class="tab" data-page="page-letters">✉️ Письма</div>
+<div class="tab" data-page="page-fish">🎣 Рыбалка</div>
+<div class="tab" data-page="page-pet">⛄ Питомец</div>
+<div class="tab" data-page="page-skins">🎨 Темы</div>
 <div class="tab" data-page="page-links">Ссылки</div>
 <div class="tab" data-page="page-me">Моя 🎨</div>
 <div class="tab" data-page="page-boss" id="tab-boss" style="display:none;">Босс</div>
 </div>
-
 <!-- ВКЛАДКА 1: ЗАДАНИЯ -->
 <div class="page active" id="page-tasks">
 <div class="search-box">
@@ -496,9 +544,19 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <div class="meta">До: <span id="d-to"></span> &nbsp;|&nbsp; Дедлайн: <b id="d-deadline"></b></div>
 <div class="meta">Важность: <b id="d-priority"></b></div>
 <div class="meta">Рейтинг работы: <b id="d-rating"></b></div>
+<div class="meta">⏱ До дедлайна: <span class="deadline-timer" id="d-dltimer"></span></div>
 <label>Статус:<br>
 <select id="d-status" onchange="changeStatus()" style="padding:8px; border:1px solid #b0c4de; border-radius:8px; margin-top:4px;"></select>
 </label>
+<div class="checklist">
+<b>Чек-лист и подзадачи:</b>
+<div class="checklist-bar"><div id="cl-bar" style="width:0%"></div></div>
+<div id="cl-items"></div>
+<div class="cl-new">
+<input id="cl-new-text" placeholder="Новый пункт или подзадача..." onkeydown="if(event.key==='Enter')addChecklistItem()">
+<button class="btn btn-green" style="margin:0; padding:6px 12px;" onclick="addChecklistItem()">+</button>
+</div>
+</div>
 <div style="margin-top:10px; position:relative;">
 <b>Фотоотчёт:</b><br>
 <input type="file" id="d-photo" accept="image/*" multiple onchange="addPhotos(this)" style="margin-top:6px;">
@@ -569,7 +627,104 @@ body.dark .ip-card h3 { color:#ff8a80; }
 </div>
 </div>
 
-<!-- ВКЛАДКА 3: ССЫЛКИ -->
+<!-- ВКЛАДКА 3: ПОЧЁТ -->
+<div class="page" id="page-honor">
+<div class="ladder-box">
+<h3 style="color:#8e24aa; margin-bottom:6px;">🔔 Стремянка достижений</h3>
+<div class="meta">За каждые 5 выполненных заданий — подъём на ступень. Всего 30 ступеней, наверху — звезда!</div>
+<div id="ladder-track"></div>
+<div class="ladder-mark" id="ladder-label"></div>
+</div>
+<div class="boss-form">
+<h3>Доска почёта</h3>
+<div id="honor-list"></div>
+</div>
+<div class="boss-form">
+<h3>Мои бейджи</h3>
+<div id="my-badges"></div>
+</div>
+</div>
+
+<!-- ВКЛАДКА 4: КОЛЕСО ФОРТУНЫ -->
+<div class="page" id="page-wheel">
+<div class="wheel-box">
+<h3 style="color:#e65100;">🎲 Колесо фортуны</h3>
+<div class="meta">Одно бесплатное вращение в день. Дополнительные — за выполненную работу (по 1 за задание).</div>
+<div class="wheel-wrap">
+<div class="wheel-pointer">▼</div>
+<div class="wheel-disc" id="wheel-disc"></div>
+</div>
+<div class="wheel-prize" id="wheel-prize"></div>
+<button class="btn btn-gold" id="wheel-spin-btn" onclick="spinWheel()">🎲 Крутить!</button>
+<button class="btn btn-gray" onclick="openGame()">🎁 Игры за попытки</button>
+<div class="meta" id="wheel-info"></div>
+<div class="save-hint" id="wheel-history"></div>
+</div>
+</div>
+
+<!-- ВКЛАДКА 5: ПИСЬМА ДЕДУ МОРОЗУ -->
+<div class="page" id="page-letters">
+<div class="letter-input-box">
+<h3 style="color:#b71c1c; margin-bottom:8px;">✉️ Письмо Деду Морозу</h3>
+<div class="meta">Напишите пожелание. Генбосс может ответить от имени Деда Мороза.</div>
+<textarea id="letter-text" rows="3" maxlength="500" placeholder="Дорогой Дедушка Мороз! Я весь год хорошо работал..."></textarea>
+<button class="btn btn-red" onclick="sendLetter()">📤 Отправить письмо</button>
+</div>
+<div id="letters-list"></div>
+</div>
+
+<!-- ВКЛАДКА 6: РЫБАЛКА НА СНОВАНИЯХ -->
+<div class="page" id="page-fish">
+<div class="meta" style="color:#fff;">Ловите снования в пруду — в сети попадаются 50 разных пожеланий. Пойманное сохраняется в коллекцию.</div>
+<div style="margin:10px 0;">
+<button class="btn btn-blue" onclick="startFishing()">🎣 Забросить сеть</button>
+<button class="btn btn-gray" onclick="showFishAlbum()">📖 Моя коллекция</button>
+<span id="fish-count" class="meta" style="display:inline-block; color:#fff;"></span>
+</div>
+<div class="fish-pond" id="fish-pond">
+<div class="fish-counter" id="fish-counter"></div>
+<div class="fish-rod">🎣</div>
+</div>
+<div id="fish-caught-box"></div>
+<div id="fish-album"></div>
+</div>
+
+<!-- ВКЛАДКА 7: ПИТОМЕЦ -->
+<div class="page" id="page-pet">
+<div class="pet-box">
+<h3 style="color:#00838f;">⛄ Тамагочи-помощник</h3>
+<div class="meta">Снеговик растёт от выполненных заданий команды и радуется вашим успехам.</div>
+<div class="pet-stage" id="pet-stage">⚪</div>
+<div class="pet-mood" id="pet-mood"></div>
+<div class="pet-bar"><div id="pet-fill"></div></div>
+<div class="meta" id="pet-info"></div>
+<div class="pet-actions">
+<button class="btn btn-blue" onclick="petFeed()">🍪 Покормить</button>
+<button class="btn btn-gray" onclick="petPet()">🤚 Погладить</button>
+</div>
+<div class="meta" id="pet-hint"></div>
+</div>
+</div>
+
+<!-- ВКЛАДКА 8: ТЕМЫ И ОБОИ -->
+<div class="page" id="page-skins">
+<div class="boss-form">
+<h3>Тема-скин</h3>
+<div class="meta">Скин меняет цвета всего сайта. Действует на этом устройстве.</div>
+<div class="skin-grid" id="skin-grid"></div>
+</div>
+<div class="boss-form">
+<h3>Обои для сайта</h3>
+<div class="meta">Выберите готовые обои (градиенты) или загрузите свою картинку — она сохранится на этом устройстве.</div>
+<div class="wall-grid" id="wall-grid"></div>
+<div class="wall-upload">
+<input type="file" id="wall-file" accept="image/*" onchange="uploadWallpaper(this)">
+<button class="btn btn-gray" id="wall-clear" onclick="clearWallpaper()">🚫 Убрать обои</button>
+</div>
+</div>
+</div>
+
+<!-- ВКЛАДКА 9: ССЫЛКИ -->
 <div class="page" id="page-links">
 <div class="boss-form" id="links-form" style="display:none;">
 <h3>Добавить ссылку</h3>
@@ -580,7 +735,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <div id="links-list"></div>
 </div>
 
-<!-- ВКЛАДКА 4: МОЯ СТРАНИЦА -->
+<!-- ВКЛАДКА 10: МОЯ СТРАНИЦА -->
 <div class="page" id="page-me">
 <div class="me-toolbar">
   <select id="me-visit" onchange="visitMePage(this.value)">
@@ -664,7 +819,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
 </div>
 </div>
 
-<!-- ВКЛАДКА 5: БОСС -->
+<!-- ВКЛАДКА 11: БОСС -->
 <div class="page" id="page-boss">
 <div class="boss-form">
 <h3 id="boss-form-title">Добавить задание</h3>
@@ -707,6 +862,12 @@ body.dark .ip-card h3 { color:#ff8a80; }
 </div>
 
 <div class="boss-form">
+<h3>📊 Диаграмма загрузки команды</h3>
+<div class="meta">Сколько активных заданий у каждого. Зелёный — всё под контролем, жёлтый — загружен, красный — перегружен.</div>
+<div id="load-chart"></div>
+</div>
+
+<div class="boss-form">
 <h3>Праздники</h3>
 <input id="f-hol-name" placeholder="Название праздника">
 <input type="date" id="f-hol-date">
@@ -745,7 +906,7 @@ body.dark .ip-card h3 { color:#ff8a80; }
 <!-- ===== МОДАЛКА АККАУНТА ===== -->
 <div id="acc-modal" style="display:none; position:fixed; inset:0; z-index:215; background:rgba(0,0,0,.6); align-items:center; justify-content:center; overflow-y:auto; padding:20px;">
   <div class="login-card" style="border-color:#1565c0;">
-    <h2>Мой аккаунt</h2>
+    <h2>Мой аккаунт</h2>
     <div class="meta" id="acc-info" style="text-align:center;"></div>
     <div class="login-err" id="acc-err"></div>
     <h3 style="font-size:14px; color:#555; margin:6px 0 4px;">Смена пароля</h3>
@@ -831,6 +992,14 @@ body.dark .ip-card h3 { color:#ff8a80; }
   </div>
 </div>
 
+<!-- ===== БЫСТАЯ КОМАНДА (Ctrl+K) ===== -->
+<div id="cmdk-overlay" onclick="if(event.target===this)closeCmdK()">
+  <div id="cmdk">
+    <input id="cmdk-input" placeholder="Поиск: задания, люди, чаты, ссылки..." oninput="cmdkSearch()" onkeydown="cmdkKey(event)">
+    <div id="cmdk-results"></div>
+  </div>
+</div>
+
 <script>
 // ===== НАСТРОЙКИ JSONBOX =====
 const JB_URL = "https://jsonbox.ru/api.php";
@@ -857,7 +1026,6 @@ let lastUnreadTotal = 0, firstUnreadCheck = true, beepCtx = null, jingleCtx = nu
 const BASE_TITLE = document.title;
 const isBoss = u => u && (u.role === 'boss' || u.role === 'genboss');
 const isGenBoss = u => u && u.role === 'genboss';
-
 // ================================================================
 // ОФЛАЙН-РЕЖИМ
 // ================================================================
@@ -1007,6 +1175,14 @@ function mergeState(server, local){
   if (user && local.game && local.game[user.login]) out.game[user.login] = local.game[user.login];
   out.pages = Object.assign({}, server.pages || {});
   if (local.pages && user && local.pages[user.login]) out.pages[user.login] = local.pages[user.login];
+  out.wheel = Object.assign({}, server.wheel || {});
+  if (local.wheel && user && local.wheel[user.login]) out.wheel[user.login] = local.wheel[user.login];
+  out.letters = Object.assign({}, server.letters || {});
+  if (local.letters && user && local.letters[user.login]) out.letters[user.login] = local.letters[user.login];
+  out.fish = Object.assign({}, server.fish || {});
+  if (local.fish && user && local.fish[user.login]) out.fish[user.login] = local.fish[user.login];
+  out.pet = Object.assign({}, server.pet || {});
+  if (local.pet && user && local.pet[user.login]) out.pet[user.login] = local.pet[user.login];
   return out;
 }
 
@@ -1087,7 +1263,7 @@ async function changeMyName(){
   if (!nn || nn.length > 30) { err.textContent = 'Имя: от 1 до 30 символов'; return; }
   user.name = nn;
   await saveData();
-  document.getElementById('account').textContent = (user.avatar ? user.avatar + ' ' : '') + user.name + ' · аккаунт';
+  document.getElementById('account').textContent = (user.avatar ? user.avatar + ' ' : '') + user.name + ' · аккаунt'.replace('t','т');
   document.getElementById('acc-info').textContent = user.name + ' · логин: ' + user.login + ' · роль: ' + user.role;
   err.style.color = '#2e7d32';
   err.textContent = 'Имя изменено ✔';
@@ -1109,6 +1285,7 @@ function renameAccountRefs(oldL, newL){
   (DATA.tasks || []).forEach(t => { if (t.worker === oldL) t.worker = newL; });
   const migrate = obj => { if (obj && obj[oldL] !== undefined) { obj[newL] = obj[oldL]; delete obj[oldL]; } };
   migrate(STATE.busyDays); migrate(STATE.read); migrate(STATE.game); migrate(STATE.pages);
+  migrate(STATE.wheel); migrate(STATE.letters); migrate(STATE.fish); migrate(STATE.pet);
   if (STATE.dm) Object.keys(STATE.dm).forEach(k => {
     const [a, b] = k.split('|');
     if (a === oldL || b === oldL) {
@@ -1162,6 +1339,12 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.getElementById(t.dataset.page).classList.add('active');
   if (t.dataset.page === 'page-chats') markRead();
   if (t.dataset.page === 'page-me') renderMe();
+  if (t.dataset.page === 'page-honor') { renderHonor(); renderLadder(); renderMyBadges(); }
+  if (t.dataset.page === 'page-wheel') { renderWheel(); updateWheelInfo(); }
+  if (t.dataset.page === 'page-letters') renderLetters();
+  if (t.dataset.page === 'page-fish') { updateFishCounter(); if (STATE.fish && STATE.fish[user.login] && STATE.fish[user.login].album) showFishAlbum(); }
+  if (t.dataset.page === 'page-pet') renderPet();
+  if (t.dataset.page === 'page-skins') { renderSkins(); renderWalls(); }
 });
 function chatsTabActive(){ return document.getElementById('page-chats').classList.contains('active'); }
 
@@ -1252,16 +1435,16 @@ function openTask(id){
   document.getElementById('task-list').style.display = 'none';
   document.getElementById('task-detail').style.display = 'block';
   document.getElementById('d-title').textContent = t.title;
-  document.getElementById('d-desc').textContent = t.desc;
-  document.getElementById('d-from').textContent = t.from;
-  document.getElementById('d-to').textContent = t.to;
+  document.getElementById('d-desc').textContent = t.desc || 'Описание не задано';
+  document.getElementById('d-from').textContent = t.from || '—';
+  document.getElementById('d-to').textContent = t.to || '—';
   document.getElementById('d-deadline').textContent = (isFestiveDeadline(t) ? '🎄 ' : '') + (deadlineOf(t) || '—');
   document.getElementById('d-priority').textContent = prioLabel(t);
-  document.getElementById('d-rating').textContent = t.rating + ' / 5';
+  document.getElementById('d-rating').textContent = (t.rating || '—') + ' / 5';
   const sel = document.getElementById('d-status');
   sel.innerHTML = Object.keys(STATUS_LABELS).map(k => `<option value="${k}">${STATUS_LABELS[k]}</option>`).join('');
   sel.value = statusOf(id).status || (statusOf(id).done ? 'done' : 'new');
-  renderPhotos();
+  renderPhotos(); renderChecklist();
 }
 function changeStatus(){
   if (!openTaskId) return;
@@ -1279,11 +1462,14 @@ function changeStatus(){
   setStatus(openTaskId, { status: v, done: v === 'done' });
   if (v === 'done' && prev !== 'done') {
     grantAttempt(openTaskId);
+    grantWheelSpin(openTaskId);
+    bumpLadder();
+    petFeedByWork();
     showConfetti();
     playJingle();
-    document.getElementById('save-hint').textContent = '🎁 Получена попытка в игру! Всего: ' + attemptsLeft();
+    document.getElementById('save-hint').textContent = '🎁 Попытка в игры + вращение колеса + ступень на стремянке!';
   }
-  renderGameButton(); renderDoneBox(); renderTreeCounter();
+  renderGameButton(); renderDoneBox(); renderTreeCounter(); renderWheelBtnState();
 }
 function backToList(){
   document.getElementById('task-detail').style.display = 'none';
@@ -1299,6 +1485,30 @@ function cancelTask(){
   if (!confirm('Отменить задание «' + (t ? t.title : '') + '»?')) return;
   setStatus(openTaskId, { canceled: true });
   backToList();
+}
+function deadlineTimerInfo(t){
+  const d = deadlineOf(t);
+  if (!d) return { cls:'', text:'—' };
+  if (isDone(t.id) || isCanceled(t.id)) return { cls:'deadline-ok', text:'закрыто' };
+  const now = new Date(); now.setHours(0,0,0,0);
+  const dl = new Date(d + 'T00:00:00');
+  if (isNaN(dl)) return { cls:'', text:'—' };
+  const days = Math.round((dl - now) / 86400000);
+  if (days < 0) return { cls:'deadline-over', text:'просрочено на ' + Math.abs(days) + ' дн.' };
+  if (days === 0) return { cls:'deadline-soon', text:'сегодня!' };
+  if (days === 1) return { cls:'deadline-soon', text:'завтра' };
+  return { cls:'deadline-ok', text:'через ' + days + ' дн.' };
+}
+function renderDeadlineTimers(){
+  document.querySelectorAll('#task-list .task-row').forEach((row, i) => {
+    const t = filteredTasks().filter(x => !isCanceled(x.id) || isBoss(user))[i];
+    if (!t) return;
+    let span = row.querySelector('.dlt');
+    if (!span) { span = document.createElement('span'); span.className = 'dlt'; row.appendChild(span); }
+    const info = deadlineTimerInfo(t);
+    span.className = 'dlt deadline-timer ' + info.cls;
+    span.textContent = '⏱ ' + info.text;
+  });
 }
 
 // ---------- СОХРАНЕНИЕ ----------
@@ -1408,6 +1618,43 @@ function renderPhotos(){
     : '<span class="photo-caption">Фото пока нет</span>';
 }
 
+// ---------- ЧЕК-ЛИСТЫ И ПОДЗАДАЧИ ----------
+function checkList(){ return statusOf(openTaskId).checklist || []; }
+function renderChecklist(){
+  const items = checkList();
+  const done = items.filter(x => x.done).length;
+  document.getElementById('cl-bar').style.width = (items.length ? Math.round(done / items.length * 100) : 0) + '%';
+  document.getElementById('cl-items').innerHTML = items.map((it, i) => `
+    <div class="checklist-item ${it.done ? 'done' : ''}">
+      <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleChecklistItem(${i})">
+      <span style="flex:1">${it.text}</span>
+      <span class="status-not" style="cursor:pointer" onclick="removeChecklistItem(${i})">✕</span>
+    </div>`).join('') || '<div class="photo-caption">Пунктов пока нет</div>';
+}
+function toggleChecklistItem(i){
+  const items = checkList();
+  if (!items[i]) return;
+  items[i].done = !items[i].done;
+  setStatus(openTaskId, { checklist: items });
+  renderChecklist();
+}
+function addChecklistItem(){
+  const inp = document.getElementById('cl-new-text');
+  const text = inp.value.trim();
+  if (!text) return;
+  const items = checkList();
+  items.push({ text: text.slice(0,120), done: false });
+  setStatus(openTaskId, { checklist: items });
+  inp.value = '';
+  renderChecklist();
+}
+function removeChecklistItem(i){
+  const items = checkList();
+  items.splice(i, 1);
+  setStatus(openTaskId, { checklist: items });
+  renderChecklist();
+}
+
 // ================================================================
 // КАЛЕНДАРЬ
 // ================================================================
@@ -1457,7 +1704,6 @@ function renderBusy(){
     arr.map(d => `<div class="busy-item"><span>${d}</span><span class="status-not" style="cursor:pointer" onclick="toggleBusyDay('${d}')">✕</span></div>`).join('')
     || '<div class="busy-item" style="color:#999">Незанятых дней нет — вы доступны всегда</div>';
 }
-
 // ================================================================
 // ЧАТЫ
 // ================================================================
@@ -2077,8 +2323,323 @@ function pickIcon(e){
   closeIconPicker();
   document.getElementById('save-hint').textContent = 'Иконка выбрана: ' + e;
 }
+// ================================================================
+// ПАНЕЛЬ БОССА И ДОПОЛНИТЕЛЬНЫЕ ФИЧИ:
+// почёт, стремянка, колесо фортуны, письма, рыбалка, тамагочи,
+// скины, обои, диаграмма, Ctrl+K, ночной режим.
+// ================================================================
 
-// ---------- ПАНЕЛЬ БОССА ----------
+// ---------- НОЧНОЙ РЕЖИМ ----------
+function toggleNightMode(){
+  const isNight = localStorage.getItem('night') === '1';
+  localStorage.setItem('night', isNight ? '0' : '1');
+  document.body.classList.toggle('night', !isNight);
+  renderAll();
+}
+if (localStorage.getItem('night') === '1') document.body.classList.add('night');
+
+// ---------- CTRL+K: БЫСТРЫЙ ПОИСК/ПЕРЕКЛЮЧЕНИЕ ----------
+let hotkeyTimer = null;
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const inp = document.getElementById('quick-search');
+    if (!inp) return;
+    inp.focus();
+    inp.value = '';
+    document.getElementById('quick-panel').style.display = 'flex';
+  }
+});
+function closeQuickPanel(){
+  document.getElementById('quick-panel').style.display = 'none';
+  document.getElementById('quick-search').blur();
+}
+function quickSearch(){
+  const q = document.getElementById('quick-search').value.trim().toLowerCase();
+  const items = [];
+  if (q) {
+    // задачи
+    (DATA.tasks || []).filter(t => t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+      .forEach(t => items.push({ t: 'task', id: t.id, label: t.title, sub: '#' + t.worker }));
+    // страницы
+    Object.keys(STATE.pages || {}).forEach(lg => {
+      const p = STATE.pages[lg];
+      if (!p) return;
+      if (p.title.toLowerCase().includes(q) || p.emoji.includes(q)) items.push({ t: 'page', id: lg, label: p.title, sub: '@' + lg });
+    });
+    // чаты
+    if (DATA.accounts) {
+      DATA.accounts.filter(a => a.name.toLowerCase().
+      includes(q) || a.login.toLowerCase().includes(q))
+        .forEach(a => items.push({ t: 'chat', id: a.login, label: a.name, sub: '@' + a.login }));
+  }
+  const list = document.getElementById('quick-list');
+  list.innerHTML = items.length
+    ? items.map(i => `<div class="quick-item" onclick="closeQuickPanel(); ${i.t === 'task' ? `showTask(${i.id})` : i.t === 'page' ? `visitMePage('${i.id}')` : `openChatView('${i.id}')`}">
+        <b>${i.label}</b> <small>${i.sub}</small>
+      </div>`).join('')
+    : '<div class="meta">Ничего не найдено</div>';
+}
+document.getElementById('quick-search')?.addEventListener('input', quickSearch);
+
+// ---------- ДИАГРАММА СТАТИСТИКИ (БОСС-ПАНЕЛЬ) ----------
+function renderStatsChart(){
+  const el = document.getElementById('stats-chart');
+  if (!el || !isBoss(user)) return;
+  const today = new Date().toISOString().slice(0,10);
+  const mine = DATA.tasks.filter(t => t.worker === user.login && !isCanceled(t.id));
+  const done = mine.filter(t => isDone(t.id)).length;
+  const total = mine.length;
+  const perc = total ? Math.round(done / total * 100) : 0;
+
+  // простая текстовая «диаграмма» без внешних библиотек
+  const barLen = Math.min(perc, 100);
+  const emptyLen = 100 - barLen;
+  el.innerHTML = `
+    <div class="chart-title">Прогресс сотрудника</div>
+    <div class="progress-bar">
+      <div class="fill" style="width:${barLen}%"></div>
+      <span class="pct">${perc}%</span>
+    </div>
+    <div class="stat-row">
+      <span><b>${done}</b> выполнено</span>
+      <span><b>${total - done}</b> в работе</span>
+      <span><b>${DATA.tasks.filter(t => !isCanceled(t.id) && t.due && t.due < today).length}</b> просрочено</span>
+    </div>`;
+}
+
+// ---------- КОЛЕСО ФОРТУНЫ ----------
+let spinTimer = null;
+function spinWheel(){
+  if (meEditing) return;
+  const w = document.getElementById('wheel-canvas');
+  const ctx = w?.getContext('2d');
+  if (!ctx) return;
+
+  const prizes = [
+    { text: 'Бонус +5 задач', color: '#ffeb3b' },
+    { text: 'День отдыха', color: '#4caf50' },
+    { text: 'Лишний час', color: '#2196f3' },
+    { text: 'Сюрприз', color: '#9c27b0' },
+    { text: 'Ничего', color: '#bdbdbd' }
+  ];
+  const segments = prizes.length;
+  const anglePerSegment = (2 * Math.PI) / segments;
+  const startAngle = Math.random() * 2 * Math.PI;
+
+  ctx.clearRect(0, 0, w.width, w.height);
+  ctx.beginPath();
+  for (let i = 0; i < segments; i++) {
+    const angle = startAngle + i * anglePerSegment;
+    ctx.fillStyle = prizes[i].color;
+    ctx.moveTo(w.width/2, w.height/2);
+    ctx.arc(w.width/2, w.height/2, w.height/2, angle, angle + anglePerSegment);
+    ctx.lineTo(w.width/2, w.height/2);
+    ctx.fill();
+  }
+
+  // стрелка
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(w.width/2 - 10, 20);
+  ctx.lineTo(w.width/2 + 10, 20);
+  ctx.lineTo(w.width/2, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // анимация вращения
+  let t = 0;
+  spinTimer = setInterval(() => {
+    t += 10;
+    w.style.transform = `rotate(${t}deg)`;
+    if (t > 3600) { clearInterval(spinTimer); stopWheel(t, prizes); }
+  }, 20);
+}
+function stopWheel(totalDeg, prizes){
+  const finalAngle = totalDeg % 360;
+  const segmentIndex = Math.floor((360 - finalAngle) / (360 / prizes.length)) % prizes.length;
+  const prize = prizes[segmentIndex];
+  document.getElementById('wheel-result').textContent = 'Вы выиграли: ' + prize.text;
+  showConfetti();
+  markDirty();
+}
+
+// ---------- РЫБАЛКА (мини-игра) ----------
+let fishingTimer = null;
+let fishCount = 0;
+function startFishing(){
+  if (meEditing) return;
+  fishCount = 0;
+  document.getElementById('fishing-status').textContent = '🎣 Закидываем удочку…';
+  fishingTimer = setInterval(() => {
+    const r = Math.random();
+    if (r < 0.3) {
+      fishCount++;
+      document.getElementById('fishing-status').textContent = `🐟 Поймано: ${fishCount}`;
+      playBeep();
+    } else if (r < 0.4) {
+      document.getElementById('fishing-status').textContent = '🌊 Пустой заброс…';
+    }
+    if (fishCount >= 5) stopFishing();
+  }, 800);
+}
+function stopFishing(){
+  clearInterval(fishingTimer);
+  document.getElementById('fishing-status').textContent =
+    `🎉 Рыбалка окончена: поймано ${fishCount} рыб. Награда начислена.`;
+  STATE.fish = STATE.fish || {};
+  STATE.fish[user.login] = (STATE.fish[user.login] || 0) + fishCount;
+  markDirty(); saveState();
+}
+
+// ---------- ТАМАГОЧИ (простой цикл жизни) ----------
+function initPet(){
+  STATE.pet = STATE.pet || {};
+  if (!STATE.pet[user.login]) {
+    STATE.pet[user.login] = {
+      hunger: 100,
+      happiness: 100,
+      age: 0,
+      name: 'Питомец'
+    };
+  }
+}
+function tickPet(){
+  initPet();
+  const p = STATE.pet[user.login];
+  p.hunger = Math.max(0, p.hunger - 1);
+  p.happiness = Math.max(0, Math.min(100, p.happiness + (p.hunger > 80 ? 1 : -1)));
+  p.age++;
+  if (p.age % 10 === 0) markDirty();
+  renderPet();
+}
+function feedPet(){
+  initPet();
+  STATE.pet[user.login].hunger = 100;
+  STATE.pet[user.login].happiness = Math.min(100, STATE.pet[user.login].happiness + 20);
+  markDirty(); renderPet(); showConfetti();
+}
+function playWithPet(){
+  initPet();
+  STATE.pet[user.login].happiness = Math.min(100, STATE.pet[user.login].happiness + 15);
+  markDirty(); renderPet(); playJingle();
+}
+function renderPet(){
+  const el = document.getElementById('pet-view');
+  if (!el) return;
+  initPet();
+  const p = STATE.pet[user.login];
+  el.innerHTML = `
+    <div class="pet-card">
+      <h3>${p.name}</h3>
+      <div class="pet-stats">
+        <div class="bar-label">Голод: <b>${p.hunger}%</b></div>
+        <div class="progress-bar"><div class="fill" style="width:${p.hunger}%"></div></div>
+        <div class="bar-label">Счастье: <b>${p.happiness}%</b></div>
+        <div class="progress-bar"><div class="fill" style="width:${p.happiness}%"></div></div>
+      </div>
+      <div class="pet-actions">
+        <button class="btn btn-green" onclick="feedPet()">🍗 Покормить</button>
+        <button class="btn btn-blue" onclick="playWithPet()">🧸 Поиграть</button>
+      </div>
+      <small>Возраст: ${p.age}</small>
+    </div>`;
+}
+setInterval(tickPet, 60000); // раз в минуту уменьшаем голод
+
+// ---------- ПИСЬМА / ВХОДЯЩИЕ ----------
+function sendLetter(to, subject, text){
+  if (!user) return;
+  const l = { from: user.login, to, subject, text, t: Date.now() };
+  STATE.letters = STATE.letters || {};
+  ((STATE.letters[to] = STATE.letters[to] || []).push(l));
+  markDirty(); saveState();
+  document.getElementById('save-hint').textContent = 'Письмо отправлено (локально)';
+}
+function openLetters(){
+  if (!user) return;
+  const box = document.getElementById('letters-box');
+  const inbox = (STATE.letters && STATE.letters[user.login]) || [];
+  box.innerHTML = inbox.length
+    ? inbox.map(l => `
+      <div class="letter-item">
+        <b>${avatarOf(l.from) ? avatarOf(l.from)+' ' : ''}${nameOf(l.from)}</b> — «${l.subject}»
+        <p>${l.text}</p>
+        <small>${new Date(l.t).toLocaleString()}</small>
+      </div>`).join('')
+    : '<div class="meta">Нет писем</div>';
+  document.getElementById('letters-modal').style.display = 'flex';
+}
+function closeLetters(){ document.getElementById('letters-modal').style.display = 'none'; }
+
+// ---------- СТРЕМЯНКА И ПОЧЁТ ----------
+function giveHonor(login, points){
+  if (!isBoss(user)) return;
+  STATE.honor = STATE.honor || {};
+  STATE.honor[login] = (STATE.honor[login] || 0) + points;
+  markDirty(); saveState();
+}
+function renderLadder(){
+  const el = document.getElementById('ladder-view');
+  if (!el || !isBoss(user)) return;
+  const h = STATE.honor || {};
+  const sorted = Object.entries(h).sort((a,b) => b[1] - a[1]).slice(0,10);
+  el.innerHTML = sorted.length
+    ? sorted.map(([lg, pts], i) => `
+      <div class="ladder-item">
+        <span>${i+1}.</span>
+        <span>${nameOf(lg)} (@${lg})</span>
+        <span class="prio-mark">${pts} очков почёта</span>
+      </div>`).join('')
+    : '<div class="meta">Пока никто не награждён</div>';
+}
+
+// ---------- СКИНЫ И ОБОИ ----------
+function applySkin(skinName){
+  document.body.dataset.skin = skinName;
+  localStorage.setItem('skin', skinName);
+  renderAll();
+}
+const SKINS = {
+  'default': 'Стандартная тема',
+  'dark': 'Тёмная тема',
+  'blue': 'Синяя волна',
+  'green': 'Лесная зелень',
+  'gold': 'Золотой стиль'
+};
+function renderSkinSelector(){
+  const sel = document.getElementById('skin-selector');
+  if (!sel) return;
+  sel.innerHTML = Object.keys(SKINS).map(k =>
+    `<option value="${k}">${SKINS[k]}</option>`).join('');
+  sel.value = localStorage.getItem('skin') || 'default';
+}
+renderSkinSelector();
+
+// ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ БОСС-ПАНЕЛИ ----------
+function renderBossPanel(){
+  if (!document.getElementById('boss-panel')) return;
+  if (!isBoss(user)) {
+    document.getElementById('boss-panel').style.display = 'none';
+    return;
+  }
+  document.getElementById('boss-panel').style.display = 'block';
+  renderStatsChart();
+  renderLadder();
+}
+
+// ---------- ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ----------
+function initExtras(){
+  toggleNightMode(); // применить ночной режим
+  renderSkinSelector();
+  initPet();
+  renderBossPanel();
+  renderMe();
+}
+initExtras();
+// ================================================================
+// ПАНЕЛЬ БОССА
+// ================================================================
 function fillWorkerSelect(){
   const sel = document.getElementById('f-worker');
   sel.innerHTML = (DATA.accounts || []).filter(a => a.role === 'worker' || (isGenBoss(user) && a.role === 'boss'))
@@ -2097,11 +2658,22 @@ async function addAccount(){
   await saveData(); fillWorkerSelect(); renderAll();
   document.getElementById('save-hint').textContent = 'Сотрудник «' + nm + '» добавлен ✔';
 }
+function validateBossTask(){
+  // валидация: никаких пустых полей у задания
+  if (!document.getElementById('f-title').value.trim()) { document.getElementById('save-hint').textContent = '⚠ Заполните название работы'; return false; }
+  if (!document.getElementById('f-desc').value.trim()) { document.getElementById('save-hint').textContent = '⚠ Заполните описание'; return false; }
+  if (!document.getElementById('f-from').value) { document.getElementById('save-hint').textContent = '⚠ Укажите дату начала'; return false; }
+  if (!document.getElementById('f-to').value) { document.getElementById('save-hint').textContent = '⚠ Укажите дату окончания'; return false; }
+  if (!document.getElementById('f-deadline').value) { document.getElementById('save-hint').textContent = '⚠ Укажите дедлайн'; return false; }
+  if (!document.getElementById('f-rating').value) { document.getElementById('save-hint').textContent = '⚠ Укажите рейтинг работы (1–5)'; return false; }
+  if (!document.getElementById('f-worker').value) { document.getElementById('save-hint').textContent = '⚠ Выберите сотрудника'; return false; }
+  return true;
+}
 function saveBossTask(){
   if (!isBoss(user)) return;
-  const title = document.getElementById('f-title').value.trim() || 'Без названия';
-  const pool = (DATA.accounts || []).filter(a =>
-    a.role === 'worker' || (isGenBoss(user) && a.role === 'boss'));
+  if (!validateBossTask()) return;
+  const title = document.getElementById('f-title').value.trim();
+  const pool = (DATA.accounts || []).filter(a => a.role === 'worker' || (isGenBoss(user) && a.role === 'boss'));
   const worker = document.getElementById('f-worker').value || (pool[0] && pool[0].login);
   if (!worker) { document.getElementById('save-hint').textContent = '⚠ Нет сотрудников — сначала добавьте их (генбосс)'; return; }
   const isNew = !editingTaskId;
@@ -2184,10 +2756,28 @@ function renderBoss(){
         <div class="meta">Задания: ${mine.map(t => `${t.title} — ${STATUS_LABELS[statusKey(t.id)] || 'не готово'}`).join('; ') || 'нет'}</div>
       </div>`;
     }).join('');
+  renderLoadChart();
   renderHolidays();
   const lc = document.getElementById('lenta-current');
   if (lc) lc.textContent = URLS.lenta || 'не задан';
   if (isGenBoss(user)) renderGenBossAccounts();
+}
+function renderLoadChart(){
+  const box = document.getElementById('load-chart');
+  if (!box) return;
+  const people = (DATA.accounts || []).filter(a => a.role === 'worker' || a.role === 'boss');
+  if (!people.length) { box.innerHTML = '<div class="meta">Сотрудников пока нет</div>'; return; }
+  const maxN = Math.max(1, ...people.map(a => DATA.tasks.filter(t => t.worker === a.login && !isCanceled(t.id) && !isDone(t.id)).length));
+  box.innerHTML = people.map(a => {
+    const n = DATA.tasks.filter(t => t.worker === a.login && !isCanceled(t.id) && !isDone(t.id)).length;
+    const pct = Math.round(n / maxN * 100);
+    const color = pct > 66 ? '#d32f2f' : (pct > 33 ? '#f9a825' : '#43a047');
+    return `<div class="lc-row">
+      <span class="lc-name">${a.avatar ? a.avatar + ' ' : ''}${a.name}</span>
+      <div class="lc-bar-wrap"><div class="lc-bar" style="width:${pct}%; background:${color};"></div></div>
+      <span class="lc-num">${n}</span>
+    </div>`;
+  }).join('');
 }
 function exportCSV(){
   const rows = [["Название","Сотрудник","Статус","Приоритет","Дедлайн","Начало","Окончание","Рейтинг"]];
@@ -2322,536 +2912,524 @@ function tick(){
   document.getElementById('countdown').textContent = `${d} дн. ${hh} ч. ${mm} мин. ${ss} сек.`;
 }
 
-// ---------- ПОЗДРАВЛЕНИЯ ----------
-const GREETINGS = [
-  "С наступающим! 🎄", "Работаем с настроением! 🎅", "Пусть год будет продуктивным! ✨",
-  "Скоро Новый год! ❄", "Дед Мороз следит за дедлайнами! 👀", "Улыбнись — до праздника недолго! 🎁"
-];
-function setGreetings(){
-  const g = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
-  const hg = document.getElementById('header-greet');
-  if (hg) hg.textContent = g;
-  const hgr = document.getElementById('hol-greet');
-  if (hgr) hgr.textContent = g;
+// ================================================================
+// СТРЕМЯНКА ДОСТИЖЕНИЙ (30 ступеней, +1 за каждые 5 заданий)
+// ================================================================
+const LADDER_MAX = 30;
+function doneCount(login){
+  return DATA.tasks.filter(t => t.worker === login && isDone(t.id) && !isCanceled(t.id)).length;
 }
-setGreetings();
-setInterval(setGreetings, 60000);
-
-// ---------- КОНФЕТТИ ----------
-function showConfetti(){
-  if (!optOn('anim') && !optOn('orn')) return;
-  const colors = ['#ffeb3b','#f44336','#4caf50','#2196f3','#9c27b0','#ffd54f'];
-  for (let i = 0; i < 40; i++) {
-    const c = document.createElement('div');
-    c.className = 'confetti-piece';
-    c.style.cssText = 'position:fixed; width:8px; height:8px; border-radius:50%; pointer-events:none; z-index:300;' +
-      'top:' + (Math.random() * window.innerHeight * 0.5) + 'px; left:' + (Math.random() * window.innerWidth) + 'px;' +
-      'background:' + colors[Math.floor(Math.random() * colors.length)] + ';';
-    document.body.appendChild(c);
-    c.animate(
-      [{ transform: 'translateY(0) scale(1)', opacity: 1 },
-       { transform: 'translateY(' + window.innerHeight * 0.9 + 'px) scale(.3)', opacity: 0 }],
-      { duration: (Math.random()*1.2+0.4)*1800, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+function ladderLevel(login){ return Math.min(LADDER_MAX, Math.floor(doneCount(login) / 5)); }
+function ladderTitle(lv){
+  if (lv >= 30) return '🏆 Легенда праздника';
+  if (lv >= 25) return '💎 Бриллиантовый';
+  if (lv >= 18) return '🥇 Золотой мастер';
+  if (lv >= 12) return '🥈 Серебряный санта';
+  if (lv >= 6)  return '🥉 Бронзовый помощник';
+  if (lv >= 1)  return '🌱 Новичок праздника';
+  return '⚪ Пока внизу лестницы';
+}
+function bumpLadder(){
+  const lv = ladderLevel(user.login);
+  if (STATE.ladder === undefined) STATE.ladder = {};
+  if (STATE.ladder[user.login] === undefined) STATE.ladder[user.login] = 0;
+  if (lv > STATE.ladder[user.login]) {
+    STATE.ladder[user.login] = lv;
+    document.getElementById('save-hint').textContent = '🔔 Стремянка: вы поднялись на ступень ' + lv + ' из 30!';
   }
-  setTimeout(() => document.querySelectorAll('.confetti-piece').forEach(el => el.remove()), 3200);
+}
+function renderLadder(){
+  const lv = ladderLevel(user.login);
+  let html = '<div class="ladder-track">';
+  for (let i = 1; i <= LADDER_MAX; i++) {
+    let cls = 'ladder-step';
+    if (i <= lv) cls += ' filled';
+    if (i === Math.max(1, lv)) cls += ' mine';
+    html += `<div class="${cls}"></div>`;
+  }
+  html += '</div>';
+  html += `<div class="ladder-mark">${lv} / ${LADDER_MAX} ступеней · ${ladderTitle(lv)} · выполнено заданий: ${doneCount(user.login)}</div>`;
+  document.getElementById('ladder-track').innerHTML = html;
+  document.getElementById('ladder-label').textContent = '';
+}
+function honorScore(login){
+  return doneCount(login) * (10) + (STATE.ladder && STATE.ladder[login] ? STATE.ladder[login] * 5 : 0);
+}
+function renderHonor(){
+  const list = (DATA.accounts || []).map(a => ({ a, s: honorScore(a.login), lv: ladderLevel(a.login) }))
+    .sort((x, y) => y.s - x.s);
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('honor-list').innerHTML = list.map((x, i) => `
+    <div class="honor-card place${i+1}">
+      <div class="honor-place">${medals[i] || (i+1) + '.'}</div>
+      <div class="honor-name">
+        <b>${x.a.avatar ? x.a.avatar + ' ' : ''}${x.a.name}</b>
+        <div class="meta">${ladderTitle(x.lv)} · ступень ${x.lv}/30 · выполнено ${doneCount(x.a.login)}</div>
+      </div>
+      <div class="honor-score"><b>${x.s}</b><span>очков</span></div>
+    </div>`).join('') || '<div class="boss-list-item">Сотрудников пока нет</div>';
+}
+function renderMyBadges(){
+  const lv = ladderLevel(user.login);
+  const badges = [
+    { on: doneCount(user.login) >= 1,  cls:'lb-bronze',  txt:'✅ Первое задание' },
+    { on: doneCount(user.login) >= 10, cls:'lb-bronze',  txt:'🔥 Десяточка' },
+    { on: doneCount(user.login) >= 25, cls:'lb-silver',  txt:'⚡ Двадцать пять' },
+    { on: lv >= 6,  cls:'lb-silver',  txt:'🥉 Бронзовая ступень' },
+    { on: lv >= 12, cls:'lb-gold',    txt:'🥈 Золотая ступень' },
+    { on: lv >= 18, cls:'lb-gold',    txt:'🥇 Мастер лестницы' },
+    { on: lv >= 30, cls:'lb-legend',  txt:'🏆 Вершина из 30' },
+    { on: attemptsLeft() > 0 || myGame().spent > 0, cls:'lb-diamond', txt:'🎮 Игрок' }
+  ];
+  document.getElementById('my-badges').innerHTML = badges.filter(b => b.on)
+    .map(b => `<span class="ladder-badge ${b.cls}">${b.txt}</span>`).join('')
+    || '<div class="meta">Выполните первое задание — и здесь появятся бейджи ✨</div>';
 }
 
-// ---------- СЕКРЕТНАЯ КНОПКА ----------
-function secretSurprise(){
-  const s = document.createElement('div');
-  s.textContent = '🛷💨';
-  s.style.cssText = 'position:fixed; top:55%; left:-90px; font-size:42px; z-index:300; pointer-events:none;';
-  document.body.appendChild(s);
-  s.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${window.innerWidth + 140}px) translateY(-70px)` }],
-    { duration: 2200, easing: 'linear', fill: 'forwards' });
-  setTimeout(() => s.remove(), 2300);
-  if (optOn('sound')) playJingle();
-  alert('🎅 Секрет найден! С Новым годом' + (user ? ', ' + user.name : '') + '!');
+// ================================================================
+// КОЛЕСО ФОРТУНЫ
+// ================================================================
+const WHEEL_PRIZES = ['🎁 Попытка в игру','🍬 Сладкий бонус','❄ Снежный день','🎄 Поздравление Деда Мороза','⭐ +1 ступень','🍪 Печенька для питомца','✨ Успехов в работе','🎉 Просто удача!'];
+let wheelSpins = 0, wheelSpinning = false;
+function wheelTodayKey(){ return new Date().toISOString().slice(0,10); }
+function freeSpinsToday(){
+  STATE.wheel = STATE.wheel || {};
+  const w = STATE.wheel[user.login] = STATE.wheel[user.login] || { day:'', free:1, bonus:0, log:[] };
+  if (w.day !== wheelTodayKey()) { w.day = wheelTodayKey(); w.free = 1; }
+  return w;
 }
-document.getElementById('secret-btn').onclick = secretSurprise;
+function grantWheelSpin(taskId){
+  const w = freeSpinsToday();
+  if (!w.rewarded) w.rewarded = [];
+  if (w.rewarded.includes(taskId)) return;
+  w.rewarded.push(taskId);
+  if (w.rewarded.length > 200) w.rewarded.shift();
+  w.bonus = (w.bonus || 0) + 1;
+}
+function spinsLeft(){ const w = freeSpinsToday(); return (w.free || 0) + (w.bonus || 0); }
+function updateWheelInfo(){
+  const el = document.getElementById('wheel-info');
+  if (!el) return;
+  const w = freeSpinsToday();
+  el.textContent = 'Вращений доступно: ' + spinsLeft() + ' (бесплатных сегодня: ' + (w.free || 0) + ', за работу: ' + (w.bonus || 0) + ')';
+  renderWheelBtnState();
+}
+function renderWheelBtnState(){
+  const btn = document.getElementById('wheel-spin-btn');
+  if (btn) {
+    btn.disabled = wheelSpinning || spinsLeft() <= 0;
+    btn.textContent = wheelSpinning ? 'Крутим...' : (spinsLeft() > 0 ? '🎲 Крутить!' : 'Вращений нет');
+  }
+}
+function buildWheel(){
+  const n = WHEEL_PRIZES.length;
+  const seg = 360 / n;
+  let css = 'conic-gradient(';
+  const colors = ['#d32f2f','#1565c0','#2e7d32','#f9a825','#8e24aa','#00838f','#e65100','#5d4037'];
+  const stops = [];
+  for (let i = 0; i < n; i++) stops.push(`${colors[i % colors.length]} ${i*seg}deg ${(i+1)*seg}deg`);
+  css += stops.join(',') + ')';
+  document.getElementById('wheel-disc').style.background = css;
+  const disc = document.getElementById('wheel-disc');
+  disc.innerHTML = WHEEL_PRIZES.map((p, i) =>
+    `<div class="wheel-label" style="transform: rotate(${i*seg + seg/2}deg) translateY(-70px);">${p}</div>`).join('');
+}
+function spinWheel(){
+  if (wheelSpinning) return;
+  if (spinsLeft() <= 0) { document.getElementById('wheel-prize').textContent = 'Вращений нет — выполните задание или приходите завтра!'; return; }
+  const w = freeSpinsToday();
+  if ((w.free || 0) > 0) w.free--; else w.bonus--;
+  wheelSpinning = true; renderWheelBtnState();
+  document.getElementById('wheel-prize').textContent = '';
+  const seg = 360 / WHEEL_PRIZES.length;
+  const winner = Math.floor(Math.random() * WHEEL_PRIZES.length);
+  // указатель сверху, поэтому целевой сектор должен оказаться под 0°
+  const turns = 5 + Math.floor(Math.random() * 4);
+  const target = turns * 360 + (360 - (winner * seg + seg / 2));
+  const disc = document.getElementById('wheel-disc');
+  disc.style.transform = 'rotate(0deg)';
+  void disc.offsetWidth;
+  disc.style.transform = `rotate(${target}deg)`;
+  playJingle();
+  setTimeout(() => {
+    wheelSpinning = false;
+    const prize = WHEEL_PRIZES[winner];
+    document.getElementById('wheel-prize').textContent = '🎉 Выпало: ' + prize;
+    (w.log = w.log || []).push({ date: wheelTodayKey(), prize });
+    if (w.log.length > 30) w.log.shift();
+    showConfetti();
+    if (prize.includes('Попытка')) { myGame().earned = (myGame().earned || 0) + 1; STATE.game[user.login] = myGame(); renderGameButton(); }
+    if (prize.includes('ступень') && STATE.ladder[user.login] < LADDER_MAX) { STATE.ladder[user.login]++; }
+    if (prize.includes('Питомца') && STATE.pet && STATE.pet[user.login]) { STATE.pet[user.login].hunger = 100; renderPet(); }
+    markDirty(); renderWheelBtnState(); updateWheelInfo();
+    document.getElementById('wheel-history').textContent = 'История: ' + (w.log || []).map(l => l.prize).slice(-5).reverse().join(' · ');
+  }, 4200);
+}
 
-// ---------- СНЕГ ----------
-const snowCv = document.getElementById('snow-canvas');
-const snowCtx = snowCv.getContext('2d');
-let flakes = [];
-function resizeSnow(){ snowCv.width = window.innerWidth; snowCv.height = window.innerHeight; }
-window.addEventListener('resize', resizeSnow);
-resizeSnow();
-function makeFlake(){
-  return { x: Math.random()*snowCv.width, y: Math.random()*-snowCv.height,
-    r: 0.7+Math.random()*2.8, sp: 0.4+Math.random()*1.4,
-    sw: Math.random()*Math.PI*2, sway: 0.3+Math.random()*0.9, op: 0.35+Math.random()*0.6 };
+// ================================================================
+// ПИСЬМА ДЕДУ МОРОЗУ
+// ================================================================
+async function sendLetter(){
+  const text = document.getElementById('letter-text').value.trim();
+  if (!text) { document.getElementById('save-hint').textContent = '⚠ Напишите текст письма'; return; }
+  STATE.letters = STATE.letters || {};
+  const mine = STATE.letters[user.login] = STATE.letters[user.login] || [];
+  mine.push({ from: user.login, name: user.name, text: text.slice(0,500), t: Date.now(), reply: '' });
+  if (mine.length > 30) mine.shift();
+  document.getElementById('letter-text').value = '';
+  showConfetti(); playJingle();
+  markDirty(); renderLetters();
+  document.getElementById('save-hint').textContent = '✉️ Письмо отправлено Деду Морозу!';
 }
-for (let i = 0; i < 150; i++) flakes.push(makeFlake());
-function drawSnow(){
-  if (!document.body.classList.contains('no-snow')) {
-    snowCtx.clearRect(0, 0, snowCv.width, snowCv.height);
-    const wind = Math.sin(Date.now()/4000)*0.35;
-    for (const f of flakes) {
-      f.y += f.sp; f.sw += f.sway/30;
-      f.x += Math.sin(f.sw)*0.5 + wind*f.r*0.4;
-      if (f.y > snowCv.height+5) Object.assign(f, makeFlake(), { y: -5 });
-      if (f.x > snowCv.width+10) f.x = -10;
-      if (f.x < -10) f.x = snowCv.width+10;
-      snowCtx.beginPath();
-      snowCtx.arc(f.x, f.y, f.r, 0, Math.PI*2);
-      snowCtx.fillStyle = 'rgba(255,255,255,'+f.op+')';
-      snowCtx.shadowColor = 'rgba(255,255,255,.8)';
-      snowCtx.shadowBlur = f.r*2;
-      snowCtx.fill();
-      snowCtx.shadowBlur = 0;
+function renderLetters(){
+  STATE.letters = STATE.letters || {};
+  const mine = STATE.letters[user.login] || [];
+  document.getElementById('letters-list').innerHTML = mine.slice().reverse().map(l => `
+    <div class="letter-card">
+      <div class="meta">${l.name} · ${new Date(l.t).toLocaleString()}</div>
+      <div class="l-text">${l.text}</div>
+      ${l.reply ? `<div class="l-reply">🎅 Ответ Деда Мороза: ${l.reply}</div>` : ''}
+    </div>`).join('') || '<div class="letter-card">Писем пока нет. Напишите первое! ✨</div>';
+  if (isGenBoss(user)) renderAllLettersBoss();
+}
+function renderAllLettersBoss(){
+  const all = [];
+  Object.keys(STATE.letters || {}).forEach(lg => (STATE.letters[lg] || []).forEach(l => all.push(l)));
+  if (!all.length) return;
+  all.sort((a,b) => b.t - a.t);
+  document.getElementById('letters-list').insertAdjacentHTML('beforeend',
+    '<div class="boss-form"><h3>Все письма (видит генбосс)</h3><div id="all-letters"></div></div>');
+  document.getElementById('all-letters').innerHTML = all.slice(0, 20).map((l, i) => `
+    <div class="letter-card">
+      <div class="meta">${l.name} (${l.from}) · ${new Date(l.t).toLocaleString()}</div>
+      <div class="l-text">${l.text}</div>
+      <div class="me-row">
+        <input id="lr-${l.t}" placeholder="Ответ от Деда Мороза...">
+        <button class="btn btn-green" style="margin:0; padding:8px 12px;" onclick="replyLetter(${l.t})">Ответить</button>
+      </div>
+    </div>`).join('');
+}
+function replyLetter(t){
+  if (!isGenBoss(user)) return;
+  const inp = document.getElementById('lr-' + t);
+  if (!inp || !inp.value.trim()) return;
+  Object.keys(STATE.letters || {}).forEach(lg => {
+    const l = (STATE.letters[lg] || []).find(x => x.t === t);
+    if (l) l.reply = inp.value.trim().slice(0,300);
+  });
+  markDirty(); renderLetters();
+  document.getElementById('save-hint').textContent = '🎅 Ответ отправлен';
+}
+
+// ================================================================
+// РЫБАЛКА НА СНОВАНИЯХ (50 пожеланий)
+// ================================================================
+const FISH_WISHES = ['Здоровья тебе','Успехов в работе','Тёплых вечеров','Новой таблицы Excel','Меньше дедлайнов','Больше выходных','Чашку горячего какао','Вдохновения','Крепкого сна','Терпения','Хорошего настроения','Приятных коллег','Пунктуальных поставщиков','Стабильного интернета','Быстрого ноутбука','Мягкой клавиатуры','Вкусного обеда','Горячей пиццы','Счастливого случая','Лёгких задач','Понятного ТЗ','Доброго босса','Премии','Отгула','Нового кресла','Тёплых носков','Мандаринов','Ёлки у окна','Снега за окном','Путешествия','Книги на вечер','Музыки в наушниках','Умного робота-помощника','Меньше совещаний','Больше自动化','Чистого кода','Быстрой доставки','Надёжного подрядчика','Ровного шрифта','Красивого отчёта','Зелёного чек-листа','Радостного клиента','Тихого офиса','Кофе без сахара','Солнечного утра','Лёгкого подъёма','Победы в споре','Свободной пятницы','Долгих каникул','Исполнения мечты'];
+function fishState(){
+  STATE.fish = STATE.fish || {};
+  const f = STATE.fish[user.login] = STATE.fish[user.login] || { caught: [] };
+  return f;
+}
+function updateFishCounter(){
+  const f = fishState();
+  document.getElementById('fish-count').textContent = 'Поймано: ' + f.caught.length + ' из ' + FISH_WISHES.length;
+  document.getElementById('fish-counter').textContent = '🐟 В пруду плавают пожелания';
+}
+function spawnWish(){
+  const pond = document.getElementById('fish-pond');
+  if (!pond) return;
+  const fish = document.createElement('div');
+  fish.className = 'fish';
+  fish.textContent = ['🐟','🐠','🐡','✨','📜'][Math.floor(Math.random()*5)];
+  fish.style.left = (Math.random() * 80 + 2) + '%';
+  fish.style.top = (Math.random() * 80 + 5) + '%';
+  fish.onclick = () => catchWish(fish);
+  pond.appendChild(fish);
+  // рыба уплывает
+  setTimeout(() => {
+    fish.style.left = (Math.random() * 80 + 2) + '%';
+    fish.style.top = (Math.random() * 80 + 5) + '%';
+  }, 100);
+  setTimeout(() => fish.remove(), 4000);
+}
+function catchWish(el){
+  const f = fishState();
+  const pool = FISH_WISHES.filter(w => !f.caught.includes(w));
+  if (!pool.length) {
+    document.getElementById('fish-caught-box').innerHTML = '<div class="fish-caught">🎉 Коллекция полна! Все 50 пожеланий пойманы!</div>';
+    el.remove(); return;
+  }
+  const wish = pool[Math.floor(Math.random() * pool.length)];
+  f.caught.push(wish);
+  markDirty();
+  showConfetti(); playJingle();
+  document.getElementById('fish-caught-box').innerHTML =
+    `<div class="fish-caught">🎣 В сети: «${wish}»!</div><div class="fish-caught-p">Поймано пожеланий: ${f.caught.length} из ${FISH_WISHES.length}</div>`;
+  el.remove();
+  updateFishCounter();
+}
+function startFishing(){
+  const pond = document.getElementById('fish-pond');
+  pond.querySelectorAll('.fish').forEach(f => f.remove());
+  updateFishCounter();
+  document.getElementById('fish-caught-box').innerHTML = '';
+  for (let i = 0; i < 4; i++) setTimeout(spawnWish, i * 900);
+}
+function showFishAlbum(){
+  const f = fishState();
+  document.getElementById('fish-album').innerHTML = f.caught.length
+    ? '<div class="fish-album">' + f.caught.map(w => `<div class="fish-card">✨ ${w}</div>`).join('') + '</div>'
+    : '<div class="meta">Коллекция пуста — забросьте сеть!</div>';
+}
+
+// ================================================================
+// ТАМАГОЧИ-ПОМОЩНИК
+// ================================================================
+function petState(){
+  STATE.pet = STATE.pet || {};
+  const p = STATE.pet[user.login] = STATE.pet[user.login] || { xp: 0, fed: 0, mood: 50, last: Date.now() };
+  return p;
+}
+function petStageOf(xp){
+  if (xp >= 200) return '⛄🎄'; // нарядный большой
+  if (xp >= 100) return '⛄⭐'; // снеговик с звездой
+  if (xp >= 50)  return '⛄';   // снеговик
+  if (xp >= 15)  return '⚪';   // снежный ком
+  return '❄';                  // снежинка
+}
+function petMoodOf(p){
+  if (p.mood >= 80) return '😄 Счастлив и полон сил!';
+  if (p.mood >= 40) return '🙂 Настроение хорошее';
+  if (p.mood >= 15) return '😔 Грустит — пора кормить';
+  return '😢 Совсем замёрз...';
+}
+function petFeedByWork(){ const p = petState(); p.xp += 10; p.mood = Math.min(100, p.mood + 5); }
+function renderPet(){
+  const p = petState();
+  const now = Date.now();
+  // со временем настроение падает (примерно 1 пункт за час)
+  const hours = (now - (p.last || now)) / 3600000;
+  if (hours >= 1) { p.mood = Math.max(0, p.mood - Math.floor(hours)); p.last = now; }
+  document.getElementById('pet-stage').textContent = petStageOf(p.xp);
+  document.getElementById('pet-mood').textContent = petMoodOf(p);
+  document.getElementById('pet-fill').style.width = p.mood + '%';
+  document.getElementById('pet-info').textContent = `Опыт: ${p.xp} · накормлен раз: ${p.fed}`;
+  const hint = document.getElementById('pet-hint');
+  hint.textContent = p.xp >= 200 ? 'Питомец полностью вырос — так держать! 🏆'
+    : `До следующей стадии: ${({0:15, 15:50, 50:100, 100:200})[[0,15,50,100].find(v => p.xp < v) ?? Infinity] || 200} опыта`;
+}
+function petFeed(){
+  const p = petState();
+  p.fed++;
+  p.mood = Math.min(100, p.mood + 20);
+  p.last = Date.now();
+  playJingle(); showConfetti();
+  document.getElementById('pet-hint').textContent = '🍪 Питомец поел и доволен!';
+  renderPet(); markDirty();
+}
+function petPet(){
+  const p = petState();
+  p.mood = Math.min(100, p.mood + 10);
+  p.last = Date.now();
+  playBeep();
+  document.getElementById('pet-hint').textContent = '🤚 Питомцу приятно!';
+  renderPet(); markDirty();
+}
+
+// ================================================================
+// ТЕМЫ-СКИНЫ И ОБОИ
+// ================================================================
+const SKINS = {
+  classic: { name:'🎄 Классический Новый год', bg:'linear-gradient(180deg,#0b1e3f,#14315c,#1e4a7a)', header:'linear-gradient(90deg,#b71c1c,#d32f2f,#1b5e20)' },
+  ice:     { name:'❄ Ледяной дворец',        bg:'linear-gradient(180deg,#0d2b45,#1b4965,#5fa8d3)', header:'linear-gradient(90deg,#1565c0,#0288d1,#00acc1)' },
+  night:   { name:'🌙 Снежная ночь',         bg:'linear-gradient(180deg,#050810,#101a2e,#1b2436)', header:'linear-gradient(90deg,#263238,#37474f,#455a64)' },
+  gold:    { name:'✨ Золотой праздник',     bg:'linear-gradient(180deg,#3e2723,#5d4037,#8d6e63)', header:'linear-gradient(90deg,#e65100,#ffb300,#fdd835)' },
+  forest:  { name:'🌲 Зимний лес',           bg:'linear-gradient(180deg,#0a2e0a,#1b5e20,#2e7d32)', header:'linear-gradient(90deg,#1b5e20,#2e7d32,#558b2f)' }
+};
+const WALLS = {
+  none:  { name:'Без обоев', css:null },
+  aurora:{ name:'Северное сияние', css:'linear-gradient(160deg,#05121f,#0b3d5c,#1a6f8f,#2ec4b6)' },
+  sunset:{ name:'Зимний закат', css:'linear-gradient(160deg,#2b1055,#7597de,#ff8a65)' },
+  snow:  { name:'Снежная равнина', css:'linear-gradient(160deg,#cfe8ff,#eef7ff,#ffffff)' },
+  darksp:{ name:'Космос и звёзды', css:'linear-gradient(160deg,#020111,#20206b,#4a2c8f)' },
+  candy: { name:'Пряничная фабрика', css:'linear-gradient(160deg,#5d1010,#a63737,#e8a87c)' }
+};
+function applySkin(){
+  const s = SKINS[localStorage.getItem('skin')] || SKINS.classic;
+  if (!localStorage.getItem('wallpaper')) {
+    document.body.style.background = s.bg;
+    document.body.classList.remove('wallpaper-on');
+  }
+  const h = document.querySelector('.header');
+  if (h) h.style.background = s.header;
+}
+function applyWallpaper(){
+  const key = localStorage.getItem('wallpaper');
+  if (!key) { applySkin(); return; }
+  if (key === 'custom') {
+    const data = localStorage.getItem('wallpaper_custom');
+    if (data) {
+      document.body.style.background = `url(${data})`;
+      document.body.classList.add('wallpaper-on');
     }
-  } else snowCtx.clearRect(0, 0, snowCv.width, snowCv.height);
-  requestAnimationFrame(drawSnow);
-}
-drawSnow();
-
-// ---------- ПАНЕЛЬ ДЕКОРАЦИЙ ----------
-function optOn(k){ return localStorage.getItem(k) !== 'off'; }
-function setOpt(k, on){
-  localStorage.setItem(k, on ? 'on' : 'off');
-  applyDecorMode();
-  if (k === 'anim') revealVisible();
-}
-function openDecorModal(){
-  ['snow','orn','parallax','anim','cursor','sound'].forEach(k =>
-    document.getElementById('ck-' + k).checked = optOn(k));
-  document.getElementById('decor-modal').style.display = 'flex';
-}
-function closeDecorModal(){ document.getElementById('decor-modal').style.display = 'none'; }
-function applyDecorMode(){
-  const b = document.body;
-  b.classList.toggle('no-snow', !optOn('snow'));
-  b.classList.toggle('no-orn', !optOn('orn'));
-  b.classList.toggle('no-parallax', !optOn('parallax'));
-  b.classList.toggle('no-anim', !optOn('anim'));
-  b.classList.toggle('cursor-on', optOn('cursor'));
-  b.classList.toggle('orn-on', optOn('orn'));
-}
-applyDecorMode();
-
-// ---------- ЗВЁЗДЫ И ОГОНЬКИ ----------
-(function initDeco(){
-  const stars = document.getElementById('stars-layer');
-  for (let i = 0; i < 60; i++) {
-    const s = document.createElement('div');
-    s.className = 'star';
-    s.style.left = Math.random()*100 + '%';
-    s.style.top = Math.random()*100 + '%';
-    s.style.animationDelay = Math.random()*3 + 's';
-    stars.appendChild(s);
+  } else {
+    const w = WALLS[key];
+    if (w && w.css) {
+      document.body.style.background = w.css;
+      document.body.classList.add('wallpaper-on');
+    }
   }
-  const fill = (id, n) => {
-    const box = document.getElementById(id);
-    if (box) box.innerHTML = '<span></span>'.repeat(n);
+}
+function renderSkins(){
+  document.getElementById('skin-grid').innerHTML = Object.keys(SKINS).map(k => `
+    <div class="skin-card ${localStorage.getItem('skin') === k ? 'active-skin' : ''}" onclick="setSkin('${k}')">
+      <div class="skin-swatch" style="background:${SKINS[k].bg};"></div>
+      ${SKINS[k].name}
+    </div>`).join('');
+}
+function setSkin(k){
+  localStorage.setItem('skin', k);
+  renderSkins(); renderWalls(); applyWallpaper();
+  document.getElementById('save-hint').textContent = 'Скин применён: ' + SKINS[k].name;
+}
+function renderWalls(){
+  document.getElementById('wall-grid').innerHTML = Object.keys(WALLS).map(k => `
+    <div class="wall-card ${localStorage.getItem('wallpaper') === k ? 'active-skin' : ''}" onclick="setWall('${k}')">
+      <div class="wall-prev" style="background:${WALLS[k].css || 'linear-gradient(180deg,#0b1e3f,#14315c)'};"></div>
+      <div class="wall-name">${WALLS[k].name}</div>
+    </div>`).join('');
+}
+function setWall(k){
+  localStorage.setItem('wallpaper', k);
+  applyWallpaper(); renderWalls();
+  document.getElementById('save-hint').textContent = 'Обои: ' + WALLS[k].name;
+}
+function uploadWallpaper(input){
+  if (!input.files.length) return;
+  const f = input.files[0];
+  if (f.size > 300000) { document.getElementById('save-hint').textContent = '⚠ Картинка слишком большая (макс. 300 КБ)'; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      localStorage.setItem('wallpaper_custom', c.toDataURL('image/jpeg', 0.7));
+      localStorage.setItem('wallpaper', 'custom');
+      applyWallpaper(); renderWalls();
+      document.getElementById('save-hint').textContent = '🖼 Обои установлены';
+    };
+    img.src = reader.result;
   };
-  fill('bulbs1', 12); fill('bulbs2', 10); fill('side-l', 10); fill('side-r', 10);
-})();
+  reader.readAsDataURL(f);
+}
+function clearWallpaper(){
+  localStorage.removeItem('wallpaper');
+  applyWallpaper(); renderWalls();
+}
 
-// ---------- ТЕМА ----------
-function applyTheme(){
+// ================================================================
+// БЫСТРАЯ КОМАНДА (Ctrl+K)
+// ================================================================
+let cmdkSel = 0, cmdkItems = [];
+function openCmdK(){
+  document.getElementById('cmdk-overlay').style.display = 'flex';
+  const inp = document.getElementById('cmdk-input');
+  inp.value = ''; inp.focus();
+  cmdkSearch();
+}
+function closeCmdK(){ document.getElementById('cmdk-overlay').style.display = 'none'; }
+function cmdkSearch(){
+  const q = (document.getElementById('cmdk-input').value || '').toLowerCase().trim();
+  cmdkItems = [];
+  (DATA.tasks || []).forEach(t => {
+    if (!q || (t.title||'').toLowerCase().includes(q)) cmdkItems.push({ kind:'задание', icon:'📋', label:t.title, act:`openTaskFromK(${t.id})` });
+  });
+  (DATA.accounts || []).forEach(a => {
+    if (!q || a.name.toLowerCase().includes(q)) cmdkItems.push({ kind:'человек', icon: a.avatar || '👤', label:a.name, act:`openChatFromK('${a.login}')` });
+  });
+  (DATA.links || []).forEach(l => {
+    if (!q || l.name.toLowerCase().includes(q)) cmdkItems.push({ kind:'ссылка', icon:'🔗', label:l.name, act:`window.open('${l.url}','_blank')` });
+  });
+  Object.keys(STATE.pages || {}).forEach(lg => {
+    const p = STATE.pages[lg];
+    if (p && p.public && (!q || p.title.toLowerCase().includes(q))) cmdkItems.push({ kind:'страница', icon:'🎨', label:p.title + ' (' + nameOf(lg) + ')', act:`cmdkGo('page-me'); visitMePage('${lg}')` });
+  });
+  cmdkItems = cmdkItems.slice(0, 12);
+  cmdkSel = 0;
+  document.getElementById('cmdk-results').innerHTML = cmdkItems.map((it, i) =>
+    `<div class="cmdk-item ${i === cmdkSel ? 'sel' : ''}" onclick="cmdkRun(${i})">
+      <span>${it.icon} ${it.label}</span><span class="ck-kind">${it.kind}</span></div>`).join('')
+    || '<div class="cmdk-empty">Ничего не найдено</div>';
+}
+function cmdkKey(e){
+  if (e.key === 'Escape') { closeCmdK(); return; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); cmdkSel = Math.min(cmdkItems.length - 1, cmdkSel + 1); cmdkHighlight(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); cmdkSel = Math.max(0, cmdkSel - 1); cmdkHighlight(); }
+  if (e.key === 'Enter' && cmdkItems[cmdkSel]) cmdkRun(cmdkSel);
+}
+function cmdkHighlight(){
+  document.querySelectorAll('#cmdk-results .cmdk-item').forEach((el, i) => el.classList.toggle('sel', i === cmdkSel));
+}
+function cmdkRun(i){
+  const it = cmdkItems[i];
+  if (!it) return;
+  closeCmdK();
+  eval(it.act);
+}
+function openTaskFromK(id){
+  document.querySelector('.tab[data-page="page-tasks"]').click();
+  openTask(id);
+}
+function openChatFromK(login){
+  document.querySelector('.tab[data-page="page-chats"]').click();
+  openChatView(login);
+}
+function cmdkGo(page){
+  document.querySelector(`.tab[data-page="${page}"]`).click();
+}
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdK(); }
+  if (e.key === 'Escape') closeCmdK();
+});
+
+// ================================================================
+// НОЧНОЙ РЕЖИМ: авто с 19:00 до 7:00 + кнопка вручную
+// ================================================================
+function autoNight(){
+  const mode = localStorage.getItem('autoNight') || 'on';
+  const h = new Date().getHours();
+  const isNightHour = h >= 19 || h < 7;
+  if (mode === 'on' && isNightHour) {
+    document.body.classList.add('dark');
+    document.getElementById('theme-btn').textContent = '☀ Тема';
+  } else {
+    applyThemeManual();
+  }
+}
+function toggleNight(){
+  const cur = localStorage.getItem('autoNight') || 'on';
+  localStorage.setItem('autoNight', cur === 'on' ? 'off' : 'on');
+  document.getElementById('night-btn').textContent = cur === 'on' ? '🌙 Ночь: авто' : '🌙 Ночь: вкл';
+  autoNight();
+}
+function applyThemeManual(){
   const dark = localStorage.getItem('theme') === 'dark';
   document.body.classList.toggle('dark', dark);
   document.getElementById('theme-btn').textContent = dark ? '☀ Тема' : '🌙 Тема';
 }
 function toggleTheme(){
   localStorage.setItem('theme', localStorage.getItem('theme') === 'dark' ? 'light' : 'dark');
-  applyTheme();
+  applyThemeManual();
 }
-applyTheme();
-
-// ---------- ПАРАЛЛАКС НА ВЕСЬ ЭКРАН ----------
-let pxTX = 0, pxTY = 0, pxX = 0, pxY = 0;
-window.addEventListener('mousemove', e => {
-  if (document.body.classList.contains('no-parallax')) return;
-  pxTX = (e.clientX / window.innerWidth) - 0.5;
-  pxTY = (e.clientY / window.innerHeight) - 0.5;
-});
-window.addEventListener('deviceorientation', e => {
-  if (document.body.classList.contains('no-parallax')) return;
-  if (e.gamma === null || e.beta === null) return;
-  pxTX = Math.max(-0.5, Math.min(0.5, (e.gamma || 0) / 60));
-  pxTY = Math.max(-0.5, Math.min(0.5, ((e.beta || 0) - 40) / 60));
-});
-let motionAsked = false;
-function askMotion(){
-  if (motionAsked) return;
-  motionAsked = true;
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    DeviceOrientationEvent.requestPermission().then(() => {}).catch(() => {});
-  }
-}
-document.addEventListener('touchend', askMotion, { once: true });
-document.addEventListener('click', askMotion, { once: true });
-function animParallax(){
-  if (!document.body.classList.contains('no-parallax')) {
-    pxX += (pxTX - pxX) * 0.06;
-    pxY += (pxTY - pxY) * 0.06;
-    const f = document.querySelector('.px-far'),
-          m = document.querySelector('.px-mid'),
-          n = document.querySelector('.px-near');
-    if (f) f.style.transform = `translate(${pxX*30}px, ${pxY*18}px) scale(1.08)`;
-    if (m) m.style.transform = `translate(${pxX*-60}px, ${pxY*36}px) scale(1.12)`;
-    if (n) n.style.transform = `translate(${pxX*100}px, ${pxY*60}px) scale(1.16)`;
-  }
-  requestAnimationFrame(animParallax);
-}
-animParallax();
-
-// ---------- СКРОЛЛТЕЛЛИНГ ----------
-const taskObserver = ('IntersectionObserver' in window)
-  ? new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting){ e.target.classList.add('revealed'); taskObserver.unobserve(e.target); }
-    }), { threshold: 0.1 })
-  : null;
-function revealVisible(){
-  document.querySelectorAll('.task-row:not(.revealed)').forEach(el => {
-    if (document.body.classList.contains('no-anim') || !taskObserver){ el.classList.add('revealed'); return; }
-    taskObserver.observe(el);
-  });
-}
-
-// ---------- ЁЛОЧНЫЙ СЧЁТЧИК ----------
-function renderTreeCounter(){
-  const mine = myTasks().filter(t => !isCanceled(t.id));
-  const done = mine.filter(t => isDone(t.id)).length;
-  const pct = mine.length ? Math.round(done / mine.length * 100) : 0;
-  const fill = document.getElementById('tree-fill');
-  if (fill) fill.style.width = pct + '%';
-  const label = document.getElementById('tree-label');
-  if (label) label.textContent = pct === 100 && mine.length ? '🎄 ' + done + ' / ' + mine.length + ' — ёлка наряжена!' : done + ' / ' + mine.length;
-}
+setInterval(autoNight, 60000);
+autoNight();
 
 // ================================================================
-// ИГРЫ: попытка начисляется один раз за задание при «Готово»
-// и хранится в счётчике earned — не теряется при удалении заданий.
+// ОБЩИЙ РЕНДЕР
 // ================================================================
-function myGame(){
-  const g = (STATE && STATE.game && STATE.game[user.login]) || { spent: 0 };
-  if (typeof g.earned !== 'number') g.earned = Math.max(g.spent || 0, 0);
-  if (!g.rewarded) g.rewarded = [];
-  return g;
-}
-function attemptsLeft(){
-  const g = myGame();
-  return Math.max(0, (g.earned || 0) - (g.spent || 0));
-}
-function grantAttempt(taskId){
-  if (!user) return;
-  const g = myGame();
-  if (g.rewarded.includes(taskId)) return;
-  g.rewarded.push(taskId);
-  if (g.rewarded.length > 200) g.rewarded.shift();
-  g.earned = (g.earned || 0) + 1;
-  STATE.game = STATE.game || {};
-  STATE.game[user.login] = g;
-  saveState();
-}
-function renderGameButton(){
-  const btn = document.getElementById('game-btn');
-  if (!btn || !user) return;
-  const a = attemptsLeft();
-  btn.style.display = a > 0 ? 'inline-block' : 'none';
-  btn.textContent = '🎁 Играть (попытки: ' + a + ')';
-}
-let gameActive = false, gameKind = 'catch', gameScore = 0, gameEndAt = 0;
-let gameTimerId = null, gameSpawnId = null, gameLoopId = null, pacGhostId = null;
-
-function openGame(){
-  renderGameButton();
-  document.getElementById('game-info').textContent = 'Выберите игру. Каждая игра — одна попытка.';
-  document.getElementById('game-score').textContent = '0';
-  const field = document.getElementById('game-field');
-  field.className = ''; field.innerHTML = ''; field.style.display = 'block';
-  document.getElementById('pac-pad').style.display = 'none';
-  document.getElementById('game-modal').style.display = 'flex';
-  gameActive = false;
-}
-function startGame(kind){
-  const a = attemptsLeft();
-  if (a <= 0) {
-    alert('Попыток нет 🎁\n\nВыполните задание (статус «Готово») — за каждое даётся одна попытка.');
-    document.getElementById('game-info').textContent = '⚠ Попыток нет — выполните задание!';
-    return;
-  }
-  gameKind = kind; gameActive = true; gameScore = 0;
-  document.getElementById('game-score').textContent = '0';
-  const bestKey = 'best' + kind.charAt(0).toUpperCase() + kind.slice(1);
-  document.getElementById('game-best').textContent = myGame()[bestKey] || 0;
-  document.getElementById('game-info').textContent = 'Попытка активна! После игры останется: ' + (a - 1);
-  const field = document.getElementById('game-field');
-  field.innerHTML = '';
-  clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
-  if (kind === 'catch') startCatch();
-  if (kind === 'pac') startPac();
-  if (kind === 'flap') startFlap();
-  if (kind === 'mem') startMem();
-}
-
-/* --- Игра 1: Ловим подарки --- */
-function startCatch(){
-  const field = document.getElementById('game-field');
-  field.className = ''; field.style.display = 'block';
-  document.getElementById('pac-pad').style.display = 'none';
-  document.getElementById('game-info').textContent = 'Кликайте подарки 🎁, не трогайте угли 🔥. 20 секунд!';
-  gameEndAt = Date.now() + 20000;
-  gameTimerId = setInterval(() => {
-    const left = Math.max(0, Math.ceil((gameEndAt - Date.now())/1000));
-    document.getElementById('game-info').textContent = 'Осталось: ' + left + ' с';
-    if (Date.now() >= gameEndAt) endGame();
-  }, 250);
-  gameSpawnId = setInterval(spawnGift, 500);
-}
-function spawnGift(){
-  if (!gameActive || gameKind !== 'catch') return;
-  const field = document.getElementById('game-field');
-  const isCoal = Math.random() < 0.10;
-  const el = document.createElement('div');
-  el.textContent = isCoal ? '🔥' : (Math.random() < 0.1 ? '⭐' : '🎁');
-  el.style.cssText = 'position:absolute; font-size:34px; cursor:pointer; user-select:none; left:' + Math.random()*88 + '%; top:-36px;';
-  el.onclick = () => {
-    if (!gameActive) return;
-    gameScore += isCoal ? -1 : 1;
-    document.getElementById('game-score').textContent = gameScore;
-    el.remove();
-  };
-  field.appendChild(el);
-  let y = -36;
-  const fall = setInterval(() => {
-    if (!gameActive){ clearInterval(fall); el.remove(); return; }
-    y += 3.5;
-    el.style.top = y + 'px';
-    if (y > 310){ clearInterval(fall); el.remove(); }
-  }, 50);
-}
-
-/* --- Игра 2: Санта-пакман --- */
-const PAC_W = 11, PAC_H = 9;
-let pacGrid = [], pacPos = { x: 5, y: 4 }, pacTotal = 0;
-let pacGhost = { x: 9, y: 1 };
-
-function startPac(){
-  const field = document.getElementById('game-field');
-  field.className = 'pac';
-  field.style.display = 'grid';
-  field.style.gridTemplateColumns = `repeat(${PAC_W}, 1fr)`;
-  document.getElementById('pac-pad').style.display = 'block';
-  document.getElementById('game-info').textContent = 'Соберите все 🎁, но не дайте призраку 👻 вас поймать!';
-  pacGrid = []; pacTotal = 0;
-  for (let y = 0; y < PAC_H; y++){
-    pacGrid.push([]);
-    for (let x = 0; x < PAC_W; x++){
-      const wall = y === 0 || y === PAC_H-1 || x === 0 || x === PAC_W-1;
-      const pellet = !wall && Math.random() < 0.7 && !(x === 5 && y === 4);
-      if (pellet) pacTotal++;
-      pacGrid[y].push({ wall, pellet });
-    }
-  }
-  pacPos = { x: 5, y: 4 };
-  pacGhost = { x: PAC_W - 2, y: 1 };
-  renderPac();
-  clearInterval(pacGhostId);
-  pacGhostId = setInterval(ghostStep, 450);
-}
-function renderPac(){
-  const field = document.getElementById('game-field');
-  let html = '';
-  for (let y = 0; y < PAC_H; y++)
-    for (let x = 0; x < PAC_W; x++){
-      const c = pacGrid[y][x];
-      if (x === pacPos.x && y === pacPos.y) html += `<div class="pac-cell free">🎅</div>`;
-      else if (x === pacGhost.x && y === pacGhost.y) html += `<div class="pac-cell free">👻</div>`;
-      else if (c.wall) html += `<div class="pac-cell wall"></div>`;
-      else if (c.pellet) html += `<div class="pac-cell free">🎁</div>`;
-      else html += `<div class="pac-cell free"></div>`;
-    }
-  field.innerHTML = html;
-  if (gameScore >= pacTotal && pacTotal > 0) { gameScore += 5; endGame(); }
-}
-function pacMove(dx, dy){
-  if (!gameActive || gameKind !== 'pac') return;
-  const nx = pacPos.x + dx, ny = pacPos.y + dy;
-  if (nx < 0 || ny < 0 || nx >= PAC_W || ny >= PAC_H || pacGrid[ny][nx].wall) return;
-  pacPos = { x: nx, y: ny };
-  if (pacGrid[ny][nx].pellet) {
-    pacGrid[ny][nx].pellet = false;
-    gameScore++;
-    document.getElementById('game-score').textContent = gameScore;
-  }
-  if (pacGhost.x === pacPos.x && pacGhost.y === pacPos.y) { endGame(); return; }
-  renderPac();
-}
-function ghostStep(){
-  if (!gameActive || gameKind !== 'pac') return;
-  const dirs = [[1,0],[-1,0],[0,1],[0,-1]].map(d => ({
-    d,
-    dist: Math.abs((pacGhost.x + d[0]) - pacPos.x) + Math.abs((pacGhost.y + d[1]) - pacPos.y)
-  })).sort((a,b) => a.dist - b.dist);
-  for (const {d} of dirs) {
-    const nx = pacGhost.x + d[0], ny = pacGhost.y + d[1];
-    if (nx < 0 || ny < 0 || nx >= PAC_W || ny >= PAC_H || pacGrid[ny][nx].wall) continue;
-    pacGhost = { x: nx, y: ny };
-    break;
-  }
-  if (pacGhost.x === pacPos.x && pacGhost.y === pacPos.y) { endGame(); return; }
-  renderPac();
-}
-
-/* --- Игра 3: Летящая снежинка --- */
-let flapY = 140, flapVel = 0, flapPipes = [];
-const FLAP_GRAV = 0.16, FLAP_JUMP = -4.2, PIPE_SPEED = 2.2;
-
-function startFlap(){
-  const field = document.getElementById('game-field');
-  field.className = ''; field.style.display = 'block';
-  document.getElementById('pac-pad').style.display = 'none';
-  document.getElementById('game-info').textContent = 'Клик или пробел — взмах. Пролетайте между сугробами ☃!';
-  flapY = 140; flapVel = 0; flapPipes = [];
-  const bird = document.createElement('div');
-  bird.id = 'flap-bird';
-  bird.textContent = '❄';
-  bird.style.cssText = 'position:absolute; left:40px; font-size:26px; z-index:5; user-select:none;';
-  field.appendChild(bird);
-  field.onclick = flapJump;
-  gameSpawnId = setInterval(spawnFlapPipe, 1600);
-  gameLoopId = setInterval(() => {
-    if (!gameActive) return;
-    flapVel += FLAP_GRAV;
-    flapY += flapVel;
-    const h = field.clientHeight;
-    if (flapY > h - 20 || flapY < -10) { endGame(); return; }
-    bird.style.top = flapY + 'px';
-    bird.style.transform = 'rotate(' + Math.max(-25, Math.min(45, flapVel*8)) + 'deg)';
-    flapPipes.forEach(p => {
-      p.x -= PIPE_SPEED;
-      p.top.style.left = p.x + 'px';
-      p.bot.style.left = p.x + 'px';
-      if (!p.passed && p.x + 34 < 40) {
-        p.passed = true;
-        gameScore++;
-        document.getElementById('game-score').textContent = gameScore;
-      }
-      if (p.x < 66 && p.x + 34 > 40) {
-        if (flapY < p.gapTop || flapY > p.gapTop + 110) { endGame(); return; }
-      }
-    });
-    flapPipes = flapPipes.filter(p => {
-      if (p.x < -50) { p.top.remove(); p.bot.remove(); return false; }
-      return true;
-    });
-  }, 30);
-}
-function spawnFlapPipe(){
-  if (!gameActive || gameKind !== 'flap') return;
-  const field = document.getElementById('game-field');
-  const W = field.clientWidth, H = field.clientHeight;
-  const gapTop = 30 + Math.random() * (H - 170);
-  const top = document.createElement('div');
-  top.className = 'flap-pipe';
-  top.style.cssText = `left:${W + 40}px; top:0; height:${gapTop}px;`;
-  top.textContent = '☃';
-  const bot = document.createElement('div');
-  bot.className = 'flap-pipe';
-  bot.style.cssText = `left:${W + 40}px; top:${gapTop+110}px; height:${H - gapTop - 110}px;`;
-  bot.textContent = '☃';
-  field.appendChild(top); field.appendChild(bot);
-  flapPipes.push({ x: W + 40, gapTop, top, bot, passed: false });
-}
-function flapJump(){
-  if (gameActive && gameKind === 'flap') flapVel = FLAP_JUMP;
-}
-
-/* --- Игра 4: Новогодняя память (найди пары) --- */
-let memCards = [], memOpen = [], memMoves = 0, memMatched = 0;
-
-function startMem(){
-  const field = document.getElementById('game-field');
-  field.className = ''; field.style.display = 'block';
-  document.getElementById('pac-pad').style.display = 'none';
-  document.getElementById('game-info').textContent = 'Найдите все пары за минимум ходов!';
-  const set = ['🎄','🎅','🎁','❄','⭐','🔔','⛄','🕯'];
-  memCards = [...set, ...set].sort(() => Math.random() - 0.5)
-    .map(e => ({ e, open:false, done:false }));
-  memOpen = []; memMoves = 0; memMatched = 0;
-  renderMem();
-}
-function renderMem(){
-  const field = document.getElementById('game-field');
-  field.style.display = 'grid';
-  field.style.gridTemplateColumns = 'repeat(4, 1fr)';
-  field.style.gap = '6px';
-  field.style.padding = '6px';
-  field.innerHTML = memCards.map((c,i) => `
-    <div class="me-icon" style="width:auto; font-size:30px; padding:14px 4px;"
-      onclick="memClick(${i})">${c.done || c.open ? c.e : '❔'}</div>`).join('');
-  document.getElementById('game-score').textContent = memMoves;
-}
-function memClick(i){
-  if (!gameActive || gameKind !== 'mem') return;
-  const c = memCards[i];
-  if (c.done || c.open) return;
-  c.open = true;
-  memOpen.push(i);
-  renderMem();
-  if (memOpen.length === 2) {
-    memMoves++;
-    const [a, b] = memOpen;
-    if (memCards[a].e === memCards[b].e) {
-      memCards[a].done = memCards[b].done = true;
-      memMatched++;
-      memOpen = [];
-      renderMem();
-      if (memMatched === memCards.length / 2) endGame();
-    } else {
-      setTimeout(() => {
-        if (!gameActive) return;
-        memCards[a].open = memCards[b].open = false;
-        memOpen = [];
-        renderMem();
-      }, 700);
-    }
-  }
-}
-
-/* --- Завершение любой игры --- */
-function endGame(){
-  if (!gameActive) return;
-  gameActive = false;
-  clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
-  const field = document.getElementById('game-field');
-  field.onclick = null;
-  const g = myGame();
-  g.spent = (g.spent || 0) + 1;
-  const key = 'best' + gameKind.charAt(0).toUpperCase() + gameKind.slice(1);
-  const best = g[key] || 0;
-  const isRecord = gameScore > best;
-  if (isRecord) g[key] = gameScore;
-  STATE.game = STATE.game || {};
-  STATE.game[user.login] = g;
-  alert((isRecord ? '🏆 Новый рекорд! ' : 'Игра окончена! ') + 'Результат: ' + gameScore +
-    '\nРекорд: ' + g[key] + '\nПопыток осталось: ' + attemptsLeft());
-  document.getElementById('game-modal').style.display = 'none';
-  renderGameButton();
-  saveState();
-}
-function closeGameModal(){
-  if (gameActive){ gameActive = false;
-    clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
-    const g = myGame(); g.spent = (g.spent || 0) + 1;
-    STATE.game = STATE.game || {}; STATE.game[user.login] = g;
-    saveState(); }
-  document.getElementById('game-modal').style.display = 'none';
-  renderGameButton();
-}
-document.addEventListener('keydown', e => {
-  if (!gameActive) return;
-  const map = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
-                w:[0,-1], s:[0,1], a:[-1,0], d:[1,0] };
-  if (gameKind === 'pac' && map[e.key]) { e.preventDefault(); pacMove(...map[e.key]); }
-  if (e.key === ' ' && gameKind === 'flap') { e.preventDefault(); flapJump(); }
-});
-
-// ---------- ОБЩИЙ РЕНДЕР ----------
 function renderAll(){
   if (!user) return;
   renderList(); renderLinks(); renderDoneBox(); renderTreeCounter(); renderMe();
@@ -2859,12 +3437,15 @@ function renderAll(){
   if (chatsTabActive()) markRead();
   renderChatSidebar(); renderChat();
   if (isBoss(user)) renderBoss();
+  renderHonor(); renderLadder(); renderMyBadges();
+  renderGameButton();
+  buildWheel(); updateWheelInfo();
+  renderPet();
   updateStorageIndicator();
   const total = totalUnread();
   if (!firstUnreadCheck && total > lastUnreadTotal) playBeep();
   firstUnreadCheck = false;
   lastUnreadTotal = total;
-  renderGameButton();
 }
 async function refreshAll(){
   if (savingNow || pendingSave) return;
@@ -2896,7 +3477,7 @@ function startPolling(){
 (async function(){
   try {
     DATA = await diskRead(DISK_DATA);
-    if (!DATA) { // нет сети или сервер недоступен — берём локальный резерв
+    if (!DATA) {
       try { DATA = JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || 'null'); } catch(e){}
       if (DATA) URLS = DATA.urls || {};
     }
@@ -2904,15 +3485,14 @@ function startPolling(){
     URLS = DATA.urls || {};
     STATE = await diskRead(DISK_STATE);
     if (!STATE) { try { STATE = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || 'null'); } catch(e){} }
-    STATE = STATE || { statuses:{}, busyDays:{}, chat:[], dm:{}, read:{} };
-    if (!STATE.dm) STATE.dm = {};
-    if (!STATE.read) STATE.read = {};
-    if (!STATE.game) STATE.game = {};
-    if (!STATE.pages) STATE.pages = {};
+    STATE = STATE || { statuses:{}, busyDays:{}, chat:[], dm:{}, read:{}, wheel:{}, letters:{}, fish:{}, pet:{}, ladder:{} };
+    ['dm','read','game','pages','wheel','letters','fish','pet','ladder'].forEach(k => { if (!STATE[k]) STATE[k] = k === 'chat' ? [] : {}; });
     const saved = localStorage.getItem('session');
     const acc = saved && (DATA.accounts || []).find(a => a.login === saved);
     if (acc) { user = acc; enterApp(); }
+    buildWheel(); applySkin(); applyWallpaper();
     setInterval(tick, 1000);
+    setInterval(petState, 60000); // настроение питомца падает со временем
     startPolling();
     updateStorageIndicator();
     updateOfflineBanner();
