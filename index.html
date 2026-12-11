@@ -1435,15 +1435,20 @@ const WALLS = {
   candy:{ name:'Пряничная фабрика', css:'linear-gradient(160deg,#5d1010,#a63737,#e8a87c)' }
 };
 function applySkins(){
-  const wp = localStorage.getItem('wallpaper');
-  if (wp && wp !== 'none' && WALLS[wp] && WALLS[wp].css) {
-    document.body.style.background = WALLS[wp].css;
-    document.body.classList.add('wallpaper-on');
-  } else if (wp === 'custom' && localStorage.getItem('wallpaper_custom')) {
-    document.body.style.background = 'url(' + localStorage.getItem('wallpaper_custom') + ')';
-    document.body.classList.add('wallpaper-on');
-  } else {
-    document.body.style.background = (SKINS[localStorage.getItem('skin')] || SKINS.classic).bg;
+  try {
+    const wp = localStorage.getItem('wallpaper');
+    if (wp && wp !== 'none' && WALLS[wp] && WALLS[wp].css) {
+      document.body.style.background = WALLS[wp].css;
+      document.body.classList.add('wallpaper-on');
+    } else if (wp === 'custom' && localStorage.getItem('wallpaper_custom')) {
+      document.body.style.background = 'url(' + localStorage.getItem('wallpaper_custom') + ')';
+      document.body.classList.add('wallpaper-on');
+    } else {
+      document.body.style.background = (SKINS[localStorage.getItem('skin')] || SKINS.classic).bg;
+      document.body.classList.remove('wallpaper-on');
+    }
+  } catch(e){
+    document.body.style.background = SKINS.classic.bg;
     document.body.classList.remove('wallpaper-on');
   }
 }
@@ -2497,6 +2502,8 @@ $('secret-btn').onclick = () => {
 // ===== ОБЩИЙ РЕНДЕР =====
 function renderAll(){
   if (!user) return;
+  buildWheel(); renderWheel(); // <-- добавить вот эту строку сюда
+  renderTasks(); renderChats(); renderHonor();
   renderTasks(); renderChats(); renderHonor(); renderWheel();
   renderLetters(); updateFishCounter(); renderPet(); renderLinks(); renderMe();
   if (isBoss(user)) renderBoss();
