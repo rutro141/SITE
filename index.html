@@ -87,7 +87,8 @@ input,select,textarea{padding:9px;border:1px solid #b0c4de;border-radius:8px;fon
 .lb-bronze{background:#8d6e63}.lb-silver{background:#78909c}.lb-gold{background:#ffb300}.lb-diamond{background:#00bcd4}.lb-legend{background:linear-gradient(90deg,#8e24aa,#1565c0)}
 .wheel-wrap{width:230px;height:230px;margin:14px auto;position:relative}
 .wheel-disc{width:230px;height:230px;border-radius:50%;border:6px solid #b71c1c;box-shadow:0 4px 14px rgba(0,0,0,.4);position:relative;transition:transform 4s cubic-bezier(.15,.8,.25,1)}
-.wheel-label{position:absolute;font-size:9px;font-weight:bold;color:#fff;left:50%;top:50%;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap}
+.wheel-disc{width:230px;height:230px;border-radius:50%;border:6px solid #b71c1c;box-shadow:0 4px 14px rgba(0,0,0,.4);position:relative;overflow:hidden;transition:transform 4s cubic-bezier(.15,.8,.25,1)}
+.wheel-label{position:absolute;font-size:9px;font-weight:bold;color:#fff;left:50%;top:50%;transform-origin:0 0;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap}
 .wheel-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:26px;z-index:2}
 .wheel-prize{font-size:18px;font-weight:bold;color:#e65100;margin-top:10px;min-height:24px;text-align:center}
 .letter-card{background:linear-gradient(135deg,#fffdf5,#fff3e0);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #ffcc80}
@@ -1242,9 +1243,10 @@ function buildWheel(){
   const n = WHEEL_PRIZES.length, seg = 360/n;
   const colors = ['#d32f2f','#1565c0','#2e7d32','#f9a825','#8e24aa','#00838f','#e65100','#5d4037'];
   const stops = WHEEL_PRIZES.map((_, i) => `${colors[i % colors.length]} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
-  $('wheel-disc').style.background = `conic-gradient(${stops})`;
-  $('wheel-disc').innerHTML = WHEEL_PRIZES.map((p, i) =>
-    `<div class="wheel-label" style="transform: rotate(${i*seg + seg/2}deg) translate(50px,-6px)">${p}</div>`).join('');
+  const disc = $('wheel-disc');
+  disc.style.background = `conic-gradient(${stops})`;
+  disc.innerHTML = WHEEL_PRIZES.map((p, i) =>
+    `<div class="wheel-label" style="left:50%;top:50%;transform-origin:0 0;transform: rotate(${i*seg + seg/2}deg) translate(62px,-6px)">${p}</div>`).join('');
 }
 function renderWheel(){
   const w = wheelData();
@@ -1263,8 +1265,10 @@ function spinWheel(){
   const winner = Math.floor(Math.random() * WHEEL_PRIZES.length);
   const target = (5 + Math.floor(Math.random()*4)) * 360 + (360 - (winner*seg + seg/2));
   const disc = $('wheel-disc');
+  disc.style.transition = 'none';
   disc.style.transform = 'rotate(0deg)';
   void disc.offsetWidth;
+  disc.style.transition = 'transform 4s cubic-bezier(.15,.8,.25,1)';
   disc.style.transform = `rotate(${target}deg)`;
   playJingle();
   setTimeout(() => {
