@@ -795,7 +795,6 @@ window.showAccounts = function(){
   })));
   return 'Список выше.';
 };
-console.log('💡 В консоли можно написать showAccounts() — покажет логины, имена, роли и пароли.');
 
 // ===== ВКЛАДКИ =====
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
@@ -957,7 +956,22 @@ function removeClItem(i){
   markDirty(); renderChecklist();
 }
 
-// ===== ФОТО =====
+// ===== ЁЛОЧНЫЙ СЧЁТЧИК И ВЫПОЛНЕННАЯ РАБОТА =====
+function renderTreeCounter(){
+  const mine = myTasks().filter(t => !isCanceled(t.id));
+  const done = mine.filter(t => isDone(t.id)).length;
+  const el = $('tree-fill'), lbl = $('tree-label');
+  if (el) el.style.width = (mine.length ? Math.round(done/mine.length*100) : 0) + '%';
+  if (lbl) lbl.textContent = done + ' / ' + mine.length;
+}
+function renderDoneBox(){
+  const list = (isBoss(user) ? DATA.tasks : DATA.tasks.filter(t => t.worker === user.login))
+    .filter(t => isDone(t.id) && !isCanceled(t.id))
+    .map(t => `<div class="done-item">✔ ${t.title}${isBoss(user) ? ' — ' + nameOf(t.worker) : ''} (рейтинг ${t.rating || '—'}/5, до ${t.to || '—'})</div>`);
+  $('done-list').innerHTML = list.join('') || '<div class="done-item">Пока ничего не выполнено</div>';
+}
+
+  // ===== ФОТО =====
 function fileToCompressedBase64(file){
   return new Promise((resolve, reject) => {
     const img = new Image();
