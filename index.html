@@ -65,7 +65,7 @@ input,select,textarea{padding:9px;border:1px solid #b0c4de;border-radius:8px;fon
 .chat-side h4{font-size:13px;color:#888;margin:6px 4px}
 .chat-side-item{padding:10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .chat-side-item:hover{background:#fff8e1}.chat-side-item.active{background:#ffe8cc;font-weight:bold}
-.badge{background:#d32f2f;color:#fff;border-radius:10px;padding:1px 6px;font-size:12px}
+.badge,.badge-red{background:#d32f2f;color:#fff;border-radius:10px;padding:1px 6px;font-size:12px}
 .chat-box{background:#fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3);border:2px solid #ffd54f;display:flex;flex-direction:column;height:60vh;flex:1;min-width:0}
 .chat-title{padding:10px 14px;font-weight:bold;color:#b71c1c;border-bottom:2px solid #ffd54f}
 .chat-msgs{flex:1;overflow-y:auto;padding:14px;background:linear-gradient(180deg,#eaf2ff,#f7fbff)}
@@ -86,13 +86,13 @@ input,select,textarea{padding:9px;border:1px solid #b0c4de;border-radius:8px;fon
 .ladder-badge{padding:3px 10px;border-radius:10px;color:#fff;font-size:12px;margin:3px 4px 3px 0}
 .lb-bronze{background:#8d6e63}.lb-silver{background:#78909c}.lb-gold{background:#ffb300}.lb-diamond{background:#00bcd4}.lb-legend{background:linear-gradient(90deg,#8e24aa,#1565c0)}
 .wheel-wrap{width:230px;height:230px;margin:14px auto;position:relative}
-.wheel-disc{width:230px;height:230px;border-radius:50%;border:6px solid #b71c1c;box-shadow:0 4px 14px rgba(0,0,0,.4);position:relative;transition:transform 4s cubic-bezier(.15,.8,.25,1)}
-.wheel-disc{width:230px;height:230px;border-radius:50%;border:6px solid #b71c1c;box-shadow:0 4px 14px rgba(0,0,0,.4);position:relative;overflow:hidden;transition:transform 4s cubic-bezier(.15,.8,.25,1)}
-.wheel-label{position:absolute;font-size:9px;font-weight:bold;color:#fff;left:50%;top:50%;transform-origin:0 0;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap}
+.wheel-disc{width:230px;height:230px;border-radius:50%;border:6px solid #b71c1c;box-shadow:0 4px 14px rgba(0,0,0,.4);position:relative;transition:transform 4s cubic-bezier(.15,.8,.25,1);background:#1565c0}
+.wheel-label{position:absolute;font-size:9px;font-weight:bold;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap}
 .wheel-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:26px;z-index:2}
 .wheel-prize{font-size:18px;font-weight:bold;color:#e65100;margin-top:10px;min-height:24px;text-align:center}
 .letter-card{background:linear-gradient(135deg,#fffdf5,#fff3e0);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #ffcc80}
 .letter-card .l-text{font-size:14px;color:#4e342e;margin:6px 0;white-space:pre-wrap}
+.letter-card .l-date{font-size:12px;color:#8d6e63}
 .letter-card .l-reply{background:rgba(46,125,50,.12);border-left:3px solid #2e7d32;padding:8px 10px;border-radius:6px;margin-top:8px;font-size:13px;color:#1b3a1e}
 .fish-pond{position:relative;height:300px;background:linear-gradient(180deg,#0d47a1,#42a5f5 55%,#90caf9);border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .fish{position:absolute;font-size:26px;cursor:pointer;user-select:none;z-index:2;transition:left 1.6s linear,top 1.6s linear}
@@ -216,6 +216,10 @@ body.dark .decor-row{color:#e8eef7}
 <div id="storage-indicator">💾 ...</div>
 <button id="night-btn" onclick="toggleNight()">🌙 Ночь: авто</button>
 <div id="secret-btn" title="Что-то тут спрятано...">❄</div>
+<div id="maint-overlay" style="display:none;position:fixed;inset:0;z-index:500;background:linear-gradient(160deg,#0b1e3f,#37474f);color:#fff;align-items:center;justify-content:center;text-align:center;padding:20px;">
+  <div><div style="font-size:60px;">🛠</div><h2>Идут технические работы</h2><p>Сайт временно недоступен. Загляните позже!</p>
+  <button class="btn btn-gray" onclick="logout()">Выйти</button></div>
+</div>
 
 <div class="login-screen" id="login-screen">
   <div class="login-card">
@@ -251,6 +255,7 @@ body.dark .decor-row{color:#e8eef7}
   <div class="tab" data-page="page-links">Ссылки</div>
   <div class="tab" data-page="page-me">Моя 🎨</div>
   <div class="tab" data-page="page-boss" id="tab-boss" style="display:none;">Босс</div>
+  <div class="tab" data-page="page-techadmin" id="tab-techadmin" style="display:none;">🛠 ТехАдмин</div>
 </div>
 
 <!-- ЗАДАНИЯ -->
@@ -366,7 +371,7 @@ body.dark .decor-row{color:#e8eef7}
 
 <!-- РЫБАЛКА -->
 <div class="page" id="page-fish">
-  <div class="meta" style="color:#fff;">Ловите снования в пруду — в сети попадаются 50 разных пожеланий.</div>
+  <div class="meta" style="color:#fff;">Ловите пожелания в пруду — в сети попадаются 50 разных.</div>
   <div style="margin:10px 0;">
     <button class="btn btn-blue" onclick="startFishing()">🎣 Забросить сеть</button>
     <button class="btn btn-gray" onclick="showFishAlbum()">📖 Моя коллекция</button>
@@ -521,11 +526,37 @@ body.dark .decor-row{color:#e8eef7}
     <input id="nb-login" placeholder="Логин (латиница)" style="width:100%;">
     <input id="nb-name" placeholder="Имя" style="width:100%;">
     <input id="nb-pass" placeholder="Пароль" style="width:100%;">
+    <select id="nb-role" style="width:100%;">
+      <option value="worker" selected>Работник</option>
+      <option value="boss">Босс</option>
+      <option value="techadmin">Техадмин</option>
+    </select>
     <button class="btn btn-green" onclick="addAccount()">Добавить сотрудника</button>
     <div class="meta" style="margin-top:10px;">Вкладки по логину — строка вида <b>логин: page-wheel,page-fish</b> (эти вкладки будут скрыты у этого логина)</div>
     <textarea id="nb-tabs" rows="2" placeholder="логин: page-wheel,page-fish" style="width:100%;"></textarea>
     <button class="btn btn-blue" onclick="saveTabRules()">Сохранить правила вкладок</button>
     <div id="genboss-accounts"></div>
+  </div>
+</div>
+
+<!-- ТЕХАДМИН -->
+<div class="page" id="page-techadmin">
+  <div class="card" style="border-top:4px solid #37474f;">
+    <h3 style="color:#37474f;">🛠 Командная строка техадмина</h3>
+    <div class="meta">Наберите <b>help</b> для списка команд. Enter — выполнить.</div>
+    <div id="ta-out" style="background:#101828;color:#7fff9f;font-family:monospace;font-size:13px;border-radius:10px;padding:12px;height:300px;overflow-y:auto;margin:10px 0;white-space:pre-wrap;"></div>
+    <div style="display:flex;gap:8px;">
+      <input id="ta-in" placeholder="Команда..." style="flex:1;font-family:monospace;" onkeydown="if(event.key==='Enter')taRun()">
+      <button class="btn btn-dark" style="margin:0;" onclick="taRun()">➤</button>
+    </div>
+  </div>
+  <div class="card"><h3>📜 Журнал действий (последние 100)</h3><div id="ta-log-list"></div></div>
+  <div class="card"><h3>🛠 Режим обслуживания и восстановление</h3>
+    <div class="meta">Сейчас: <b id="ta-maint" style="color:#1565c0">выключен</b></div>
+    <button class="btn btn-red" onclick="taMaint(true)">Включить режим обслуживания</button>
+    <button class="btn btn-green" onclick="taMaint(false)">Выключить</button>
+    <div class="meta" style="margin-top:10px;">Восстановление из копии — выберите файл, скачанный командой <b>backup</b>:</div>
+    <input type="file" id="ta-restore-file" accept=".json" onchange="taRestore(this)">
   </div>
 </div>
 </div><!-- /app -->
@@ -614,7 +645,6 @@ body.dark .decor-row{color:#e8eef7}
     <div id="cmdk-results"></div>
   </div>
 </div>
-
 <script>
 // ===== НАСТРОЙКИ =====
 const JB_URL = "https://jsonbox.ru/api.php";
@@ -632,6 +662,14 @@ const GENERAL = '__general__';
 const $ = id => document.getElementById(id);
 const isBoss = u => u && (u.role === 'boss' || u.role === 'genboss');
 const isGenBoss = u => u && u.role === 'genboss';
+const isTechAdmin = u => u && u.role === 'techadmin';
+function roleMark(a){
+  if (!a) return '';
+  if (a.role === 'genboss') return ' 👑';
+  if (a.role === 'boss') return ' ⭐';
+  if (a.role === 'techadmin') return ' 🛠';
+  return '';
+}
 
 // ===== JSONBOX И ОФЛАЙН =====
 async function jbGet(key){
@@ -703,10 +741,10 @@ function mergeMsgs(a, b){
 }
 function mergeState(server){
   server = server || {};
-  const out = { statuses:{}, chat:[], dm:{}, read:{}, wheel:{}, letters:{}, fish:{}, pet:{}, ladder:{}, pages:{}, game:{} };
+  const out = { statuses:{}, chat:[], dm:{}, read:{}, wheel:{}, letters:{}, fish:{}, pet:{}, ladder:{}, pages:{}, game:{}, busyDays:{}, seen:{} };
   Object.keys(server).forEach(k => out[k] = server[k]);
   if (!STATE) { STATE = out; return out; }
-  ['statuses','read','wheel','letters','fish','pet','ladder','pages','game'].forEach(k => out[k] = Object.assign({}, out[k]||{}, STATE[k]||{}));
+  ['statuses','read','wheel','letters','fish','pet','ladder','pages','game','busyDays','seen'].forEach(k => out[k] = Object.assign({}, out[k]||{}, STATE[k]||{}));
   out.chat = mergeMsgs(out.chat, STATE.chat);
   out.dm = {};
   new Set([...Object.keys(server.dm||{}), ...Object.keys(STATE.dm||{})]).forEach(k => out.dm[k] = mergeMsgs(server.dm && server.dm[k], STATE.dm && STATE.dm[k]));
@@ -743,6 +781,15 @@ async function saveData(){
   updateStorageIndicator();
 }
 
+// ===== ЖУРНАЛ ДЕЙСТВИЙ =====
+function logAct(act, who){
+  who = who || (user ? user.login : 'система');
+  DATA.audit = DATA.audit || [];
+  DATA.audit.unshift({ t: new Date().toLocaleString('ru-RU'), who, act });
+  if (DATA.audit.length > 300) DATA.audit.pop();
+  saveData();
+}
+
 // ===== ВХОД =====
 async function hashPassword(pw){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode("smyk4salt::" + pw));
@@ -753,12 +800,15 @@ async function doLogin(){
   const pw = $('in-pass').value;
   const acc = (DATA.accounts||[]).find(a => a.login.toLowerCase() === lg || (a.email||'').toLowerCase() === lg);
   if (!acc || acc.passwordHash !== await hashPassword(pw)) { $('login-err').textContent = 'Неверный логин или пароль'; return; }
+  if (acc.locked) { $('login-err').textContent = 'Аккаунт заблокирован техадмином'; return; }
   user = acc;
   localStorage.setItem('session', acc.login);
+  logAct('вход в систему', acc.login);
   enterApp();
 }
 function logout(prefill){
   const prev = user ? user.login : null;
+  if (user) logAct('выход', user.login);
   user = null; meViewLogin = null; meEditing = false;
   localStorage.removeItem('session');
   closeAccModal();
@@ -770,24 +820,26 @@ function switchAccount(){ logout(true); }
 function enterApp(){
   $('login-screen').style.display = 'none';
   $('app').style.display = 'block';
-  $('account').textContent = (user.avatar ? user.avatar + ' ' : '') + user.name + ' · аккаунт';
+  $('account').textContent = (user.avatar ? user.avatar + ' ' : '') + user.name + roleMark(user) + ' · аккаунт';
   $('tab-boss').style.display = isBoss(user) ? 'block' : 'none';
+  $('tab-techadmin').style.display = isTechAdmin(user) ? 'block' : 'none';
   $('genboss-panel').style.display = isGenBoss(user) ? 'block' : 'none';
   $('links-form').style.display = isBoss(user) ? 'block' : 'none';
   applyTabRules();
   fillWorkerSelect();
   renderAll();
+  applyMaint();
 }
 function applyTabRules(){
   const rules = (DATA && DATA.tabRules) || {};
   const hidden = rules[user.login] || [];
   document.querySelectorAll('.tab').forEach(t => {
-    if (t.id === 'tab-boss') return;
+    if (t.id === 'tab-boss' || t.id === 'tab-techadmin') return;
     t.style.display = hidden.includes(t.dataset.page) ? 'none' : 'block';
   });
 }
 
-// ===== КОНСОЛЬНАЯ КОМАНДА =====
+// ===== КОНСОЛЬНЫЕ КОМАНДЫ =====
 window.showAccounts = function(){
   if (!DATA) return 'Данные ещё не загружены';
   console.table((DATA.accounts||[]).map(a => ({
@@ -796,6 +848,14 @@ window.showAccounts = function(){
   })));
   return 'Список выше.';
 };
+window.setroleTech = async function(login){
+  const a = (DATA.accounts||[]).find(x => x.login === login);
+  if (!a) return console.log('Аккаунт не найден');
+  a.role = 'techadmin';
+  await saveData();
+  console.log('Готово: ' + login + ' теперь techadmin');
+};
+console.log('💡 В консоли: showAccounts() — список аккаунтов; setroleTech("логин") — назначить техадмина.');
 
 // ===== ВКЛАДКИ =====
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
@@ -805,13 +865,14 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   $(t.dataset.page).classList.add('active');
   if (t.dataset.page === 'page-chats') markRead();
   if (t.dataset.page === 'page-honor') renderHonor();
-  if (t.dataset.page === 'page-wheel') renderWheel();
+  if (t.dataset.page === 'page-wheel') { buildWheel(); renderWheel(); }
   if (t.dataset.page === 'page-letters') renderLetters();
   if (t.dataset.page === 'page-fish') updateFishCounter();
   if (t.dataset.page === 'page-pet') renderPet();
   if (t.dataset.page === 'page-skins') renderSkins();
   if (t.dataset.page === 'page-me') renderMe();
   if (t.dataset.page === 'page-boss') renderBoss();
+  if (t.dataset.page === 'page-techadmin') renderTechAdmin();
 });
 function goPage(p){ const t = document.querySelector(`.tab[data-page="${p}"]`); if (t) t.click(); }
 
@@ -830,11 +891,11 @@ function prioNum(t){ return Number(t.priority) || 3; }
 function prioLabel(t){ return PRIO_LABELS[prioNum(t)]; }
 function deadlineOf(t){ return t.deadline || t.to || ''; }
 function canChangeStatus(id){
-  if (isBoss(user)) return true;
+  if (isBoss(user) || isTechAdmin(user)) return true;
   const t = (DATA.tasks||[]).find(x => x.id === id);
   return !!t && t.worker === user.login;
 }
-function myTasks(){ return isBoss(user) ? DATA.tasks : DATA.tasks.filter(t => t.worker === user.login && !isCanceled(t.id)); }
+function myTasks(){ return isBoss(user) || isTechAdmin(user) ? DATA.tasks : DATA.tasks.filter(t => t.worker === user.login && !isCanceled(t.id)); }
 function badgeHtml(id){
   const k = statusKey(id);
   return `<span class="badge-status st-${k}">${k === 'canceled' ? 'Отменено' : STATUS_LABELS[k] || 'Новая'}</span>`;
@@ -863,9 +924,9 @@ function renderTasks(){
   const q = ($('task-filter').value || '').toLowerCase().trim();
   if (q) list = list.filter(t => (t.title||'').toLowerCase().includes(q) || (t.desc||'').toLowerCase().includes(q) || nameOf(t.worker).toLowerCase().includes(q));
   list.sort((a,b) => prioNum(b) - prioNum(a) || deadlineOf(a).localeCompare(deadlineOf(b)));
-  const visible = list.filter(t => !isCanceled(t.id) || isBoss(user));
+  const visible = list.filter(t => !isCanceled(t.id) || isBoss(user) || isTechAdmin(user));
   $('task-list').innerHTML = visible.map(t => {
-    const who = isBoss(user) ? ' <small>(' + nameOf(t.worker) + ')</small>' : '';
+    const who = (isBoss(user) || isTechAdmin(user)) ? ' <small>(' + nameOf(t.worker) + ')</small>' : '';
     const info = deadlineTimerInfo(t);
     return `<div class="task-row" onclick="openTask(${t.id})">
       <span><b>${t.title}</b>${who} ${badgeHtml(t.id)}</span>
@@ -876,7 +937,8 @@ function renderTasks(){
 }
 function openTask(id){
   const t = DATA.tasks.find(x => x.id === id);
-  if (!t || (!isBoss(user) && t.worker !== user.login)) return;
+  if (!t) return;
+  if (!isBoss(user) && !isTechAdmin(user) && t.worker !== user.login) return;
   openTaskId = id;
   $('task-list').style.display = 'none';
   $('task-detail').style.display = 'block';
@@ -908,6 +970,7 @@ function changeStatus(){
     showConfetti(); playJingle();
     $('save-hint').textContent = '🎁 Попытка в игры + вращение колеса + прогресс стремянки и питомца!';
   }
+  logAct('статус «' + v + '» у задания №' + openTaskId);
   markDirty(); renderAll();
 }
 function cancelTask(){
@@ -916,45 +979,13 @@ function cancelTask(){
   if (!confirm('Отменить задание «' + (t ? t.title : '') + '»?')) return;
   STATE.statuses = STATE.statuses || {};
   STATE.statuses[openTaskId] = Object.assign({}, statusOf(openTaskId), { canceled:true, status:'new' });
+  logAct('отменил задание №' + openTaskId);
   backToList();
 }
 function backToList(){
   $('task-detail').style.display = 'none';
   $('task-list').style.display = 'block';
   renderAll();
-}
-
-// ===== ЧЕК-ЛИСТ =====
-function clItems(){ return statusOf(openTaskId).checklist || []; }
-function renderChecklist(){
-  const items = clItems();
-  const done = items.filter(x => x.done).length;
-  $('cl-bar').style.width = (items.length ? Math.round(done/items.length*100) : 0) + '%';
-  $('cl-items').innerHTML = items.map((it, i) => `
-    <div class="checklist-item ${it.done ? 'done' : ''}">
-      <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleClItem(${i})">
-      <span style="flex:1">${it.text}</span>
-      <span class="deadline-timer dl-over" style="cursor:pointer" onclick="removeClItem(${i})">✕</span>
-    </div>`).join('') || '<div class="meta">Пунктов пока нет</div>';
-}
-function toggleClItem(i){
-  const items = clItems(); if (!items[i]) return;
-  items[i].done = !items[i].done;
-  STATE.statuses[openTaskId] = Object.assign({}, statusOf(openTaskId), { checklist: items });
-  markDirty(); renderChecklist();
-}
-function addChecklistItem(){
-  const inp = $('cl-new-text');
-  if (!openTaskId || !inp.value.trim()) return;
-  const items = clItems();
-  items.push({ text: inp.value.trim().slice(0,120), done:false });
-  STATE.statuses[openTaskId] = Object.assign({}, statusOf(openTaskId), { checklist: items });
-  inp.value = ''; markDirty(); renderChecklist();
-}
-function removeClItem(i){
-  const items = clItems(); items.splice(i, 1);
-  STATE.statuses[openTaskId] = Object.assign({}, statusOf(openTaskId), { checklist: items });
-  markDirty(); renderChecklist();
 }
 
 // ===== ЁЛОЧНЫЙ СЧЁТЧИК И ВЫПОЛНЕННАЯ РАБОТА =====
@@ -966,259 +997,282 @@ function renderTreeCounter(){
   if (lbl) lbl.textContent = done + ' / ' + mine.length;
 }
 function renderDoneBox(){
-  const list = (isBoss(user) ? DATA.tasks : DATA.tasks.filter(t => t.worker === user.login))
+  const list = myTasks()
     .filter(t => isDone(t.id) && !isCanceled(t.id))
-    .map(t => `<div class="done-item">✔ ${t.title}${isBoss(user) ? ' — ' + nameOf(t.worker) : ''} (рейтинг ${t.rating || '—'}/5, до ${t.to || '—'})</div>`);
+    .map(t => `<div class="done-item">✔ ${t.title}${(isBoss(user) || isTechAdmin(user)) ? ' — ' + nameOf(t.worker) : ''} (рейтинг ${t.rating || '—'}/5, до ${t.to || '—'})</div>`);
   $('done-list').innerHTML = list.join('') || '<div class="done-item">Пока ничего не выполнено</div>';
 }
 
-  // ===== ФОТО =====
-function fileToCompressedBase64(file){
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const max = 600;
-      let w = img.width, h = img.height;
-      if (w > max || h > max) { const k = Math.min(max/w, max/h); w = Math.round(w*k); h = Math.round(h*k); }
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      c.getContext('2d').drawImage(img, 0, 0, w, h);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', 0.55));
-    };
-    img.onerror = reject;
-    img.src = url;
-  });
+// ===== ЧЕК-ЛИСТ =====
+function clItems(){ return statusOf(openTaskId).checklist || []; }
+function renderChecklist(){
+  const items = clItems();
+  const done = items.filter(x => x.done).length;
+  $('cl-bar').style.width = (items.length ? Math.round(done/items.length*100) : 0) + '%';
+  $('cl-items').innerHTML = items.map((it, i) => `
+    <div class="checklist-item ${it.done ? 'done' : ''}">
+      <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleClItem(${i})">
+      <span style="flex:1;">${it.text.replace(/</g,'&lt;')}</span>
+      <button class="btn btn-red" style="margin:0;padding:2px 8px;" onclick="delClItem(${i})">✕</button>
+    </div>`).join('') || '<div class="meta">Пунктов пока нет</div>';
 }
-async function addPhotos(input){
-  if (!openTaskId || !input.files.length) return;
-  if (!canChangeStatus(openTaskId)) { $('save-hint').textContent = 'Это не ваше задание'; return; }
+function addChecklistItem(){
+  const txt = $('cl-new-text').value.trim();
+  if (!txt || !openTaskId) return;
   const s = statusOf(openTaskId);
-  if ((s.photos||[]).length + input.files.length > 6) { $('save-hint').textContent = '⚠ Максимум 6 фото на задание'; input.value = ''; return; }
-  for (const f of input.files) {
-    try {
-      const b64 = await fileToCompressedBase64(f);
-      if (!s.photos) s.photos = [];
-      s.photos.push({ who: user.login, name: user.name, date: new Date().toISOString().slice(0,10), data: b64 });
-      STATE.statuses[openTaskId] = Object.assign({}, statusOf(openTaskId), { photos: s.photos });
-    } catch(e){ $('save-hint').textContent = 'Не удалось обработать фото'; }
-  }
-  input.value = ''; markDirty(); renderPhotos();
+  STATE.statuses = STATE.statuses || {};
+  STATE.statuses[openTaskId] = Object.assign({ status:'new' }, s);
+  STATE.statuses[openTaskId].checklist = STATE.statuses[openTaskId].checklist || [];
+  STATE.statuses[openTaskId].checklist.push({ text: txt, done:false });
+  $('cl-new-text').value = '';
+  markDirty(); renderChecklist();
 }
-function renderPhotos(){
-  const photos = statusOf(openTaskId).photos || [];
-  $('d-photos').innerHTML = photos.length
-    ? photos.map(p => `<img src="${p.data}" title="${p.name}, ${p.date}" onclick="window.open('${p.data}')">`).join('')
-    : '<span class="photo-caption">Фото пока нет</span>';
+function toggleClItem(i){
+  const s = STATE.statuses && STATE.statuses[openTaskId];
+  if (!s || !s.checklist || !s.checklist[i]) return;
+  s.checklist[i].done = !s.checklist[i].done;
+  markDirty(); renderChecklist();
+}
+function delClItem(i){
+  const s = STATE.statuses && STATE.statuses[openTaskId];
+  if (!s || !s.checklist) return;
+  s.checklist.splice(i, 1);
+  markDirty(); renderChecklist();
 }
 
-// ===== КАЛЕНДАРЬ ЗАНЯТОСТИ =====
-const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
-const DOWS = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
-function toggleCal(){
-  const b = $('cal-box');
-  b.style.display = b.style.display === 'none' || !b.style.display ? 'block' : 'none';
-  renderCalendar();
+// ===== ФОТООТЧЁТ =====
+function photosOf(id){ return statusOf(id).photos || []; }
+function renderPhotos(){
+  const ph = photosOf(openTaskId);
+  $('d-photos').innerHTML = ph.map((p, i) =>
+    `<img src="${p.src}" title="${(p.name||'').replace(/"/g,'')}" onclick="viewPhoto(${i})">`).join('');
 }
-function shiftMonth(d){ calBase = new Date(calBase.getFullYear(), calBase.getMonth()+d, 1); renderCalendar(); }
-function isoOf(y,m,d){ return y + "-" + String(m+1).padStart(2,'0') + "-" + String(d).padStart(2,'0'); }
-function myBusy(){ return (STATE.busyDays && STATE.busyDays[user.login]) || []; }
-function renderCalendar(){
+function addPhotos(input){
+  if (!openTaskId || !input.files.length) return;
+  STATE.statuses = STATE.statuses || {};
+  STATE.statuses[openTaskId] = Object.assign({ status:'new' }, statusOf(openTaskId));
+  const s = STATE.statuses[openTaskId];
+  s.photos = s.photos || [];
+  [...input.files].forEach(f => {
+    if (f.size > 200000) { $('save-hint').textContent = 'Фото «' + f.name + '» слишком большое (макс. 200 КБ)'; return; }
+    const r = new FileReader();
+    r.onload = () => { s.photos.push({ src: r.result, name: f.name }); markDirty(); renderPhotos(); };
+    r.readAsDataURL(f);
+  });
+  input.value = '';
+  logAct('добавил фото в задание №' + openTaskId);
+}
+function viewPhoto(i){
+  const ph = photosOf(openTaskId)[i];
+  if (!ph) return;
+  const w = window.open('');
+  w.document.write('<body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;height:100vh"><img src="' + ph.src + '" style="max-width:100%;max-height:100%"></body>');
+}
+// ===== КАЛЕНДАРЬ ЗАНЯТОСТИ =====
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DOW = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+function busyDaysOf(){ return STATE.busyDays || (STATE.busyDays = {}); }
+function busyKey(login, ds){ return login + '|' + ds; }
+function toggleCal(){
+  const box = $('cal-box');
+  box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  if (box.style.display === 'block') renderCal();
+}
+function shiftMonth(d){ calBase = new Date(calBase.getFullYear(), calBase.getMonth() + d, 1); renderCal(); }
+function renderCal(){
   const y = calBase.getFullYear(), m = calBase.getMonth();
   $('cal-label').textContent = MONTHS[m] + ' ' + y;
-  const busy = new Set(myBusy());
-  const hols = new Set((DATA.holidays||[]).map(h => h.date));
-  const startIdx = (new Date(y, m, 1).getDay() + 6) % 7;
-  const days = new Date(y, m+1, 0).getDate();
-  let html = DOWS.map(d => `<div class="cal-dow">${d}</div>`).join('');
-  for (let i=0;i<startIdx;i++) html += "<div class='cal-cell empty'></div>";
-  for (let d=1; d<=days; d++){
-    const iso = isoOf(y,m,d);
-    const wd = new Date(y, m, d).getDay();
-    let cls = busy.has(iso) ? 'busy' : 'free';
-    if (!busy.has(iso)) { if (hols.has(iso)) cls += ' hol'; else if (wd === 0 || wd === 6) cls += ' weekend'; }
-    html += `<div class="cal-cell ${cls}" onclick="toggleBusyDay('${iso}')">${d}</div>`;
+  const holidays = DATA.holidays || [];
+  let html = DOW.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  const first = new Date(y, m, 1);
+  let start = (first.getDay() + 6) % 7;
+  for (let i = 0; i < start; i++) html += '<div class="cal-cell empty"></div>';
+  const days = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= days; d++) {
+    const ds = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    const dow = new Date(y, m, d).getDay();
+    const isHol = holidays.some(h => h.date === ds);
+    const bd = busyDaysOf()[busyKey(user.login, ds)];
+    let cls = 'cal-cell ';
+    if (isHol) cls += 'hol';
+    else if (bd === 'busy') cls += 'busy';
+    else if (bd === 'free') cls += 'free';
+    else if (dow === 0 || dow === 6) cls += 'weekend';
+    html += `<div class="${cls}" onclick="toggleBusy('${ds}')" title="${isHol ? 'Праздник' : ''}">${d}</div>`;
   }
   $('cal-grid').innerHTML = html;
-  renderBusy();
+  const my = Object.keys(busyDaysOf()).filter(k => k.startsWith(user.login + '|'))
+    .map(k => { const ds = k.split('|')[1]; return `<div class="busy-item"><span>${ds}</span><span class="prio-mark">${busyDaysOf()[k] === 'busy' ? '🚫 не смогу' : '✔ свободен'}</span></div>`; }).join('');
+  $('busy-list').innerHTML = my || '<div class="meta">Отметок пока нет</div>';
 }
-function toggleBusyDay(iso){
-  STATE.busyDays = STATE.busyDays || {};
-  const arr = myBusy();
-  const i = arr.indexOf(iso);
-  if (i >= 0) arr.splice(i,1); else arr.push(iso);
-  STATE.busyDays[user.login] = arr;
-  markDirty(); renderCalendar();
+function toggleBusy(ds){
+  const bd = busyDaysOf();
+  const k = busyKey(user.login, ds);
+  bd[k] = bd[k] === 'busy' ? 'free' : (bd[k] === 'free' ? undefined : 'busy');
+  if (!bd[k]) delete bd[k];
+  markDirty(); renderCal();
 }
-function renderBusy(){
-  const arr = myBusy().slice().sort();
-  $('busy-list').innerHTML = arr.map(d => `<div class="busy-item"><span>${d}</span><span class="deadline-timer dl-over" style="cursor:pointer" onclick="toggleBusyDay('${d}')">✕</span></div>`).join('')
-    || '<div class="busy-item" style="color:#999">Незанятых дней нет — вы доступны всегда</div>';
+
+// ===== ПРАЗДНИКИ И ОБРАТНЫЙ ОТСЧЁТ =====
+function addHoliday(){
+  if (!isBoss(user)) return;
+  const n = $('f-hol-name').value.trim(), d = $('f-hol-date').value;
+  if (!n || !d) { $('save-hint').textContent = 'Заполните название и дату'; return; }
+  DATA.holidays = DATA.holidays || [];
+  DATA.holidays.push({ name: n, date: d });
+  $('f-hol-name').value = ''; $('f-hol-date').value = '';
+  saveData(); renderHolidays(); renderCountdown();
+  logAct('добавил праздник ' + n);
+}
+function renderHolidays(){
+  const list = (DATA.holidays || []).slice().sort((a,b) => a.date.localeCompare(b.date));
+  $('holidays-list').innerHTML = list.map((h, i) =>
+    `<div class="busy-item"><span>🎉 ${h.name} — ${h.date}</span><span><button class="btn btn-red" style="margin:0;padding:2px 8px;" onclick="delHoliday(${i})">✕</button></span></div>`).join('');
+}
+function delHoliday(i){
+  const h = (DATA.holidays || [])[i];
+  DATA.holidays.splice(i, 1);
+  saveData(); renderHolidays(); renderCountdown();
+  if (h) logAct('удалил праздник ' + h.name);
+}
+function renderCountdown(){
+  const list = (DATA.holidays || []).filter(h => h.date >= new Date().toISOString().slice(0,10)).sort((a,b) => a.date.localeCompare(b.date));
+  if (!list.length) { $('h-name').textContent = 'праздников не запланировано'; $('countdown').textContent = ''; return; }
+  const h = list[0];
+  $('h-name').textContent = h.name + ' (' + h.date + ')';
+  const diff = Math.round((new Date(h.date + 'T00:00:00') - new Date()) / 86400000);
+  $('countdown').textContent = diff === 0 ? '🎉 Сегодня!' : 'Осталось дней: ' + diff;
+}
+function openLenta(){
+  if (URLS.lenta) window.open(URLS.lenta, '_blank');
+  else $('save-hint').textContent = 'Адрес ленты ещё не задан';
 }
 
 // ===== ЧАТЫ =====
-function chatKey(a, b){ return [a, b].sort().join('|'); }
-function ensureRead(){
-  STATE.read = STATE.read || {};
-  STATE.read[user.login] = STATE.read[user.login] || { general:0, dm:{} };
-  STATE.read[user.login].dm = STATE.read[user.login].dm || {};
-  return STATE.read[user.login];
-}
-function unreadGeneral(){ return Math.max(0, (STATE.chat||[]).length - (ensureRead().general || 0)); }
-function unreadDm(peer){
-  const arr = (STATE.dm && STATE.dm[chatKey(user.login, peer)]) || [];
-  return Math.max(0, arr.length - ((ensureRead().dm || {})[peer] || 0));
+function unreadFor(chat){
+  const msgs = chat === GENERAL ? (STATE.chat||[]) : (STATE.dm[chat]||[]);
+  const read = (STATE.read || {})[user.login] || {};
+  const last = read[chat] || 0;
+  return msgs.filter(m => (m.t||0) > last && m.who !== user.login).length;
 }
 function totalUnread(){
-  let t = unreadGeneral();
-  (DATA.accounts||[]).forEach(a => { if (a.login !== user.login) t += unreadDm(a.login); });
-  return t;
+  let n = unreadFor(GENERAL);
+  Object.keys(STATE.dm||{}).forEach(k => { if (k.split('|').includes(user.login)) n += unreadFor(k); });
+  return n;
 }
 function markRead(){
-  if (!user) return;
-  const r = ensureRead();
-  if (currentChat === GENERAL) r.general = (STATE.chat||[]).length;
-  else r.dm[currentChat] = ((STATE.dm && STATE.dm[chatKey(user.login, currentChat)])||[]).length;
+  STATE.read = STATE.read || {};
+  STATE.read[user.login] = STATE.read[user.login] || {};
+  const read = STATE.read[user.login];
+  if (currentChat === GENERAL) read[GENERAL] = Date.now();
+  else read[currentChat] = Date.now();
   markDirty();
+  updateTabBadge();
 }
-function playBeep(){
-  try {
-    if (!beepCtx) beepCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = beepCtx.createOscillator(), g = beepCtx.createGain();
-    o.connect(g); g.connect(beepCtx.destination);
-    o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.06;
-    o.start(); o.stop(beepCtx.currentTime + 0.18);
-  } catch(e){}
+function updateTabBadge(){
+  const n = totalUnread();
+  $('tab-badge').style.display = n ? 'inline-block' : 'none';
+  $('tab-badge').textContent = n;
+  document.title = n ? '(' + n + ') ' + BASE_TITLE : BASE_TITLE;
+  lastUnreadTotal = n;
 }
-function playJingle(){
-  if (localStorage.getItem('opt_sound') === 'off') return;
-  try {
-    if (!jingleCtx) jingleCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const notes = [659.25,659.25,659.25, 659.25,659.25,659.25, 659.25,987.77,783.99,659.25,587.33,523.25];
-    notes.forEach((f, i) => {
-      const o = jingleCtx.createOscillator(), g = jingleCtx.createGain();
-      o.connect(g); g.connect(jingleCtx.destination);
-      o.type = 'triangle'; o.frequency.value = f;
-      const t = jingleCtx.currentTime + i * 0.18;
-      g.gain.setValueAtTime(0.07, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-      o.start(t); o.stop(t + 0.18);
-    });
-  } catch(e){}
-}
+function chatKey(a, b){ return [a, b].sort().join('|'); }
 function openChatView(chat){
   currentChat = chat;
-  markRead(); renderChats();
+  document.querySelectorAll('.chat-side-item').forEach(x => x.classList.remove('active'));
+  if (chat === GENERAL) { $('side-general').classList.add('active'); $('chat-title').textContent = 'Общий чат'; }
+  else {
+    const me = document.getElementById('dm-' + chat);
+    if (me) me.classList.add('active');
+    const other = chat.split('|').find(l => l !== user.login);
+    const a = (DATA.accounts||[]).find(x => x.login === other);
+    $('chat-title').textContent = 'Личный чат: ' + (a ? a.name : other) + (a ? roleMark(a) : '');
+  }
+  markRead(); renderChatMsgs();
 }
 function renderChats(){
-  if (!user) return;
-  $('side-general').classList.toggle('active', currentChat === GENERAL);
-  const bg = unreadGeneral();
-  $('badge-general').innerHTML = bg ? `<span class="badge">${bg}</span>` : '';
   $('dm-list').innerHTML = (DATA.accounts||[]).filter(a => a.login !== user.login).map(a => {
-    const mark = a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '');
-    const u = unreadDm(a.login);
-    return `<div class="chat-side-item ${currentChat === a.login ? 'active' : ''}" onclick="openChatView('${a.login}')">
-      <span>${a.avatar ? a.avatar+' ' : ''}${a.name}${mark}</span>${u ? `<span class="badge">${u}</span>` : ''}</div>`;
+    const k = chatKey(user.login, a.login);
+    const n = unreadFor(k);
+    return `<div class="chat-side-item" id="dm-${k}" onclick="openChatView('${k}')">
+      <span>${a.avatar ? a.avatar + ' ' : ''}${a.name}${roleMark(a)}</span><span class="badge" style="${n ? '' : 'display:none'}">${n}</span></div>`;
   }).join('');
-  const title = $('chat-title');
-  if (currentChat === GENERAL) title.textContent = 'Общий чат';
-  else {
-    const a = (DATA.accounts||[]).find(x => x.login === currentChat);
-    title.textContent = 'Личный чат: ' + (a ? a.name : currentChat) + (a && a.role === 'genboss' ? ' 👑' : '');
-  }
-  const msgs = currentChat === GENERAL ? (STATE.chat||[]) : ((STATE.dm && STATE.dm[chatKey(user.login, currentChat)])||[]);
+  renderChatMsgs(); updateTabBadge();
+}
+function renderChatMsgs(){
+  const msgs = currentChat === GENERAL ? (STATE.chat||[]) : (STATE.dm[currentChat]||[]);
+  $('chat-msgs').innerHTML = msgs.map(m => {
+    const av = avatarOf(m.who);
+    const mine = m.who === user.login;
+    const sys = m.who === 'system';
+    return `<div class="msg ${mine ? 'me' : 'other'}" style="${sys ? 'background:#f9a825;color:#3e2723;font-weight:bold;' : ''}">
+      <b>${sys ? '' : (av ? av + ' ' : '') + m.name + roleMark((DATA.accounts||[]).find(x => x.login === m.who))}:</b> ${String(m.text).replace(/</g,'&lt;')}</div>`;
+  }).join('') || '<div class="meta">Сообщений пока нет</div>';
   const box = $('chat-msgs');
-  box.innerHTML = msgs.map(m => `<div class="msg ${m.who === user.login ? 'me' : 'other'}"><b>${avatarOf(m.who)} ${m.name}:</b> ${m.text}</div>`).join('');
   box.scrollTop = box.scrollHeight;
-  const total = totalUnread();
-  const tabBadge = $('tab-badge');
-  tabBadge.style.display = total ? 'inline-block' : 'none';
-  tabBadge.textContent = total;
-  document.title = total ? `(${total}) ${BASE_TITLE}` : BASE_TITLE;
 }
 function sendMsg(){
   const inp = $('chat-text');
-  if (!inp.value.trim()) return;
-  const msg = { who: user.login, name: user.name, text: inp.value.trim(), t: Date.now() };
-  if (currentChat === GENERAL) (STATE.chat = STATE.chat || []).push(msg);
-  else {
-    const key = chatKey(user.login, currentChat);
-    ((STATE.dm = STATE.dm || {})[key] = STATE.dm[key] || []).push(msg);
-    ensureRead().dm[currentChat] = STATE.dm[key].length;
-  }
+  const text = inp.value.trim();
+  if (!text) return;
+  const m = { who: user.login, name: user.name, text: text.slice(0, 500), t: Date.now() };
+  if (currentChat === GENERAL) { STATE.chat = STATE.chat || []; STATE.chat.push(m); }
+  else { STATE.dm = STATE.dm || {}; STATE.dm[currentChat] = STATE.dm[currentChat] || []; STATE.dm[currentChat].push(m); }
   inp.value = '';
-  if (storageFree() < SAFE_MARGIN) trimState();
-  markDirty(); renderChats(); updateStorageIndicator();
+  markDirty(); renderChatMsgs(); renderChats();
+  if (currentChat !== GENERAL) logAct('написал в личный чат (' + currentChat.split('|').join(' ↔ ') + ')');
 }
-async function clearChat(){
+function clearChat(){
   if (!isBoss(user)) return;
-  if (!confirm('Удалить ВСЕ сообщения общего чата?')) return;
+  if (!confirm('Удалить все сообщения общего чата?')) return;
   STATE.chat = [];
-  ensureRead().general = 0;
-  await saveState(); renderAll();
+  saveState(); renderChatMsgs();
+  logAct('очистил общий чат');
 }
 
-// ===== СТРЕМЯНКА И ПОЧЁТ =====
+// ===== ПОЧЁТ И СТРЕМЯНКА =====
 const LADDER_MAX = 30;
-function doneCount(login){ return DATA.tasks.filter(t => t.worker === login && isDone(t.id) && !isCanceled(t.id)).length; }
-function ladderLevel(login){ return Math.min(LADDER_MAX, Math.floor(doneCount(login) / 5) + (STATE.ladder && STATE.ladder[login] || 0)); }
-function ladderTitle(lv){
-  if (lv >= 30) return '🏆 Легенда праздника';
-  if (lv >= 25) return '💎 Бриллиантовый';
-  if (lv >= 18) return '🥇 Золотой мастер';
-  if (lv >= 12) return '🥈 Серебряный санта';
-  if (lv >= 6)  return '🥉 Бронзовый помощник';
-  if (lv >= 1)  return '🌱 Новичок праздника';
-  return '⚪ Внизу лестницы';
+function doneCount(login){
+  return (DATA.tasks||[]).filter(t => t.worker === login && isDone(t.id) && !isCanceled(t.id)).length;
 }
-function bumpLadder(){
-  const lv = ladderLevel(user.login);
-  STATE.ladder = STATE.ladder || {};
-  const prev = STATE.ladder[user.login] || 0;
-  if (lv > prev) { STATE.ladder[user.login] = lv; $('save-hint').textContent = '🔔 Стремянка: ступень ' + lv + ' из 30!'; }
+function ladderOf(login){ return Math.min(LADDER_MAX, Math.floor(doneCount(login) / 5) + (STATE.ladder[login] || 0)); }
+function bumpLadder(){ STATE.ladder[user.login] = (STATE.ladder[user.login] || 0) + 1; }
+function ladderBadge(n){
+  if (n >= 25) return ['<span class="ladder-badge lb-legend">🏆 Легенда</span>', 'Легенда'];
+  if (n >= 18) return ['<span class="ladder-badge lb-diamond">💎 Алмаз</span>', 'Алмаз'];
+  if (n >= 12) return ['<span class="ladder-badge lb-gold">🥇 Золото</span>', 'Золото'];
+  if (n >= 6)  return ['<span class="ladder-badge lb-silver">🥈 Серебро</span>', 'Серебро'];
+  return ['<span class="ladder-badge lb-bronze">🥉 Бронза</span>', 'Бронза'];
 }
 function renderHonor(){
-  const lv = ladderLevel(user.login);
-  let html = '<div class="ladder-track">';
+  const rows = (DATA.accounts||[]).map(a => ({ a, done: doneCount(a.login), lad: ladderOf(a.login) }))
+    .sort((x,y) => y.done - x.done);
+  const medals = ['🥇','🥈','🥉'];
+  $('honor-list').innerHTML = rows.map((r, i) => `
+    <div class="honor-card ${i === 0 ? 'p1' : i === 1 ? 'p2' : i === 2 ? 'p3' : ''}">
+      <span class="honor-place">${medals[i] || (i + 1)}</span>
+      <span><b>${r.a.name}${roleMark(r.a)}</b><div class="meta">${ladderBadge(r.lad)[0]}</div></span>
+      <span class="honor-score"><b>${r.done}</b>выполнено</span>
+    </div>`).join('');
+  const me = rows.find(r => r.a.login === user.login);
+  const myLad = me ? me.lad : 0;
+  let track = '';
   for (let i = 1; i <= LADDER_MAX; i++) {
     let cls = 'ladder-step';
-    if (i <= lv) cls += ' filled';
-    if (i === Math.max(1, lv)) cls += ' mine';
-    html += `<div class="${cls}"></div>`;
+    if (i <= myLad) cls += ' filled';
+    if (i === myLad) cls += ' mine';
+    track += `<div class="${cls}" title="Ступень ${i}"></div>`;
   }
-  html += `</div><div class="meta">${lv} / ${LADDER_MAX} ступеней · ${ladderTitle(lv)} · выполнено: ${doneCount(user.login)}</div>`;
-  $('ladder-track').innerHTML = html;
-  $('ladder-label').textContent = '';
-  const list = (DATA.accounts||[]).map(a => ({ a, s: doneCount(a.login)*10 + ladderLevel(a.login)*5, lv: ladderLevel(a.login) })).sort((x,y) => y.s - x.s);
-  const medals = ['🥇','🥈','🥉'];
-  $('honor-list').innerHTML = list.map((x, i) => `
-    <div class="honor-card p${i+1}">
-      <div class="honor-place">${medals[i] || (i+1)+'.'}</div>
-      <div><b>${x.a.avatar ? x.a.avatar+' ' : ''}${x.a.name}</b>
-      <div class="meta">${ladderTitle(x.lv)} · ступень ${x.lv}/30 · выполнено ${doneCount(x.a.login)}</div></div>
-      <div class="honor-score"><b>${x.s}</b>очков</div>
-    </div>`).join('');
-  renderMyBadges();
-}
-function renderMyBadges(){
-  const lv = ladderLevel(user.login);
-  const dc = doneCount(user.login);
-  const g = myGame();
-  const badges = [
-    { on: dc >= 1, cls:'lb-bronze', txt:'✅ Первое задание' },
-    { on: dc >= 10, cls:'lb-bronze', txt:'🔥 Десяточка' },
-    { on: dc >= 25, cls:'lb-silver', txt:'⚡ Двадцать пять' },
-    { on: lv >= 6, cls:'lb-silver', txt:'🥉 Бронзовая ступень' },
-    { on: lv >= 12, cls:'lb-gold', txt:'🥈 Золотая ступень' },
-    { on: lv >= 18, cls:'lb-gold', txt:'🥇 Мастер лестницы' },
-    { on: lv >= 30, cls:'lb-legend', txt:'🏆 Вершина из 30' },
-    { on: (g.spent||0) > 0, cls:'lb-diamond', txt:'🎮 Игрок' },
-    { on: (STATE.fish && STATE.fish[user.login] && STATE.fish[user.login].caught.length >= 10), cls:'lb-diamond', txt:'🎣 Рыбак' }
-  ].filter(b => b.on);
-  $('my-badges').innerHTML = badges.map(b => `<span class="ladder-badge ${b.cls}">${b.txt}</span>`).join('')
-    || '<div class="meta">Выполните первое задание — появятся бейджи ✨</div>';
+  $('ladder-track').innerHTML = track;
+  $('ladder-label').textContent = `Вы на ступени ${myLad} из ${LADDER_MAX} · до следующей: ${5 - (doneCount(user.login) % 5)} заданий`;
+  const badges = [];
+  if (doneCount(user.login) >= 1) badges.push('🌱 Первое задание');
+  if (doneCount(user.login) >= 10) badges.push('🔥 Десяточка');
+  if (doneCount(user.login) >= 25) badges.push('💪 Двадцать пять');
+  if (rows[0] && rows[0].a.login === user.login) badges.push('🥇 Первый в доске почёта');
+  if ((STATE.fish && Object.keys(STATE.fish).length) || false) {}
+  if (STATE.wheel && STATE.wheel[user.login] && (STATE.wheel[user.login].log||[]).length) badges.push('🎲 Колесовщик');
+  $('my-badges').innerHTML = badges.length ? badges.join(' ') : '<div class="meta">Пока пусто — впереди целая полка!</div>';
 }
 
 // ===== КОЛЕСО ФОРТУНЫ =====
@@ -1287,1281 +1341,906 @@ function spinWheel(){
   }, 4200);
 }
 
-// ===== ПИСЬМА =====
+// ===== ПИСЬМА ДЕДУ МОРОЗУ =====
+function lettersOf(login){ return (STATE.letters || {})[login] || []; }
 function sendLetter(){
-  const text = $('letter-text').value.trim();
-  if (!text) { $('save-hint').textContent = '⚠ Напишите текст письма'; return; }
+  const txt = $('letter-text').value.trim();
+  if (!txt) return;
   STATE.letters = STATE.letters || {};
-  const mine = STATE.letters[user.login] = STATE.letters[user.login] || [];
-  mine.push({ from: user.login, name: user.name, text: text.slice(0,500), t: Date.now(), reply:'' });
-  if (mine.length > 20) mine.shift();
+  STATE.letters[user.login] = STATE.letters[user.login] || [];
+  STATE.letters[user.login].push({ text: txt.slice(0,500), date: new Date().toLocaleString('ru-RU'), reply:'' });
   $('letter-text').value = '';
-  showConfetti(); playJingle(); markDirty(); renderLetters();
-  $('save-hint').textContent = '✉️ Письмо отправлено Деду Морозу!';
+  markDirty(); renderLetters();
+  logAct('отправил письмо Деду Морозу');
+  $('save-hint').textContent = 'Письмо ушло в Лапландию 🎄';
 }
 function renderLetters(){
-  STATE.letters = STATE.letters || {};
-  const mine = STATE.letters[user.login] || [];
-  let html = mine.slice().reverse().map(l => `
+  const list = lettersOf(user.login).slice().reverse();
+  $('letters-list').innerHTML = list.map((l, i) => `
     <div class="letter-card">
-      <div class="meta">${l.name} · ${new Date(l.t).toLocaleString()}</div>
-      <div class="l-text">${l.text}</div>
-      ${l.reply ? `<div class="l-reply">🎅 Дед Мороз: ${l.reply}</div>` : ''}
-    </div>`).join('') || '<div class="letter-card">Писем пока нет. Напишите первое! ✨</div>';
-  if (isGenBoss(user)) {
-    const all = [];
-    Object.keys(STATE.letters).forEach(lg => (STATE.letters[lg]||[]).forEach(l => all.push(l)));
-    all.sort((a,b) => b.t - a.t);
-    if (all.length) html += '<div class="card"><h3>Все письма (только генбосс)</h3>' + all.slice(0,20).map(l => `
-      <div class="letter-card">
-        <div class="meta">${l.name} (${l.from}) · ${new Date(l.t).toLocaleString()}</div>
-        <div class="l-text">${l.text}</div>
-        ${l.reply ? `<div class="l-reply">🎅 ${l.reply}</div>` : `
-        <div style="display:flex;gap:8px;">
-          <input id="lr-${l.t}" placeholder="Ответ от Деда Мороза..." style="flex:1;">
-          <button class="btn btn-green" style="margin:0;padding:8px 12px;" onclick="replyLetter(${l.t})">Ответить</button>
-        </div>`}
-      </div>`).join('') + '</div>';
-  }
-  $('letters-list').innerHTML = html;
+      <div class="l-date">✉️ ${l.date}</div>
+      <div class="l-text">${String(l.text).replace(/</g,'&lt;')}</div>
+      ${l.reply ? `<div class="l-reply">🎅 Ответ Деда Мороза (${l.replyDate || ''}):<br>${String(l.reply).replace(/</g,'&lt;')}</div>` : '<div class="meta">Ожидает ответа…</div>'}
+      ${l.reply ? '' : `<button class="btn btn-gray" style="margin:0;padding:4px 10px;" onclick="delLetter(${lettersOf(user.login).length - 1 - i})">Удалить</button>`}
+    </div>`).join('') || '<div class="meta">Писем пока нет</div>';
 }
-function replyLetter(t){
-  if (!isGenBoss(user)) return;
-  const inp = $('lr-' + t);
-  if (!inp || !inp.value.trim()) return;
-  Object.keys(STATE.letters).forEach(lg => {
-    const l = (STATE.letters[lg]||[]).find(x => x.t === t);
-    if (l) l.reply = inp.value.trim().slice(0,300);
-  });
+function delLetter(i){
+  const arr = STATE.letters[user.login];
+  arr.splice(i, 1);
   markDirty(); renderLetters();
-  $('save-hint').textContent = '🎅 Ответ отправлен';
 }
-
+function bossReplyLetter(login, i){
+  if (!isBoss(user)) return;
+  const r = prompt('Ответ Деда Мороза:');
+  if (!r) return;
+  const l = STATE.letters[login][i];
+  l.reply = r.slice(0,300);
+  l.replyDate = new Date().toLocaleString('ru-RU');
+  saveState();
+}
 // ===== РЫБАЛКА =====
-const FISH_WISHES = ['Здоровья','Успехов в работе','Тёплых вечеров','Меньше дедлайнов','Больше выходных','Чашку какао','Вдохновения','Крепкого сна','Терпения','Хорошего настроения','Приятных коллег','Стабильного интернета','Быстрого ноутбука','Мягкой клавиатуры','Вкусного обеда','Горячей пиццы','Счастливого случая','Лёгких задач','Понятного ТЗ','Доброго босса','Премии','Отгула','Нового кресла','Тёплых носков','Мандаринов','Ёлки у окна','Снега за окном','Путешествия','Книги на вечер','Музыки в наушниках','Умного помощника','Меньше совещаний','Чистого кода','Быстрой доставки','Надёжного подрядчика','Красивого отчёта','Зелёного чек-листа','Радостного клиента','Тихого офиса','Кофе без сахара','Солнечного утра','Лёгкого подъёма','Победы в споре','Свободной пятницы','Долгих каникул','Исполнения мечты','Мяуканья кота','Встречи с Дедом Морозом','Новогоднего волшебства','Много улыбок в новом году'];
-function fishState(){ STATE.fish = STATE.fish || {}; return STATE.fish[user.login] = STATE.fish[user.login] || { caught: [] }; }
+const FISH_TYPES = ['Здоровья','Терпения','Удачи','Счастья','Сил','Вдохновения','Спокойствия','Денег','Друзей','Отпуска','Мотивации','Юмора','Свежих идей','Вкусного кофе','Тёплых носков','Хорошего настроения','Лёгкой работы','Быстрого интернета','Мирных ночей','Точных дедлайнов','Добрых новостей','Приятных клиентов','Полезных знакомств','Ясных задач','Свободного вечера','Успешной недели','Лёгких подъёмов','Крепкого сна','Верных решений','Маленьких побед','Больших результатов','Чистых таблиц','Быстрых совещаний','Тёплой зимы','Снежного Рождества','Гирлянды настроения','Мандаринок','Конфетти','Похвалы от босса','Новых проектов','Стабильности','Роста','Опыта','Навыков','Смелости','Фокуса','Энергии','Радости','Веры в себя','Просто хорошего дня'];
+const FISH_EMOJI = ['🐟','🐠','🐡','🦈','🐬','🐳','🦐','🦀','🐙','🦑'];
+let fishTimer = null, fishingActive = false, fishCaughtNow = 0;
+function fishState(){ STATE.fish = STATE.fish || {}; STATE.fish[user.login] = STATE.fish[user.login] || { album:[] }; return STATE.fish[user.login]; }
 function updateFishCounter(){
-  const f = fishState();
-  $('fish-count').textContent = 'Поймано: ' + f.caught.length + ' из ' + FISH_WISHES.length;
-  $('fish-counter').textContent = '🐟 В пруду плавают пожелания';
-}
-function spawnWish(){
-  const pond = $('fish-pond');
-  const fish = document.createElement('div');
-  fish.className = 'fish';
-  fish.textContent = ['🐟','🐠','🐡','✨','📜'][Math.floor(Math.random()*5)];
-  fish.style.left = (Math.random()*80 + 2) + '%';
-  fish.style.top = (Math.random()*80 + 5) + '%';
-  fish.onclick = () => catchWish(fish);
-  pond.appendChild(fish);
-  setTimeout(() => {
-    fish.style.left = (Math.random()*80 + 2) + '%';
-    fish.style.top = (Math.random()*80 + 5) + '%';
-  }, 600);
-  setTimeout(() => fish.remove(), 4200);
-}
-function catchWish(el){
-  const f = fishState();
-  const pool = FISH_WISHES.filter(w => !f.caught.includes(w));
-  el.remove();
-  if (!pool.length) { $('fish-caught-box').innerHTML = '<div class="fish-caught">🎉 Коллекция полна! Все 50 пожеланий пойманы!</div>'; return; }
-  const wish = pool[Math.floor(Math.random() * pool.length)];
-  f.caught.push(wish);
-  showConfetti(); playJingle(); markDirty(); updateFishCounter();
-  $('fish-caught-box').innerHTML = `<div class="fish-caught">🎣 В сети: «${wish}»!</div><div class="meta">Поймано пожеланий: ${f.caught.length} из ${FISH_WISHES.length}</div>`;
+  const box = $('fish-caught-box'), cnt = $('fish-count');
+  if (cnt) cnt.textContent = ' Коллекция: ' + fishState().album.length + ' / ' + FISH_TYPES.length;
 }
 function startFishing(){
-  $('fish-pond').querySelectorAll('.fish').forEach(f => f.remove());
-  $('fish-caught-box').innerHTML = '';
-  updateFishCounter();
-  for (let i = 0; i < 4; i++) setTimeout(spawnWish, i * 900);
+  if (fishingActive) return;
+  fishingActive = true; fishCaughtNow = 0;
+  const pond = $('fish-pond');
+  pond.querySelectorAll('.fish').forEach(f => f.remove());
+  $('fish-caught-box').innerHTML = '<div class="fish-caught">🎣 Сеть в воде... ловите желания кликом!</div>';
+  fishTimer = setInterval(() => spawnFish(pond), 900);
+  setTimeout(() => {
+    clearInterval(fishTimer); fishingActive = false;
+    pond.querySelectorAll('.fish').forEach(f => f.remove());
+    $('fish-caught-box').innerHTML = '<div class="fish-caught">Сеть вытянута! Поймано пожеланий: ' + fishCaughtNow + '</div>';
+    updateFishCounter(); markDirty(); playJingle();
+  }, 15000);
+}
+function spawnFish(pond){
+  const f = document.createElement('div');
+  f.className = 'fish';
+  f.textContent = FISH_EMOJI[Math.floor(Math.random() * FISH_EMOJI.length)];
+  f.style.left = '5%'; f.style.top = (10 + Math.random() * 70) + '%';
+  pond.appendChild(f);
+  const toRight = Math.random() < 0.5;
+  requestAnimationFrame(() => {
+    f.style.left = toRight ? '88%' : '5%';
+    f.style.top = (10 + Math.random() * 70) + '%';
+  });
+  f.onclick = () => {
+    if (f.dataset.done) return;
+    f.dataset.done = '1';
+    const w = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+    const fs = fishState();
+    if (!fs.album.includes(w)) fs.album.push(w);
+    fishCaughtNow++;
+    $('fish-caught-box').innerHTML = '<div class="fish-caught">🎣 Поймано пожелание: <b>' + w + '</b></div>';
+    f.remove(); markDirty(); updateFishCounter();
+  };
+  setTimeout(() => f.remove(), 1700);
 }
 function showFishAlbum(){
-  const f = fishState();
-  $('fish-album').innerHTML = f.caught.length
-    ? '<div class="fish-album">' + f.caught.map(w => `<div class="fish-card">✨ ${w}</div>`).join('') + '</div>'
-    : '<div class="meta">Коллекция пуста — забросьте сеть!</div>';
+  const fs = fishState();
+  $('fish-album').innerHTML = '<h3 style="margin:8px 0;">📖 Моя коллекция (' + fs.album.length + '/' + FISH_TYPES.length + ')</h3>' +
+    FISH_TYPES.map(w => fs.album.includes(w)
+      ? '<span class="fish-card">' + w + '</span>'
+      : '<span class="fish-card" style="opacity:.35;">???</span>').join('');
 }
 
 // ===== ПИТОМЕЦ =====
-function petState(){
-  STATE.pet = STATE.pet || {};
-  return STATE.pet[user.login] = STATE.pet[user.login] || { xp:0, fed:0, mood:60, last:Date.now() };
-}
-function petFeedByWork(){ const p = petState(); p.xp += 10; p.mood = Math.min(100, p.mood + 5); }
-function petStageOf(xp){
-  if (xp >= 200) return '⛄🎄'; if (xp >= 100) return '⛄⭐';
-  if (xp >= 50) return '⛄'; if (xp >= 15) return '⚪'; return '❄';
-}
+function petState(){ STATE.pet = STATE.pet || {}; STATE.pet[user.login] = STATE.pet[user.login] || { xp:0, mood:70, last:'' }; return STATE.pet[user.login]; }
+function petStage(p){ return p.xp < 30 ? '❄' : p.xp < 100 ? '⛄' : p.xp < 250 ? '🎅' : '🧑‍🎄'; }
 function renderPet(){
-  if (!user) return;
   const p = petState();
-  const hours = (Date.now() - (p.last||Date.now())) / 3600000;
-  if (hours >= 1) { p.mood = Math.max(0, p.mood - Math.floor(hours)); p.last = Date.now(); markDirty(); }
-  $('pet-stage').textContent = petStageOf(p.xp);
-  $('pet-mood').textContent = p.mood >= 80 ? '😄 Счастлив!' : p.mood >= 40 ? '🙂 Хорошее настроение' : p.mood >= 15 ? '😔 Грустит — покормите' : '😢 Совсем замёрз...';
+  $('pet-stage').textContent = petStage(p);
+  $('pet-mood').textContent = p.mood > 70 ? '🙂 Доволен' : p.mood > 30 ? '😐 Нормально' : '🥺 Грустит';
   $('pet-fill').style.width = p.mood + '%';
-  $('pet-info').textContent = 'Опыт: ' + p.xp + ' · накормлен: ' + p.fed + ' раз · до следующей стадии: ' +
-    (p.xp >= 200 ? 'максимум' : ({0:15,15:50,50:100,100:200}[ [0,15,50,100].find(v => p.xp < v) ] - p.xp) + ' опыта');
-  $('pet-hint').textContent = p.xp >= 200 ? 'Питомец вырос — так держать! 🏆' : 'Задания дают +10 опыта, корм и поглаживания поднимают настроение.';
+  $('pet-info').textContent = 'Опыт: ' + p.xp + ' · Настроение: ' + p.mood + '/100';
+  $('pet-hint').textContent = p.mood < 30 ? 'Питомец грустит — выполните задание или покормите его.' : 'Всё хорошо!';
 }
 function petFeed(){
-  const p = petState();
-  p.fed++; p.mood = Math.min(100, p.mood + 20); p.last = Date.now();
-  showConfetti(); playJingle();
-  $('pet-hint').textContent = '🍪 Питомец поел!';
-  renderPet(); markDirty();
+  const p = petState(), today = new Date().toDateString();
+  if (p.last === today) { $('pet-hint').textContent = 'Сегодня уже кормили — приходите завтра! 🍪'; return; }
+  p.last = today; p.mood = Math.min(100, p.mood + 15);
+  markDirty(); renderPet(); playJingle();
 }
-function petStroke(){
-  const p = petState();
-  p.mood = Math.min(100, p.mood + 10); p.last = Date.now();
-  $('pet-hint').textContent = '🤚 Питомцу приятно!';
-  renderPet(); markDirty();
-}
+function petStroke(){ const p = petState(); p.mood = Math.min(100, p.mood + 5); markDirty(); renderPet(); }
+function petFeedByWork(){ const p = petState(); p.xp += 10; p.mood = Math.min(100, p.mood + 10); }
 
-// ===== СКИНЫ И ОБОИ =====
+// ===== ТЕМЫ, ОБОИ, ОПЦИИ ДЕКОРА =====
 const SKINS = {
-  classic:{ name:'🎄 Классика', bg:'linear-gradient(180deg,#0b1e3f,#14315c,#1e4a7a)' },
-  ice:{ name:'❄ Ледяной дворец', bg:'linear-gradient(180deg,#0d2b45,#1b4965,#5fa8d3)' },
-  night:{ name:'🌙 Снежная ночь', bg:'linear-gradient(180deg,#050810,#101a2e,#1b2436)' },
-  gold:{ name:'✨ Золото', bg:'linear-gradient(180deg,#3e2723,#5d4037,#8d6e63)' },
-  forest:{ name:'🌲 Зимний лес', bg:'linear-gradient(180deg,#0a2e0a,#1b5e20,#2e7d32)' }
+  classic:{ name:'Классика', bg:'linear-gradient(180deg,#0b1e3f,#14315c,#1e4a7a)' },
+  red:{ name:'Красный', bg:'linear-gradient(180deg,#5c0b0b,#8c1a1a)' },
+  green:{ name:'Ель', bg:'linear-gradient(180deg,#0b3a1e,#1a5c38)' },
+  purple:{ name:'Фиолет', bg:'linear-gradient(180deg,#2a0b3f,#4a1a6b)' },
+  gold:{ name:'Золото', bg:'linear-gradient(180deg,#5c400b,#8c6a1a)' }
 };
 const WALLS = {
-  none:{ name:'Без обоев', css:null },
-  aurora:{ name:'Северное сияние', css:'linear-gradient(160deg,#05121f,#0b3d5c,#1a6f8f,#2ec4b6)' },
-  sunset:{ name:'Зимний закат', css:'linear-gradient(160deg,#2b1055,#7597de,#ff8a65)' },
-  darksp:{ name:'Космос', css:'linear-gradient(160deg,#020111,#20206b,#4a2c8f)' },
-  candy:{ name:'Пряничная фабрика', css:'linear-gradient(160deg,#5d1010,#a63737,#e8a87c)' }
+  forest:{ name:'Зимний лес', css:'linear-gradient(180deg,#1a3a5c,#4a7a5c 60%,#6a8c4a)' },
+  aurora:{ name:'Северное сияние', css:'linear-gradient(180deg,#051224,#0a3a4a,#1a5c5a,#0a2a5a)' },
+  sunset:{ name:'Закат', css:'linear-gradient(180deg,#2a1a4a,#8c3a5a,#c96a4a)' },
+  night:{ name:'Звёздная ночь', css:'linear-gradient(180deg,#050818,#101a3a,#1a2a5a)' }
 };
 function applySkins(){
   try {
     const wp = localStorage.getItem('wallpaper');
-    if (wp && wp !== 'none' && WALLS[wp] && WALLS[wp].css) {
-      document.body.style.background = WALLS[wp].css;
-      document.body.classList.add('wallpaper-on');
-    } else if (wp === 'custom' && localStorage.getItem('wallpaper_custom')) {
-      document.body.style.background = 'url(' + localStorage.getItem('wallpaper_custom') + ')';
-      document.body.classList.add('wallpaper-on');
-    } else {
-      document.body.style.background = (SKINS[localStorage.getItem('skin')] || SKINS.classic).bg;
-      document.body.classList.remove('wallpaper-on');
-    }
-  } catch(e){
-    document.body.style.background = SKINS.classic.bg;
-    document.body.classList.remove('wallpaper-on');
-  }
+    const custom = localStorage.getItem('wallpaper_custom');
+    if (wp && wp !== 'none' && WALLS[wp]) { document.body.style.background = WALLS[wp].css; document.body.classList.add('wallpaper-on'); }
+    else if (wp === 'custom' && custom) { document.body.style.background = 'url(' + custom + ') center/cover'; document.body.classList.add('wallpaper-on'); }
+    else { document.body.style.background = (SKINS[localStorage.getItem('skin')] || SKINS.classic).bg; document.body.classList.remove('wallpaper-on'); }
+  } catch(e){ document.body.style.background = SKINS.classic.bg; }
 }
 function renderSkins(){
-  $('ck-snow').checked = localStorage.getItem('opt_snow') !== 'off';
+  const cur = localStorage.getItem('skin') || 'classic';
   $('skin-grid').innerHTML = Object.keys(SKINS).map(k =>
-    `<div class="skin-card ${localStorage.getItem('skin') === k ? 'active-skin' : ''}" onclick="setSkin('${k}')">
-      <div class="skin-swatch" style="background:${SKINS[k].bg};"></div>${SKINS[k].name}</div>`).join('');
+    `<div class="skin-card ${k === cur ? 'active-skin' : ''}" style="background:${SKINS[k].bg}" onclick="applySkin('${k}')"><div class="skin-swatch" style="background:${SKINS[k].bg}"></div>${SKINS[k].name}</div>`).join('');
+  const wp = localStorage.getItem('wallpaper') || 'none';
   $('wall-grid').innerHTML = Object.keys(WALLS).map(k =>
-    `<div class="skin-card ${localStorage.getItem('wallpaper') === k ? 'active-skin' : ''}" onclick="setWall('${k}')">
-      <div class="skin-swatch" style="background:${WALLS[k].css || SKINS.classic.bg};"></div>${WALLS[k].name}</div>`).join('');
+    `<div class="skin-card ${k === wp ? 'active-skin' : ''}" style="background:${WALLS[k].css}" onclick="applyWall('${k}')"><div class="skin-swatch" style="background:${WALLS[k].css}"></div>${WALLS[k].name}</div>`).join('');
+  $('ck-snow').checked = localStorage.getItem('opt_snow') !== '0';
 }
-function setSkin(k){ localStorage.setItem('skin', k); applySkins(); renderSkins(); }
-function setWall(k){ localStorage.setItem('wallpaper', k); applySkins(); renderSkins(); }
-function setSnow(on){ localStorage.setItem('opt_snow', on ? 'on' : 'off'); }
+function applySkin(k){ localStorage.setItem('skin', k); localStorage.removeItem('wallpaper'); localStorage.removeItem('wallpaper_custom'); applySkins(); renderSkins(); }
+function applyWall(k){ localStorage.setItem('wallpaper', k); applySkins(); renderSkins(); }
 function uploadWallpaper(input){
   if (!input.files.length) return;
-  const f = input.files[0];
-  if (f.size > 300000) { $('save-hint').textContent = '⚠ Картинка слишком большая (макс. 300 КБ)'; return; }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      const k = Math.min(1, 1200 / Math.max(img.width, img.height));
-      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      localStorage.setItem('wallpaper_custom', c.toDataURL('image/jpeg', 0.7));
-      localStorage.setItem('wallpaper', 'custom');
-      applySkins(); renderSkins();
-      $('save-hint').textContent = '🖼 Обои установлены';
-    };
-    img.src = reader.result;
+  if (input.files[0].size > 500000) { $('save-hint').textContent = 'Картинка слишком большая (макс. 500 КБ)'; return; }
+  const r = new FileReader();
+  r.onload = () => {
+    try { localStorage.setItem('wallpaper_custom', r.result); localStorage.setItem('wallpaper', 'custom'); applySkins(); renderSkins(); }
+    catch(e){ $('save-hint').textContent = 'Картинка не влезла в память устройства'; }
   };
-  reader.readAsDataURL(f);
+  r.readAsDataURL(input.files[0]);
 }
 function clearWallpaper(){ localStorage.removeItem('wallpaper'); localStorage.removeItem('wallpaper_custom'); applySkins(); renderSkins(); }
+function setSnow(v){ setOpt('snow', v); }
+function setOpt(k, v){
+  localStorage.setItem('opt_' + k, v ? '1' : '0');
+  if (k === 'snow') document.body.classList.toggle('no-snow', !v);
+  if (k === 'orn') document.body.classList.toggle('no-orn', !v);
+  if (k === 'anim') document.body.classList.toggle('no-anim', !v);
+  if (k === 'sound') playJingle();
+  $('ck-snow').checked = localStorage.getItem('opt_snow') !== '0';
+  $('ck-snow2').checked = localStorage.getItem('opt_snow') !== '0';
+  $('ck-orn').checked = localStorage.getItem('opt_orn') !== '0';
+  $('ck-anim').checked = localStorage.getItem('opt_anim') !== '0';
+  $('ck-sound').checked = localStorage.getItem('opt_sound') !== '0';
+}
+function applyOpts(){
+  document.body.classList.toggle('no-snow', localStorage.getItem('opt_snow') === '0');
+  document.body.classList.toggle('no-orn', localStorage.getItem('opt_orn') === '0');
+  document.body.classList.toggle('no-anim', localStorage.getItem('opt_anim') === '0');
+}
+function toggleNight(){
+  const m = localStorage.getItem('night') || 'auto';
+  localStorage.setItem('night', m === 'auto' ? 'on' : m === 'on' ? 'off' : 'auto');
+  applyNight();
+}
+function applyNight(){
+  const m = localStorage.getItem('night') || 'auto';
+  const h = new Date().getHours();
+  const auto = h < 8 || h >= 20;
+  document.body.classList.toggle('dark', m === 'on' || (m === 'auto' && auto));
+  $('night-btn').textContent = '🌙 Ночь: ' + m;
+}
+function toggleTheme(){
+  const dark = document.body.classList.toggle('dark');
+  localStorage.setItem('theme_dark', dark ? '1' : '0');
+  if (dark) applyNightOff();
+}
+function applyNightOff(){ localStorage.setItem('night','off'); applyNight(); }
+
+// ===== ССЫЛКИ =====
+function renderLinks(){
+  $('links-list').innerHTML = (DATA.links||[]).map((l, i) =>
+    `<div class="link-item"><a href="${l.url}" target="_blank">${l.name.replace(/</g,'&lt;')}</a>${isBoss(user) ? ' <button class="btn btn-red" style="margin:0;padding:2px 8px;" onclick="delLink(' + i + ')">✕</button>' : ''}</div>`).join('')
+    || '<div class="meta">Ссылок пока нет</div>';
+}
+function addLink(){
+  if (!isBoss(user)) return;
+  const n = $('f-link-name').value.trim(), u = $('f-link-url').value.trim();
+  if (!n || !u) { $('save-hint').textContent = 'Заполните название и адрес'; return; }
+  DATA.links = DATA.links || [];
+  DATA.links.push({ name:n, url:u });
+  $('f-link-name').value = ''; $('f-link-url').value = '';
+  saveData(); renderLinks(); logAct('добавил ссылку ' + n);
+}
+function delLink(i){ DATA.links.splice(i, 1); saveData(); renderLinks(); }
 
 // ===== МОЯ СТРАНИЦА =====
-const ME_BGS = {
-  blue:'linear-gradient(135deg,#0b1e3f,#2b6cb0)', red:'linear-gradient(135deg,#b71c1c,#ff8a65)',
-  green:'linear-gradient(135deg,#1b5e20,#66bb6a)', purple:'linear-gradient(135deg,#4a148c,#ba68c8)',
-  gold:'linear-gradient(135deg,#e65100,#ffd54f)'
+const BG_COLORS = {
+  blue:'linear-gradient(160deg,#1565c0,#42a5f5)', red:'linear-gradient(160deg,#b71c1c,#ef5350)',
+  green:'linear-gradient(160deg,#1b5e20,#66bb6a)', purple:'linear-gradient(160deg,#4a148c,#8e24aa)',
+  gold:'linear-gradient(160deg,#e65100,#ffb300)'
 };
-function ppage(login){
-  login = login || user.login;
+function mePageOf(login){
   STATE.pages = STATE.pages || {};
-  const p = STATE.pages[login] = STATE.pages[login] || {};
-  if (!p.blocks) p.blocks = []; if (!p.icons) p.icons = []; if (!p.photos) p.photos = [];
-  if (!p.widgets) p.widgets = []; if (!p.wall) p.wall = []; if (!p.likes) p.likes = [];
-  if (typeof p.views !== 'number') p.views = 0;
-  if (!p.title) p.title = 'Моя страница';
-  if (!p.emoji) p.emoji = '🎄'; if (!p.bg) p.bg = 'blue';
-  if (typeof p.public !== 'boolean') p.public = false;
-  return p;
-}
-function fillMeVisitSelect(){
-  $('me-visit').innerHTML = '<option value="">Страницы коллег…</option>' +
-    (DATA.accounts||[]).filter(a => a.login !== user.login && ppage(a.login).public)
-      .map(a => `<option value="${a.login}">${a.name}</option>`).join('');
-  $('me-visit').value = meViewLogin || '';
-}
-function visitMePage(login){ meViewLogin = login || null; renderMe(); }
-function toggleMeEdit(){
-  meEditing = !meEditing;
-  $('me-edit').style.display = meEditing ? 'block' : 'none';
-  $('me-edit-toggle').textContent = meEditing ? '✅ Готово' : '✏️ Редактировать';
-  renderMe();
-}
-function meStatsFor(login){
-  const mine = DATA.tasks.filter(t => t.worker === login && !isCanceled(t.id));
-  const done = mine.filter(t => isDone(t.id)).length;
-  const g = (STATE.game && STATE.game[login]) || {};
-  const best = Math.max(g.bestCatch||0, g.bestPac||0, g.bestFlap||0, g.bestMem||0);
-  return { total: mine.length, done, best };
+  STATE.pages[login] = STATE.pages[login] || { title:'', emoji:'🎨', bg:'blue', blocks:[], icons:[], photos:[], widgets:[], public:false, likes:[] };
+  return STATE.pages[login];
 }
 function renderMe(){
-  if (!user) return;
-  fillMeVisitSelect();
-  const who = meViewLogin || user.login;
-  const own = who === user.login;
-  const p = ppage(who);
-  const st = meStatsFor(who);
-  if (!own) meEditing = false;
-  let html = `
-    <div class="me-hero" style="background:${ME_BGS[p.bg] || ME_BGS.blue};">
-      <span class="me-emoji">${p.emoji}</span>
-      <h2>${p.title}</h2>
-      <div class="me-sub">${avatarOf(who)} Страница ${nameOf(who)} (@${who})${own ? ' — это ваша' : ''}${p.public ? ' · 🌍 публичная' : ' · 🔒 приватная'}</div>
-      <div class="me-meta"><span>👁 ${p.views}</span><span>❤️ ${p.likes.length}</span><span>💬 ${p.wall.length}</span></div>
-      ${own ? '' : `<button class="me-like" onclick="likeMePage('${who}')">${p.likes.includes(user.login) ? '❤️ Нравится' : '🤍 Нравится'}</button>`}
-    </div>`;
-  if (p.showStats) html += `<div class="me-block"><h4>📊 Статистика</h4>
-    <div class="me-stat-row">
-      <div class="me-stat"><b>${st.done}</b><span>выполнено из ${st.total}</span></div>
-      <div class="me-stat"><b>${ladderLevel(who)}</b><span>ступень стремянки</span></div>
-      <div class="me-stat"><b>${st.best}</b><span>лучший рекорд</span></div>
-    </div></div>`;
-  html += p.blocks.map((b,i) => `
-    <div class="me-block">
-      ${own && meEditing ? `<div class="ctrls"><button onclick="removeMeBlock(${i})">✕</button></div>` : ''}
-      <h4>${b.h}</h4><div>${b.t}</div>
-    </div>`).join('');
-  if (p.photos.length) html += `<div class="me-block"><h4>📸 Фотоальбом</h4><div class="photo-strip">` +
-    p.photos.map((ph,i) => `<span style="position:relative;display:inline-block;">
-      <img src="${ph.data}" title="${ph.date}" onclick="window.open('${ph.data}')">
-      ${own && meEditing ? `<span class="del" style="display:block;position:absolute;top:2px;right:2px;" onclick="removeMePhoto(${i})">✕</span>` : ''}
-    </span>`).join('') + `</div></div>`;
-  p.widgets.forEach((w, i) => {
-    let inner = '';
-    if (w.type === 'clicker') inner = `<div class="me-stat-row"><div class="me-stat"><b>${p.clicks || 0}</b><span>нажатий всего</span></div></div>
-      <button class="me-like" style="margin-top:10px;" onclick="clickMeWidget('${who}',${i})">${w.emoji} Нажать!</button>`;
-    if (w.type === 'secret') inner = `<button class="me-like" style="margin-top:10px;" onclick="clickMeWidget('${who}',${i})">${w.emoji} Нажми и узнай, что будет</button>`;
-    if (w.type === 'poll') {
-      const votes = (p.pollVotes && p.pollVotes[i]) || {};
-      const total = Object.keys(votes).length;
-      const my = votes[user.login];
-      inner = `<div class="meta"><b>${w.q}</b> · голосов: ${total}${my !== undefined ? ' · ваш голос: «' + w.v[my] + '»' : ''}</div>` +
-        w.v.map((opt, c) => {
-          const n = Object.values(votes).filter(x => x === c).length;
-          const pct = total ? Math.round(n/total*100) : 0;
-          return `<div class="busy-item" style="cursor:pointer" onclick="voteMePoll('${who}',${i},${c})">
-            <span>${my === c ? '✅ ' : ''}${opt}</span><span class="prio-mark">${n} (${pct}%)</span></div>`;
-        }).join('');
-    }
-    if (w.type === 'quiz') {
-      const done = (p.quizDone || {})[user.login + '|' + i];
-      if (done === undefined) inner = `<div class="meta"><b>${w.q}</b></div>` +
-        w.v.map((opt, c) => `<div class="busy-item" style="cursor:pointer" onclick="answerMeQuiz('${who}',${i},${c})"><span>${opt}</span></div>`).join('');
-      else inner = `<div class="meta"><b>${w.q}</b></div>
-        <div class="meta">${done === w.correct ? '🎉 Верно!' : '❌ Неверно. Правильный ответ: «' + w.v[w.correct] + '»'}</div>` +
-        w.v.map((opt, c) => `<div class="busy-item"><span>${c === w.correct ? '✅ ' : (c === done ? '❌ ' : '')}${opt}</span></div>`).join('');
-    }
-    html += `<div class="me-block">
-      ${own && meEditing ? `<div class="ctrls"><button onclick="removeMeWidget(${i})">✕</button></div>` : ''}
-      <h4>${w.emoji} ${w.label}</h4>${inner}
-    </div>`;
-  });
-  if (p.icons.length) {
-    html += `<div class="me-block"><h4>🔗 Иконки</h4><div class="me-icon-grid">` + p.icons.map((ic,i) => `
-      <div class="me-icon" onclick="clickMeIcon('${who}',${i})" title="${ic.url || ''}">
-        <span class="ic">${ic.emoji}</span>
-        <span class="lb">${ic.label || ''}</span>
-        ${own && meEditing ? `<span class="del" onclick="event.stopPropagation();removeMeIcon(${i})">✕</span>` : ''}
-      </div>`).join('') + `</div></div>`;
-  }
-  html += `<div class="me-wall"><h4>💬 Стена страницы</h4>
-    ${p.wall.length ? p.wall.map((w,i) => `
-      <div class="me-wall-item">
-        <span><b>${avatarOf(w.who)} ${w.name}:</b> ${w.text} <small>· ${w.date || ''}</small></span>
-        ${(own || w.who === user.login) ? `<span class="deadline-timer dl-over" style="cursor:pointer" onclick="removeMeWall('${who}',${i})">✕</span>` : ''}
-      </div>`).join('') : '<div class="meta">Пока тихо. Будьте первым! ✨</div>'}
-    <div class="me-wall-form">
-      <input id="me-wall-text" placeholder="Написать на стену..." maxlength="200">
-      <button class="btn btn-green" style="margin:0;" onclick="addMeWall('${who}')">➤</button>
-    </div>
-  </div>`;
-  if (!p.blocks.length && !p.icons.length && !p.photos.length && !p.widgets.length && own) {
-    html += '<div class="me-block" style="text-align:center;color:#999">Нажмите «Редактировать» и создайте свою страницу ✨</div>';
-  }
-  $('me-view').innerHTML = html;
-
-  if (own) {
-    $('me-title').value = p.title;
-    $('me-emoji').value = p.emoji;
-    $('me-bg').value = p.bg;
-    $('me-show-stats').checked = !!p.showStats;
-    $('me-public').checked = !!p.public;
-    $('me-blocks-edit').innerHTML = p.blocks.map((b,i) =>
-      `<div class="checklist-item"><span style="flex:1">📘 ${b.h}</span>
-       <span class="deadline-timer dl-over" style="cursor:pointer" onclick="removeMeBlock(${i})">✕</span></div>`).join('')
-      || '<div class="meta">Блоков пока нет</div>';
-    $('me-icons-edit').innerHTML = p.icons.map((ic,i) =>
-      `<div class="checklist-item"><span style="flex:1">${ic.emoji} ${ic.label || ''}${ic.url ? ' → ' + ic.url : ''}</span>
-       <span class="deadline-timer dl-over" style="cursor:pointer" onclick="removeMeIcon(${i})">✕</span></div>`).join('')
-      || '<div class="meta">Иконок пока нет</div>';
-    $('me-photos').innerHTML = p.photos.map(ph =>
-      `<img src="${ph.data}" title="${ph.date}" onclick="window.open('${ph.data}')">`).join('')
-      || '<span class="photo-caption">Фото пока нет</span>';
-    $('me-widgets-edit').innerHTML = p.widgets.map((w,i) =>
-      `<div class="checklist-item"><span style="flex:1">${w.emoji} ${w.label} (${w.type})</span>
-       <span class="deadline-timer dl-over" style="cursor:pointer" onclick="removeMeWidget(${i})">✕</span></div>`).join('')
-      || '<div class="meta">Виджетов пока нет</div>';
+  const sel = $('me-visit');
+  sel.innerHTML = '<option value="">Страницы коллег…</option>' + (DATA.accounts||[])
+    .filter(a => a.login !== user.login && mePageOf(a.login).public)
+    .map(a => `<option value="${a.login}">${a.name}${roleMark(a)}</option>`).join('');
+  if (meEditing) {
+    $('me-view').innerHTML = '';
+    $('me-edit').style.display = 'block';
+    $('me-edit-toggle').textContent = '👁 Посмотреть';
+    renderMeEdit();
+  } else {
+    $('me-edit').style.display = 'none';
+    $('me-edit-toggle').textContent = '✏️ Редактировать';
+    renderMeView();
   }
 }
+function visitMePage(l){ meViewLogin = l || null; meEditing = false; renderMe(); }
+function toggleMeEdit(){ meEditing = !meEditing; renderMe(); }
+function likeMePage(login){
+  const p = mePageOf(login);
+  p.likes = p.likes || [];
+  const i = p.likes.indexOf(user.login);
+  if (i >= 0) p.likes.splice(i, 1); else p.likes.push(user.login);
+  markDirty(); renderMeView();
+}
+function renderMeView(){
+  const login = meViewLogin || user.login;
+  const p = mePageOf(login);
+  const mine = login === user.login;
+  const liked = (p.likes||[]).includes(user.login);
+  const stats = p.showStats === false ? '' : `<div class="me-stat-row">
+      <div class="me-stat"><b>${doneCount(login)}</b><span>выполнено</span></div>
+      <div class="me-stat"><b>${ladderOf(login)}</b><span>ступень</span></div>
+      <div class="me-stat"><b>${((STATE.fish||{})[login]||{album:[]}).album.length}</b><span>пожеланий</span></div>
+    </div>`;
+  $('me-view').innerHTML = `
+    <div class="me-hero" style="background:${BG_COLORS[p.bg] || BG_COLORS.blue}">
+      <div class="me-emoji">${p.emoji || '🎨'}</div>
+      <h2>${(p.title || 'Страница ' + nameOf(login)).replace(/</g,'&lt;')}</h2>
+      <div class="me-sub">${mine ? 'Это ваша страница' : 'Страница ' + nameOf(login)}</div>
+      ${stats}
+      <button class="me-like" onclick="likeMePage('${login}')">${liked ? '❤ Нравится' : '🤍 Нравится'} ${(p.likes||[]).length}</button>
+    </div>
+    ${(p.blocks||[]).map(b => `<div class="me-block"><h4>${b.h.replace(/</g,'&lt;')}</h4><div>${b.t.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div></div>`).join('')}
+    ${(p.photos||[]).length ? `<div class="me-block"><h4>📷 Фотоальбом</h4><div class="photo-strip">${p.photos.map(ph => `<img src="${ph.src}">`).join('')}</div></div>` : ''}
+    ${(p.icons||[]).length ? `<div class="me-icon-grid">${p.icons.map(ic => `<div class="me-icon" ${ic.url ? `onclick="window.open('${ic.url}','_blank')"` : ''}><span class="ic">${ic.e}</span><span class="lb">${(ic.l||'').replace(/</g,'&lt;')}</span></div>`).join('')}</div>` : ''}
+    ${(p.widgets||[]).map((w, i) => renderWidgetView(login, w, i)).join('')}`;
+}
+function renderWidgetView(owner, w, i){
+  const head = `<div class="me-block"><h4>${w.e || '🖱'} ${(w.l || 'Виджет').replace(/</g,'&lt;')}</h4><div>`;
+  if (w.type === 'clicker')
+    return head + `<button class="btn btn-blue" onclick="widgetClick('${owner}',${i})">Клик!</button> Кликов: <b>${w.clicks||0}</b></div></div>`;
+  if (w.type === 'poll') {
+    const total = (w.votes||[]).reduce((s, x) => s + (x||0), 0);
+    return head + `<div style="margin:4px 0;">${w.q || 'Опрос'}</div>` + (w.opts||[]).map((o, vi) =>
+      `<div class="lc-row"><span class="lc-name" style="cursor:pointer;" onclick="widgetVote('${owner}',${i},${vi})">${o}</span>
+       <div class="lc-bar-wrap"><div class="lc-bar" style="width:${total ? Math.round((w.votes[vi]||0)/total*100) : 0}%;background:#42a5f5;"></div></div>
+       <span class="lc-num">${w.votes[vi]||0}</span></div>`).join('') + '</div></div>';
+  }
+  if (w.type === 'quiz')
+    return head + `<div style="margin:4px 0;">${w.q || ''}</div>` + (w.opts||[]).map((o, vi) =>
+      `<button class="btn btn-gray" style="margin:2px;" onclick="widgetAnswer('${owner}',${i},${vi})">${o}</button>`).join('') + '</div></div>';
+  if (w.type === 'secret')
+    return head + `<button class="btn btn-gold" onclick="widgetSecret('${owner}',${i})">✨ Нажми</button> <b id="ws-${owner}-${i}"></b></div></div>`;
+  return head + '</div></div>';
+}
+function widgetClick(owner, i){ const p = mePageOf(owner); p.widgets[i].clicks = (p.widgets[i].clicks||0) + 1; markDirty(); renderMeView(); playJingle(); }
+function widgetVote(owner, i, vi){
+  const w = mePageOf(owner).widgets[i];
+  w.votes = w.votes || w.opts.map(() => 0);
+  w.votes[vi]++;
+  markDirty(); renderMeView();
+  $('save-hint').textContent = 'Голос учтён!';
+}
+function widgetAnswer(owner, i, vi){
+  const w = mePageOf(owner).widgets[i];
+  const ok = (Number(w.correct) - 1) === vi;
+  $('save-hint').textContent = ok ? '🎉 Верно!' : 'Мимо, попробуйте ещё';
+  if (ok) { showConfetti(); playJingle(); }
+}
+function widgetSecret(owner, i){
+  const phrases = ['Ты нашёл секрет! 🎉','Сегодня будет удачный день ✨','Питому передавай привет 🍪','Сюрприз: ты молодец!','Загадай желание — оно сбудется 🌟'];
+  const el = $('ws-' + owner + '-' + i);
+  if (el) el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+  playJingle();
+}
+function renderMeEdit(){
+  const p = mePageOf(user.login);
+  $('me-title').value = p.title || '';
+  $('me-emoji').value = p.emoji || '🎨';
+  $('me-bg').value = p.bg || 'blue';
+  $('me-show-stats').checked = p.showStats !== false;
+  $('me-public').checked = !!p.public;
+  $('me-blocks-edit').innerHTML = (p.blocks||[]).map((b, i) =>
+    `<div class="me-wall-item"><span><b>${b.h.replace(/</g,'&lt;')}</b></span><span><button class="btn btn-red" style="margin:0;padding:2px 8px;" onclick="delMeBlock(${i})">✕</button></span></div>`).join('') || '<div class="meta">Блоков нет</div>';
+  $('me-icons-edit').innerHTML = (p.icons||[]).map((ic, i) =>
+    `<div class="me-wall-item"><span>${ic.e} ${(ic.l||'').replace(/</g,'&lt;')}</span><span><button class="btn btn-red" style="margin:0;padding:2px 8px;" onclick="delMeIcon(${i})">✕</button></span></div>`).join('') || '<div class="meta">Иконок нет</div>';
+  $('me-photos').innerHTML = (p.photos||[]).map((ph, i) =>
+    `<img src="${ph.src}" onclick="delMePhoto(${i})" title="Клик — удалить фото">`).join('');
+  $('me-widgets-edit').innerHTML = (p.widgets||[]).map((w, i) =>
+    `<div class="me-wall-item"><span>${w.e || ''} ${(w.l || w.type).replace(/</g,'&lt;')}</span><span><button class="btn btn-red" style="margin:0;padding:2px 8px;" onclick="delMeWidget(${i})">✕</button></span></div>`).join('') || '<div class="meta">Виджетов нет</div>';
+}
 function saveMeStyle(){
-  const p = ppage();
-  p.title = $('me-title').value.trim() || 'Моя страница';
-  p.emoji = $('me-emoji').value.trim() || '🎄';
+  const p = mePageOf(user.login);
+  p.title = $('me-title').value.trim().slice(0, 60);
+  p.emoji = $('me-emoji').value || '🎨';
   p.bg = $('me-bg').value;
   p.showStats = $('me-show-stats').checked;
   p.public = $('me-public').checked;
-  markDirty(); renderMe();
+  markDirty(); renderMeEdit();
+  $('save-hint').textContent = 'Оформление сохранено';
+  logAct('обновил оформление своей страницы');
 }
 function addMeBlock(){
   const h = $('me-new-block-h').value.trim(), t = $('me-new-block-t').value.trim();
-  if (!h && !t) { $('save-hint').textContent = '⚠ Заполните заголовок или текст блока'; return; }
-  const p = ppage();
-  p.blocks.push({ h: h || 'Без заголовка', t: t.slice(0,500) });
+  if (!h || !t) { $('save-hint').textContent = 'Заполните заголовок и текст'; return; }
+  const p = mePageOf(user.login);
+  p.blocks = p.blocks || [];
+  p.blocks.push({ h: h.slice(0, 60), t: t.slice(0, 600) });
   $('me-new-block-h').value = ''; $('me-new-block-t').value = '';
-  markDirty(); renderMe();
+  markDirty(); renderMeEdit();
 }
-function removeMeBlock(i){ const p = ppage(); if (!confirm('Удалить блок?')) return; p.blocks.splice(i,1); markDirty(); renderMe(); }
+function delMeBlock(i){ mePageOf(user.login).blocks.splice(i, 1); markDirty(); renderMeEdit(); }
 function addMeIcon(){
-  const emoji = $('me-new-ic-emoji').value.trim();
-  const label = $('me-new-ic-label').value.trim();
-  const url = $('me-new-ic-url').value.trim();
-  if (!emoji) { $('save-hint').textContent = '⚠ Введите эмодзи для иконки'; return; }
-  if (url && !url.startsWith('http')) { $('save-hint').textContent = '⚠ Ссылка должна начинаться с http:// или https://'; return; }
-  const p = ppage();
-  p.icons.push({ emoji, label: label.slice(0,40), url });
+  const e = $('me-new-ic-emoji').value.trim(), l = $('me-new-ic-label').value.trim(), u = $('me-new-ic-url').value.trim();
+  if (!e) { $('save-hint').textContent = 'Выберите эмодзи'; return; }
+  const p = mePageOf(user.login);
+  p.icons = p.icons || [];
+  p.icons.push({ e, l: l.slice(0, 30), url: u });
   $('me-new-ic-emoji').value = ''; $('me-new-ic-label').value = ''; $('me-new-ic-url').value = '';
-  markDirty(); renderMe();
+  markDirty(); renderMeEdit();
 }
-function removeMeIcon(i){ const p = ppage(); if (!confirm('Удалить иконку?')) return; p.icons.splice(i,1); markDirty(); renderMe(); }
-function clickMeIcon(who, i){
-  const ic = ppage(who).icons[i];
-  if (ic && ic.url) window.open(ic.url, '_blank');
-}
-async function addMePhotos(input){
+function delMeIcon(i){ mePageOf(user.login).icons.splice(i, 1); markDirty(); renderMeEdit(); }
+function addMePhotos(input){
   if (!input.files.length) return;
-  const p = ppage();
-  if (p.photos.length + input.files.length > 4) { $('save-hint').textContent = '⚠ Максимум 4 фото на страницу'; input.value = ''; return; }
-  for (const f of input.files) {
-    try { p.photos.push({ data: await fileToCompressedBase64(f), date: new Date().toISOString().slice(0,10) }); }
-    catch(e){ $('save-hint').textContent = 'Не удалось обработать фото'; }
-  }
-  input.value = ''; markDirty(); renderMe();
+  const p = mePageOf(user.login);
+  p.photos = p.photos || [];
+  [...input.files].forEach(f => {
+    if (p.photos.length >= 4) { $('save-hint').textContent = 'Максимум 4 фото'; return; }
+    if (f.size > 200000) { $('save-hint').textContent = 'Фото «' + f.name + '» слишком большое (макс. 200 КБ)'; return; }
+    const r = new FileReader();
+    r.onload = () => { p.photos.push({ src: r.result }); markDirty(); renderMeEdit(); };
+    r.readAsDataURL(f);
+  });
+  input.value = '';
 }
-function removeMePhoto(i){ const p = ppage(); if (!confirm('Удалить фото?')) return; p.photos.splice(i,1); markDirty(); renderMe(); }
-function likeMePage(who){
-  const p = ppage(who);
-  const i = p.likes.indexOf(user.login);
-  if (i >= 0) p.likes.splice(i,1); else { p.likes.push(user.login); showConfetti(); playJingle(); }
-  markDirty(); renderMe();
-}
-function addMeWall(who){
-  const inp = $('me-wall-text');
-  if (!inp.value.trim()) return;
-  const p = ppage(who);
-  p.wall.push({ who: user.login, name: user.name, text: inp.value.trim().slice(0,200), date: new Date().toISOString().slice(0,10) });
-  if (p.wall.length > 30) p.wall.shift();
-  inp.value = ''; playBeep(); markDirty(); renderMe();
-}
-function removeMeWall(who, i){
-  const p = ppage(who);
-  const w = p.wall[i];
-  if (!w || !(who === user.login || w.who === user.login)) return;
-  if (!confirm('Удалить комментарий?')) return;
-  p.wall.splice(i,1); markDirty(); renderMe();
-}
+function delMePhoto(i){ mePageOf(user.login).photos.splice(i, 1); markDirty(); renderMeEdit(); }
 function toggleWidgetFields(){
   const t = $('me-new-w-type').value;
   $('w-opts').style.display = (t === 'poll' || t === 'quiz') ? 'block' : 'none';
 }
 function addMeWidget(){
-  const t = $('me-new-w-type').value;
-  const emoji = $('w-emoji').value.trim() || '✨';
-  const label = $('w-label').value.trim() || 'Виджет';
-  const w = { type: t, emoji, label: label.slice(0,40) };
-  if (t === 'poll' || t === 'quiz') {
-    const q = $('w-q').value.trim();
-    const v = $('w-v').value.split(';').map(s => s.trim()).filter(Boolean);
-    if (!q || v.length < 2) { $('save-hint').textContent = '⚠ Нужны вопрос и минимум 2 варианта через «;»'; return; }
-    w.q = q.slice(0,200); w.v = v;
-    if (t === 'quiz') {
-      const c = Number($('w-correct').value) - 1;
-      if (!(c >= 0 && c < v.length)) { $('save-hint').textContent = '⚠ Укажите правильный номер варианта (1…' + v.length + ')'; return; }
-      w.correct = c;
-    }
+  const type = $('me-new-w-type').value, e = $('w-emoji').value.trim(), l = $('w-label').value.trim();
+  const w = { type, e, l: l.slice(0, 40) };
+  if (type === 'poll' || type === 'quiz') {
+    const q = $('w-q').value.trim(), v = $('w-v').value.split(';').map(s => s.trim()).filter(Boolean);
+    if (!q || v.length < 2) { $('save-hint').textContent = 'Нужны вопрос и минимум 2 варианта через ;'; return; }
+    w.q = q; w.opts = v;
+    if (type === 'quiz') w.correct = Number($('w-correct').value) || 1;
   }
-  const p = ppage();
+  const p = mePageOf(user.login);
+  p.widgets = p.widgets || [];
   p.widgets.push(w);
-  $('w-q').value = ''; $('w-v').value = ''; $('w-correct').value = ''; $('w-emoji').value = ''; $('w-label').value = '';
-  markDirty(); renderMe();
+  $('w-emoji').value = ''; $('w-label').value = ''; $('w-q').value = ''; $('w-v').value = ''; $('w-correct').value = '';
+  markDirty(); renderMeEdit();
 }
-function removeMeWidget(i){ const p = ppage(); if (!confirm('Удалить виджет?')) return; p.widgets.splice(i,1); markDirty(); renderMe(); }
-function clickMeWidget(who, i){
-  const p = ppage(who);
-  const w = p.widgets[i];
-  if (!w) return;
-  if (w.type === 'clicker') { p.clicks = (p.clicks || 0) + 1; showConfetti(); }
-  if (w.type === 'secret') { showConfetti(); playJingle(); }
-  markDirty(); renderMe();
+function delMeWidget(i){ mePageOf(user.login).widgets.splice(i, 1); markDirty(); renderMeEdit(); }
+// ===== ПАНЕЛЬ БОССА =====
+function fillWorkerSelect(){
+  $('f-worker').innerHTML = (DATA.accounts||[])
+    .filter(a => a.role === 'worker' || a.role === 'techadmin' || (isGenBoss(user) && a.role === 'boss'))
+    .map(a => `<option value="${a.login}">${a.name}${roleMark(a)}</option>`).join('');
 }
-function voteMePoll(who, i, choice){
-  const p = ppage(who);
-  p.pollVotes = p.pollVotes || {};
-  p.pollVotes[i] = p.pollVotes[i] || {};
-  p.pollVotes[i][user.login] = choice;
-  playBeep(); markDirty(); renderMe();
+function renderBoss(){
+  if (!isBoss(user)) return;
+  const q = ($('boss-search').value || '').toLowerCase().trim();
+  let list = (DATA.tasks||[]).slice().sort((a,b) => b.id - a.id);
+  if (q) list = list.filter(t => (t.title||'').toLowerCase().includes(q) || nameOf(t.worker).toLowerCase().includes(q));
+  $('boss-tasks').innerHTML = list.map(t => {
+    const info = deadlineTimerInfo(t);
+    return `<div class="boss-list-item" onclick="bossEditTask(${t.id})">
+      <span><b>№${t.id} ${t.title}</b><div class="meta">${nameOf(t.worker)}${roleMark((DATA.accounts||[]).find(x => x.login === t.worker))} · ${badgeHtml(t.id)}</div></span>
+      <span class="prio-mark">${prioLabel(t)} · до ${deadlineOf(t) || '—'} · <span class="deadline-timer ${info.cls}">⏱ ${info.text}</span></span>
+    </div>`;
+  }).join('') || '<div class="meta">Заданий нет</div>';
+  renderStaff(); renderLoadChart(); renderHolidays(); renderCountdown();
+  $('lenta-current').textContent = URLS.lenta || 'не задан';
 }
-function answerMeQuiz(who, i, choice){
-  const p = ppage(who);
-  p.quizDone = p.quizDone || {};
-  p.quizDone[user.login + '|' + i] = choice;
-  if (choice === p.widgets[i].correct) showConfetti();
-  markDirty(); renderMe();
+function bossEditTask(id){
+  const t = (DATA.tasks||[]).find(x => x.id === id);
+  if (!t) return;
+  editingTaskId = id;
+  $('boss-form-title').textContent = 'Изменить задание №' + id;
+  $('f-worker').value = t.worker;
+  $('f-title').value = t.title;
+  $('f-desc').value = t.desc || '';
+  $('f-from').value = t.from || '';
+  $('f-to').value = t.to || '';
+  $('f-priority').value = t.priority || 3;
+  $('f-deadline').value = t.deadline || '';
+  $('f-rating').value = t.rating || 3;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function saveBossTask(){
+  if (!isBoss(user)) return;
+  const title = $('f-title').value.trim();
+  const worker = $('f-worker').value;
+  if (!title || !worker) { $('save-hint').textContent = 'Выберите сотрудника и название работы'; return; }
+  const isNew = !editingTaskId;
+  const t = {
+    id: isNew ? nextTaskId() : editingTaskId,
+    worker,
+    title,
+    desc: $('f-desc').value.trim(),
+    from: $('f-from').value,
+    to: $('f-to').value,
+    priority: Number($('f-priority').value),
+    deadline: $('f-deadline').value,
+    rating: Number($('f-rating').value) || 3
+  };
+  if (isNew) DATA.tasks.push(t); else {
+    const i = DATA.tasks.findIndex(x => x.id === t.id);
+    DATA.tasks[i] = t;
+  }
+  clearBossForm();
+  saveData(); renderBoss(); renderAll();
+  logAct((isNew ? 'создал' : 'изменил') + ' задание «' + t.title + '» для ' + nameOf(worker));
+  $('save-hint').textContent = 'Задание сохранено ✔';
+}
+function nextTaskId(){ return (DATA.tasks||[]).reduce((m, t) => Math.max(m, t.id), 0) + 1; }
+function clearBossForm(){
+  editingTaskId = null;
+  $('boss-form-title').textContent = 'Добавить задание';
+  $('f-title').value = ''; $('f-desc').value = ''; $('f-from').value = ''; $('f-to').value = '';
+  $('f-priority').value = 3; $('f-deadline').value = ''; $('f-rating').value = '';
+}
+function exportCSV(){
+  if (!isBoss(user)) return;
+  let csv = '\uFEFF№;Название;Сотрудник;Статус;С;До;Дедлайн;Важность;Рейтинг\n';
+  (DATA.tasks||[]).forEach(t => {
+    csv += [t.id, t.title, nameOf(t.worker), STATUS_LABELS[statusKey(t.id)] || 'Новая', t.from||'', t.to||'', deadlineOf(t), prioLabel(t), t.rating||''].join(';').replace(/\n/g,' ') + '\n';
+  });
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tasks-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  logAct('выгрузил CSV-отчёт');
+}
+function renderStaff(){
+  $('boss-staff').innerHTML = (DATA.accounts||[]).filter(a => a.role !== 'genboss').map(a => {
+    const mine = (DATA.tasks||[]).filter(t => t.worker === a.login);
+    const busy = Object.keys(STATE.busyDays||{}).filter(k => k.startsWith(a.login + '|') && STATE.busyDays[k] === 'busy');
+    return `<div class="staff-card" onclick="staffDetail('${a.login}')">
+      <h4>${a.avatar ? a.avatar + ' ' : ''}${a.name}${roleMark(a)} <small style="color:#999">(@${a.login})</small></h4>
+      <div class="meta">Заданий: ${mine.length} · Выполнено: ${mine.filter(t => isDone(t.id)).length} · Не может в дни: ${busy.length}</div>
+    </div>`;
+  }).join('');
+}
+function staffDetail(login){
+  const a = (DATA.accounts||[]).find(x => x.login === login);
+  const mine = (DATA.tasks||[]).filter(t => t.worker === login);
+  const bd = Object.keys(STATE.busyDays||{}).filter(k => k.startsWith(login + '|'));
+  const seen = (STATE.seen||{})[login];
+  const html = `<div class="card"><h4>${a.avatar||''} ${a.name}${roleMark(a)} — ${fmtSeen(seen)}</h4>` +
+    mine.map(t => `<div class="busy-item"><span>№${t.id} ${t.title}</span><span>${badgeHtml(t.id)}</span></div>`).join('') +
+    (bd.length ? '<div class="meta">Дни занятости: ' + bd.map(k => k.split('|')[1]).join(', ') + '</div>' : '') + '</div>';
+  const w = window.open('');
+  w.document.write('<body style="font-family:Arial;padding:20px;background:#f7fbff">' + html + '</body>');
+}
+function renderLoadChart(){
+  const rows = (DATA.accounts||[]).filter(a => a.role === 'worker' || a.role === 'techadmin')
+    .map(a => ({ a, n: (DATA.tasks||[]).filter(t => t.worker === a.login && !isDone(t.id) && !isCanceled(t.id)).length }));
+  const max = Math.max(1, ...rows.map(r => r.n));
+  $('load-chart').innerHTML = rows.map(r => {
+    const pct = Math.round(r.n / max * 100);
+    const col = r.n <= 2 ? '#66bb6a' : r.n <= 4 ? '#f9a825' : '#ef5350';
+    return `<div class="lc-row"><span class="lc-name">${r.a.name}${roleMark(r.a)}</span>
+      <div class="lc-bar-wrap"><div class="lc-bar" style="width:${pct}%;background:${col};"></div></div>
+      <span class="lc-num">${r.n}</span></div>`;
+  }).join('') || '<div class="meta">Нет сотрудников</div>';
+}
+function saveLenta(){
+  if (!isBoss(user)) return;
+  DATA.urls = DATA.urls || {};
+  DATA.urls.lenta = $('f-lenta').value.trim();
+  URLS = DATA.urls;
+  saveData();
+  $('save-hint').textContent = 'Адрес ленты сохранён ✔';
 }
 
-// ===== АККАУНТ =====
+// ===== ГЕНБОСС: АККАУНТЫ =====
+async function addAccount(){
+  if (!isGenBoss(user)) return;
+  const lg = $('nb-login').value.trim().toLowerCase();
+  const nm = $('nb-name').value.trim();
+  const pw = $('nb-pass').value;
+  const role = $('nb-role') ? $('nb-role').value : 'worker';
+  if (!lg || !pw) { $('save-hint').textContent = 'Заполните логин и пароль'; return; }
+  if (!/^[a-z0-9_]+$/.test(lg)) { $('save-hint').textContent = 'Логин — только латиница, цифры и _'; return; }
+  if ((DATA.accounts||[]).some(a => a.login === lg)) { $('save-hint').textContent = 'Такой логин уже есть'; return; }
+  DATA.accounts.push({ login: lg, name: nm || lg, role, passwordHash: await hashPassword(pw), passwordPlain: pw, avatar: '🙂' });
+  $('nb-login').value = ''; $('nb-name').value = ''; $('nb-pass').value = '';
+  await saveData();
+  renderGenBossAccounts(); fillWorkerSelect();
+  logAct('создал аккаунт ' + lg + ' (роль ' + role + ')');
+  $('save-hint').textContent = 'Сотрудник добавлен ✔';
+}
+function renderGenBossAccounts(){
+  if (!isGenBoss(user)) return;
+  $('genboss-accounts').innerHTML = (DATA.accounts||[]).map(a => `
+    <div class="staff-card">
+      <h4>${a.avatar ? a.avatar + ' ' : ''}${a.name}${roleMark(a)} <small style="color:#999">(@${a.login})</small></h4>
+      <div class="meta">Роль: ${a.role} · Пароль: ${a.passwordPlain ? '(виден боссу: ' + a.passwordPlain + ')' : 'неизвестен'}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-blue" style="margin:0;padding:4px 10px;" onclick="setRole('${a.login}')">Сменить роль</button>
+        <button class="btn btn-gray" style="margin:0;padding:4px 10px;" onclick="resetPass('${a.login}')">Сменить пароль</button>
+        <button class="btn btn-red" style="margin:0;padding:4px 10px;" onclick="deleteAccount('${a.login}')">Удалить</button>
+      </div>
+    </div>`).join('');
+}
+async function setRole(login){
+  if (!isGenBoss(user)) return;
+  const a = (DATA.accounts||[]).find(x => x.login === login);
+  const order = ['worker','boss','techadmin','genboss'];
+  const cur = order.indexOf(a.role);
+  a.role = order[(cur + 1) % order.length];
+  await saveData();
+  renderGenBossAccounts(); enterApp();
+  logAct('сменил роль ' + login + ' → ' + a.role);
+}
+async function resetPass(login){
+  if (!isGenBoss(user)) return;
+  const pw = prompt('Новый пароль для ' + login);
+  if (!pw) return;
+  const a = (DATA.accounts||[]).find(x => x.login === login);
+  a.passwordHash = await hashPassword(pw);
+  a.passwordPlain = pw;
+  await saveData();
+  renderGenBossAccounts();
+  logAct('сменил пароль аккаунта ' + login);
+}
+async function deleteAccount(login){
+  if (!isGenBoss(user)) return;
+  if (!confirm('Удалить аккаунт ' + login + '?')) return;
+  DATA.accounts = DATA.accounts.filter(x => x.login !== login);
+  await saveData();
+  renderGenBossAccounts(); fillWorkerSelect();
+  logAct('удалил аккаунт ' + login);
+}
+function saveTabRules(){
+  if (!isGenBoss(user)) return;
+  const raw = $('nb-tabs').value.trim();
+  const rules = {};
+  raw.split('\n').forEach(line => {
+    const m = line.split(':');
+    if (m.length < 2) return;
+    const lg = m[0].trim().toLowerCase();
+    rules[lg] = m.slice(1).join(':').split(',').map(s => s.trim()).filter(Boolean);
+  });
+  DATA.tabRules = rules;
+  saveData();
+  $('save-hint').textContent = 'Правила вкладок сохранены ✔';
+  logAct('обновил правила вкладок');
+}
+
+// ===== АККАУНТ: МОДАЛКА =====
 function openAccModal(){
-  $('acc-info').textContent = user.name + ' · логин: ' + user.login + ' · роль: ' + user.role;
-  $('acc-err').textContent = ''; $('acc-err').style.color = '';
-  $('acc-newname').value = user.name;
-  $('acc-avatar').value = user.avatar || '';
+  $('acc-info').innerHTML = `${user.avatar || '🙂'} <b>${user.name}</b> (@${user.login}) · ${user.role}${roleMark(user)}<br>Хранилище: ${fmtBytes(usedBytes())} из 1 МБ`;
+  $('acc-newlogin').value = user.login;
+  $('acc-avatar').value = user.avatar || '🙂';
+  $('acc-err').textContent = '';
   $('acc-modal').style.display = 'flex';
 }
 function closeAccModal(){ $('acc-modal').style.display = 'none'; }
 async function changeMyPassword(){
-  const err = $('acc-err'); err.textContent = ''; err.style.color = '';
-  if (user.passwordHash !== await hashPassword($('acc-oldpass').value)) { err.textContent = 'Старый пароль неверный'; return; }
-  const np = $('acc-newpass').value;
-  if (np.length < 3) { err.textContent = 'Минимум 3 символа'; return; }
-  user.passwordHash = await hashPassword(np);
-  user.passwordPlain = np;
+  const oldp = $('acc-oldpass').value, newp = $('acc-newpass').value;
+  if (user.passwordHash !== await hashPassword(oldp)) { $('acc-err').textContent = 'Старый пароль неверный'; return; }
+  if (newp.length < 3) { $('acc-err').textContent = 'Пароль — минимум 3 символа'; return; }
+  user.passwordHash = await hashPassword(newp);
+  user.passwordPlain = '';
   await saveData();
-  err.style.color = '#2e7d32'; err.textContent = 'Пароль изменён ✔';
   $('acc-oldpass').value = ''; $('acc-newpass').value = '';
+  $('acc-err').textContent = '';
+  $('save-hint').textContent = 'Пароль изменён ✔';
+  logAct('сменил свой пароль');
 }
 async function changeMyName(){
-  const nn = $('acc-newname').value.trim();
-  const err = $('acc-err'); err.textContent = ''; err.style.color = '';
-  if (!nn || nn.length > 30) { err.textContent = 'Имя: от 1 до 30 символов'; return; }
-  user.name = nn;
+  const n = $('acc-newname').value.trim();
+  if (!n) return;
+  user.name = n.slice(0, 30);
   await saveData();
-  $('account').textContent = (user.avatar ? user.avatar+' ' : '') + user.name + ' · аккаунт';
-  err.style.color = '#2e7d32'; err.textContent = 'Имя изменено ✔';
-  renderAll();
+  closeAccModal(); enterApp();
+  logAct('сменил имя на «' + n + '»');
 }
 async function changeMyAvatar(){
-  user.avatar = $('acc-avatar').value.trim();
+  user.avatar = $('acc-avatar').value || '🙂';
   await saveData();
-  $('account').textContent = (user.avatar ? user.avatar+' ' : '') + user.name + ' · аккаунт';
-  const err = $('acc-err');
-  err.style.color = '#2e7d32'; err.textContent = 'Иконка изменена ✔';
-  renderAll();
+  closeAccModal(); enterApp();
+  logAct('сменил аватар');
 }
-function changeMyLogin(){
+async function changeMyLogin(){
   const nl = $('acc-newlogin').value.trim().toLowerCase();
-  const err = $('acc-err'); err.textContent = ''; err.style.color = '';
-  if (!/^[a-z0-9_]{3,20}$/.test(nl)) { err.textContent = 'Логин: латиница/цифры/_ от 3 до 20 символов'; return; }
-  if (nl === user.login) { err.textContent = 'Это уже ваш логин'; return; }
-  if ((DATA.accounts||[]).some(a => a.login === nl)) { err.textContent = 'Такой логин уже занят'; return; }
+  if (!/^[a-z0-9_]+$/.test(nl)) { $('acc-err').textContent = 'Логин — только латиница, цифры и _'; return; }
+  if ((DATA.accounts||[]).some(a => a.login === nl && a.login !== user.login)) { $('acc-err').textContent = 'Такой логин занят'; return; }
   const oldL = user.login;
   user.login = nl;
-  (DATA.tasks||[]).forEach(t => { if (t.worker === oldL) t.worker = nl; });
-  (STATE.chat||[]).forEach(m => { if (m.who === oldL) m.who = nl; });
-  Object.keys(STATE.dm||{}).forEach(k => {
-    if (k.split('|').includes(oldL)) {
-      const nk = k.split('|').map(x => x === oldL ? nl : x).sort().join('|');
-      if (nk !== k) { STATE.dm[nk] = STATE.dm[k]; delete STATE.dm[k]; }
-    }
-    (STATE.dm[k]||[]).forEach(m => { if (m.who === oldL) m.who = nl; });
-  });
-  ['read','wheel','letters','fish','pet','ladder','pages','game','busyDays'].forEach(k => {
-    if (STATE[k] && STATE[k][oldL] !== undefined) { STATE[k][nl] = STATE[k][oldL]; delete STATE[k][oldL]; }
-  });
-  Object.keys(STATE.pages||{}).forEach(lg => {
-    const p = STATE.pages[lg];
-    ['likes'].forEach(f => { if (p[f] && p[f].includes(oldL)) p[f] = p[f].map(x => x === oldL ? nl : x); });
-  });
   localStorage.setItem('session', nl);
-  saveData(); saveState();
-  err.style.color = '#2e7d32'; err.textContent = 'Логин изменён ✔';
-  $('acc-info').textContent = user.name + ' · логин: ' + user.login + ' · роль: ' + user.role;
-  fillWorkerSelect(); renderAll();
+  await saveData();
+  closeAccModal(); enterApp();
+  logAct('сменил логин ' + oldL + ' → ' + nl);
 }
+function logoutWrap(){ logout(); }
 
-// ===== ХРАНИЛИЩЕ =====
+// ===== ЛИЧНОЕ ХРАНИЛИЩЕ =====
 function openStorageModal(){
-  $('st-write').value = user.jbWrite || '';
-  $('st-read').value = user.jbRo || '';
+  $('st-write').value = localStorage.getItem('my_write_key') || '';
+  $('st-read').value = localStorage.getItem('my_read_key') || '';
   $('st-err').textContent = '';
   $('storage-modal').style.display = 'flex';
 }
 function closeStorageModal(){ $('storage-modal').style.display = 'none'; }
 async function saveMyKeys(){
   const w = $('st-write').value.trim(), r = $('st-read').value.trim();
-  if (!w || !r) { $('st-err').textContent = 'Вставьте оба ключа (или закройте окно)'; return; }
-  user.jbWrite = w; user.jbRo = r;
-  await saveData();
-  closeStorageModal();
-  $('save-hint').textContent = '🗄 Хранилище привязано';
-}
-
-// ===== КАТАЛОГ ИКОНОК =====
-const ICON_CATALOG = {
-  '🎄 Праздник': ['🎄','🎅','🤶','🧑‍🎄','⛄','❄','🌨','🔔','🎁','🕯','⭐','✨','🎉','🎊','🎈','🛷','🥂','🌟'],
-  '💼 Работа': ['📌','📎','📝','📋','📂','📁','🗓','⏰','⏳','✅','❌','⚙️','🔧','🛠','📊','💰','💼','🔍','🔑'],
-  '🙂 Люди': ['😀','😎','🤩','😇','🥳','😴','🤯','👍','👏','🙏','💪','🫶','❤️','🧡','💛','💚','💙','💜'],
-  '🐱 Животные': ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐧','🦉','🦋','🐢','🐬'],
-  '🍎 Еда': ['🍎','🍊','🍋','🍌','🍇','🍓','🍒','🥑','🥕','🍞','🧀','🍗','🍕','🍔','🍟','🍩','🍪','🎂','🍫','☕','🍵'],
-  '⚽ Дела': ['⚽','🏀','🎾','🎯','🎮','🎲','🎨','🎧','🎤','🎸','📷','🚲','✈️','🚗','🏠','🌲','🌸','🌊','☀️','🌙'],
-  '💬 Символы': ['🔗','📌','🔖','💬','💭','👁','⚡','💡','🧩','🏆','🥇','🥈','🥉','🎖','🚀','🛡','❗','❓','🔒','🔓']
-};
-function openIconPicker(targetId){
-  iconPickerTarget = targetId || 'me-new-ic-emoji';
-  $('ip-content').innerHTML = Object.keys(ICON_CATALOG).map(cat =>
-    `<div class="ip-cat">${cat}</div><div class="ip-grid">` +
-    ICON_CATALOG[cat].map(e => `<span onclick="pickIcon('${e}')">${e}</span>`).join('') + `</div>`).join('');
-  $('icon-picker').style.display = 'flex';
-}
-function closeIconPicker(){ $('icon-picker').style.display = 'none'; }
-function pickIcon(e){
-  const inp = $(iconPickerTarget);
-  if (inp) inp.value = e;
-  closeIconPicker();
-}
-
-// ===== ДЕКОР =====
-function optOn(k){ return localStorage.getItem('opt_' + k) !== 'off'; }
-function setOpt(k, on){
-  localStorage.setItem('opt_' + k, on ? 'on' : 'off');
-  applyDecor();
-  if (k === 'sound') playJingle();
-}
-function openDecorModal(){
-  ['snow','orn','anim','sound'].forEach(k => $('ck-' + k).checked = optOn(k));
-  $('decor-modal').style.display = 'flex';
-}
-function closeDecorModal(){ $('decor-modal').style.display = 'none'; }
-function applyDecor(){
-  document.body.classList.toggle('no-snow', !optOn('snow'));
-  document.body.classList.toggle('no-orn', !optOn('orn'));
-  document.body.classList.toggle('no-anim', !optOn('anim'));
-}
-
-// ===== ЗВЁЗДЫ И ГИРЛЯНДЫ =====
-(function initDeco(){
-  const stars = $('stars-layer');
-  for (let i = 0; i < 60; i++) {
-    const s = document.createElement('div');
-    s.className = 'star';
-    s.style.left = Math.random()*100 + '%';
-    s.style.top = Math.random()*100 + '%';
-    s.style.animationDelay = Math.random()*3 + 's';
-    stars.appendChild(s);
-  }
-  const fill = (id, n) => { const b = $(id); if (b) b.innerHTML = '<span></span>'.repeat(n); };
-  fill('gar1', 14); fill('gar2', 12);
-})();
-
-// ===== ИГРЫ =====
-function myGame(){
-  STATE.game = STATE.game || {};
-  const g = STATE.game[user.login] = STATE.game[user.login] || { spent: 0, earned: 0, rewarded: [] };
-  return g;
-}
-function attemptsLeft(){ const g = myGame(); return Math.max(0, (g.earned||0) - (g.spent||0)); }
-function grantAttempt(taskId){
-  const g = myGame();
-  if (g.rewarded.includes(taskId)) return;
-  g.rewarded.push(taskId);
-  if (g.rewarded.length > 200) g.rewarded.shift();
-  g.earned = (g.earned || 0) + 1;
-}
-function renderGameButton(){
-  const btn = $('game-btn');
-  if (!btn || !user) return;
-  const a = attemptsLeft();
-  btn.style.display = a > 0 ? 'inline-block' : 'none';
-  btn.textContent = '🎁 Играть (попытки: ' + a + ')';
-}
-let gameActive = false, gameKind = 'catch', gameScore = 0, gameEndAt = 0;
-let gameTimerId = null, gameSpawnId = null, gameLoopId = null, pacGhostId = null;
-function openGame(){
-  renderGameButton();
-  $('game-info').textContent = 'Выберите игру. Каждая игра — одна попытка.';
-  $('game-score').textContent = '0';
-  const field = $('game-field');
-  field.className = ''; field.innerHTML = '';
-  $('pac-pad').style.display = 'none';
-  $('game-modal').style.display = 'flex';
-  gameActive = false;
-}
-function startGame(kind){
-  const a = attemptsLeft();
-  if (a <= 0) { $('game-info').textContent = '⚠ Попыток нет — выполните задание со статусом «Готово»!'; return; }
-  gameKind = kind; gameActive = true; gameScore = 0;
-  $('game-score').textContent = '0';
-  const bestKey = 'best' + kind.charAt(0).toUpperCase() + kind.slice(1);
-  $('game-best').textContent = myGame()[bestKey] || 0;
-  $('game-info').textContent = 'Попытка активна! После игры останется: ' + (a - 1);
-  const field = $('game-field');
-  field.innerHTML = '';
-  clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
-  if (kind === 'catch') startCatch();
-  if (kind === 'pac') startPac();
-  if (kind === 'flap') startFlap();
-  if (kind === 'mem') startMem();
-}
-function startCatch(){
-  const field = $('game-field');
-  field.className = '';
-  $('pac-pad').style.display = 'none';
-  $('game-info').textContent = 'Кликайте подарки 🎁, не трогайте угли 🔥. 20 секунд!';
-  gameEndAt = Date.now() + 20000;
-  gameTimerId = setInterval(() => {
-    const left = Math.max(0, Math.ceil((gameEndAt - Date.now())/1000));
-    $('game-info').textContent = 'Осталось: ' + left + ' с';
-    if (Date.now() >= gameEndAt) endGame();
-  }, 250);
-  gameSpawnId = setInterval(spawnGift, 500);
-}
-function spawnGift(){
-  if (!gameActive || gameKind !== 'catch') return;
-  const field = $('game-field');
-  const isCoal = Math.random() < 0.10;
-  const el = document.createElement('div');
-  el.textContent = isCoal ? '🔥' : (Math.random() < 0.1 ? '⭐' : '🎁');
-  el.style.cssText = 'position:absolute; font-size:34px; cursor:pointer; user-select:none; left:' + Math.random()*88 + '%; top:-36px;';
-  el.onclick = () => {
-    if (!gameActive) return;
-    gameScore += isCoal ? -1 : 1;
-    $('game-score').textContent = gameScore;
-    el.remove();
-  };
-  field.appendChild(el);
-  let y = -36;
-  const fall = setInterval(() => {
-    if (!gameActive){ clearInterval(fall); el.remove(); return; }
-    y += 3.5;
-    el.style.top = y + 'px';
-    if (y > 310){ clearInterval(fall); el.remove(); }
-  }, 50);
-}
-const PAC_W = 11, PAC_H = 9;
-let pacGrid = [], pacPos = { x:5, y:4 }, pacTotal = 0, pacGhost = { x:9, y:1 };
-function startPac(){
-  const field = $('game-field');
-  field.className = 'pac';
-  $('pac-pad').style.display = 'block';
-  $('game-info').textContent = 'Соберите все 🎁, но не дайте призраку 👻 вас поймать!';
-  pacGrid = []; pacTotal = 0;
-  for (let y = 0; y < PAC_H; y++){
-    pacGrid.push([]);
-    for (let x = 0; x < PAC_W; x++){
-      const wall = y === 0 || y === PAC_H-1 || x === 0 || x === PAC_W-1;
-      const pellet = !wall && Math.random() < 0.7 && !(x === 5 && y === 4);
-      if (pellet) pacTotal++;
-      pacGrid[y].push({ wall, pellet });
-    }
-  }
-  pacPos = { x:5, y:4 }; pacGhost = { x: PAC_W-2, y:1 };
-  renderPac();
-  clearInterval(pacGhostId);
-  pacGhostId = setInterval(ghostStep, 450);
-}
-function renderPac(){
-  const field = $('game-field');
-  let html = '';
-  for (let y = 0; y < PAC_H; y++)
-    for (let x = 0; x < PAC_W; x++){
-      const c = pacGrid[y][x];
-      if (x === pacPos.x && y === pacPos.y) html += '<div class="pac-cell free">🎅</div>';
-      else if (x === pacGhost.x && y === pacGhost.y) html += '<div class="pac-cell free">👻</div>';
-      else if (c.wall) html += '<div class="pac-cell wall"></div>';
-      else if (c.pellet) html += '<div class="pac-cell free">🎁</div>';
-      else html += '<div class="pac-cell free"></div>';
-    }
-  field.innerHTML = html;
-  if (gameScore >= pacTotal && pacTotal > 0) { gameScore += 5; endGame(); }
-}
-function pacMove(dx, dy){
-  if (!gameActive || gameKind !== 'pac') return;
-  const nx = pacPos.x + dx, ny = pacPos.y + dy;
-  if (nx < 0 || ny < 0 || nx >= PAC_W || ny >= PAC_H || pacGrid[ny][nx].wall) return;
-  pacPos = { x: nx, y: ny };
-  if (pacGrid[ny][nx].pellet) {
-    pacGrid[ny][nx].pellet = false;
-    gameScore++;
-    $('game-score').textContent = gameScore;
-  }
-  if (pacGhost.x === pacPos.x && pacGhost.y === pacPos.y) { endGame(); return; }
-  renderPac();
-}
-function ghostStep(){
-  if (!gameActive || gameKind !== 'pac') return;
-  const dirs = [[1,0],[-1,0],[0,1],[0,-1]].map(d => ({
-    d,
-    dist: Math.abs((pacGhost.x + d[0]) - pacPos.x) + Math.abs((pacGhost.y + d[1]) - pacPos.y)
-  })).sort((a,b) => a.dist - b.dist);
-  for (const {d} of dirs) {
-    const nx = pacGhost.x + d[0], ny = pacGhost.y + d[1];
-    if (nx < 0 || ny < 0 || nx >= PAC_W || ny >= PAC_H || pacGrid[ny][nx].wall) continue;
-    pacGhost = { x: nx, y: ny };
-    break;
-  }
-  if (pacGhost.x === pacPos.x && pacGhost.y === pacPos.y) { endGame(); return; }
-  renderPac();
-}
-let flapY = 140, flapVel = 0, flapPipes = [];
-function startFlap(){
-  const field = $('game-field');
-  field.className = '';
-  $('pac-pad').style.display = 'none';
-  $('game-info').textContent = 'Клик или пробел — взмах. Пролетайте между сугробами ☃!';
-  flapY = 140; flapVel = 0; flapPipes = [];
-  const bird = document.createElement('div');
-  bird.id = 'flap-bird';
-  bird.textContent = '❄';
-  bird.style.cssText = 'position:absolute; left:40px; font-size:26px; z-index:5; user-select:none;';
-  field.appendChild(bird);
-  field.onclick = flapJump;
-  gameSpawnId = setInterval(spawnFlapPipe, 1600);
-  gameLoopId = setInterval(() => {
-    if (!gameActive) return;
-    flapVel += 0.16; flapY += flapVel;
-    const h = field.clientHeight;
-    if (flapY > h - 20 || flapY < -10) { endGame(); return; }
-    bird.style.top = flapY + 'px';
-    bird.style.transform = 'rotate(' + Math.max(-25, Math.min(45, flapVel*8)) + 'deg)';
-    flapPipes.forEach(p => {
-      p.x -= 2.2;
-      p.top.style.left = p.x + 'px'; p.bot.style.left = p.x + 'px';
-      if (!p.passed && p.x + 34 < 40) { p.passed = true; gameScore++; $('game-score').textContent = gameScore; }
-      if (p.x < 66 && p.x + 34 > 40) {
-        if (flapY < p.gapTop || flapY > p.gapTop + 110) { endGame(); return; }
-      }
-    });
-    flapPipes = flapPipes.filter(p => {
-      if (p.x < -50) { p.top.remove(); p.bot.remove(); return false; }
-      return true;
-    });
-  }, 30);
-}
-function spawnFlapPipe(){
-  if (!gameActive || gameKind !== 'flap') return;
-  const field = $('game-field');
-  const W = field.clientWidth, H = field.clientHeight;
-  const gapTop = 30 + Math.random() * (H - 170);
-  const top = document.createElement('div');
-  top.className = 'flap-pipe';
-  top.style.cssText = `left:${W+40}px; top:0; height:${gapTop}px;`;
-  top.textContent = '☃';
-  const bot = document.createElement('div');
-  bot.className = 'flap-pipe';
-  bot.style.cssText = `left:${W+40}px; top:${gapTop+110}px; height:${H-gapTop-110}px;`;
-  bot.textContent = '☃';
-  field.appendChild(top); field.appendChild(bot);
-  flapPipes.push({ x: W+40, gapTop, top, bot, passed: false });
-}
-function flapJump(){ if (gameActive && gameKind === 'flap') flapVel = -4.2; }
-let memCards = [], memOpen = [], memMoves = 0, memMatched = 0;
-function startMem(){
-  const field = $('game-field');
-  field.className = '';
-  $('pac-pad').style.display = 'none';
-  $('game-info').textContent = 'Найдите все пары за минимум ходов!';
-  const set = ['🎄','🎅','🎁','❄','⭐','🔔','⛄','🕯'];
-  memCards = [...set, ...set].sort(() => Math.random() - 0.5).map(e => ({ e, open:false, done:false }));
-  memOpen = []; memMoves = 0; memMatched = 0;
-  renderMem();
-}
-function renderMem(){
-  const field = $('game-field');
-  field.style.display = 'grid';
-  field.style.gridTemplateColumns = 'repeat(4, 1fr)';
-  field.style.gap = '6px';
-  field.style.padding = '6px';
-  field.innerHTML = memCards.map((c,i) =>
-    `<div class="me-icon" style="width:auto; font-size:30px; padding:14px 4px;" onclick="memClick(${i})">${c.done || c.open ? c.e : '❔'}</div>`).join('');
-  $('game-score').textContent = memMoves;
-}
-function memClick(i){
-  if (!gameActive || gameKind !== 'mem') return;
-  const c = memCards[i];
-  if (c.done || c.open) return;
-  c.open = true; memOpen.push(i);
-  renderMem();
-  if (memOpen.length === 2) {
-    memMoves++;
-    const [a, b] = memOpen;
-    if (memCards[a].e === memCards[b].e) {
-      memCards[a].done = memCards[b].done = true;
-      memMatched++; memOpen = [];
-      renderMem();
-      if (memMatched === memCards.length/2) endGame();
-    } else {
-      setTimeout(() => {
-        if (!gameActive) return;
-        memCards[a].open = memCards[b].open = false;
-        memOpen = []; renderMem();
-      }, 700);
-    }
-  }
-}
-function endGame(){
-  if (!gameActive) return;
-  gameActive = false;
-  clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
-  $('game-field').onclick = null;
-  const g = myGame();
-  g.spent = (g.spent || 0) + 1;
-  const key = 'best' + gameKind.charAt(0).toUpperCase() + gameKind.slice(1);
-  const isRecord = gameScore > (g[key] || 0);
-  if (isRecord) g[key] = gameScore;
-  alert((isRecord ? '🏆 Новый рекорд! ' : 'Игра окончена! ') + 'Результат: ' + gameScore + '\nРекорд: ' + g[key] + '\nПопыток осталось: ' + attemptsLeft());
-  $('game-modal').style.display = 'none';
-  renderGameButton();
+  if (!w || !r) { $('st-err').textContent = 'Нужны оба ключа'; return; }
+  try {
+    const test = await fetch(JB_URL + "?action=get", { headers: { Authorization: "Bearer " + r } });
+    if (!test.ok) { $('st-err').textContent = 'Ключ чтения не работает'; return; }
+  } catch(e) { $('st-err').textContent = 'Нет связи с jsonbox'; return; }
+  localStorage.setItem('my_write_key', w);
+  localStorage.setItem('my_read_key', r);
+  STATE.pages[user.login].storage = { w, r };
   markDirty();
+  closeStorageModal();
+  $('save-hint').textContent = 'Ключи сохранены — публичная страница теперь у вас ✔';
+  logAct('настроил личное хранилище');
 }
-function closeGameModal(){
-  if (gameActive) {
-    gameActive = false;
-    clearInterval(gameTimerId); clearInterval(gameSpawnId); clearInterval(gameLoopId); clearInterval(pacGhostId);
-    myGame().spent = (myGame().spent || 0) + 1;
+// ===== ТЕХАДМИН: КОМАНДНАЯ СТРОКА И КОМАНДЫ =====
+const TECHADMIN_COMMANDS = {
+  help: { desc: 'Показать справку по командам', fn: () => { $('ta-output').innerHTML = Object.keys(TECHADMIN_COMMANDS).map(k => `<b>${k}</b>: ${TECHADMIN_COMMANDS[k].desc}`).join('<br>'); } },
+  clear: { desc: 'Очистить вывод консоли', fn: () => { $('ta-output').innerHTML = ''; } },
+  resetdb: { desc: 'Сбросить базу данных (только для тестов!)', fn: async () => { if (!confirm('Вы уверены? Это удалит все задачи и аккаунты!')) return; DATA = {}; STATE = {}; await saveData(); $('ta-output').innerHTML = 'База сброшена. Перезагрузка…'; setTimeout(() => location.reload(), 1000); } },
+  backup: { desc: 'Создать резервную копию в JSON', fn: () => { const blob = new Blob([JSON.stringify({ DATA, STATE }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup-' + new Date().toISOString().slice(0,10) + '.json'; a.click(); $('ta-output').innerHTML = 'Резервная копия создана!'; } },
+  restore: { desc: 'Восстановить из JSON (вставить текст)', fn: async () => { const txt = prompt('Вставьте JSON из резервной копии:'); if (!txt) return; try { const b = JSON.parse(txt); DATA = b.DATA || {}; STATE = b.STATE || {}; await saveData(); $('ta-output').innerHTML = 'Восстановление завершено!'; renderAll(); } catch(e){ $('ta-output').innerHTML = 'Ошибка формата JSON'; } } },
+  stats: { desc: 'Статистика хранилища и пользователей', fn: () => {
+    const users = (DATA.accounts||[]).length;
+    const tasks = (DATA.tasks||[]).length;
+    $('ta-output').innerHTML = `Пользователей: ${users} | Заданий: ${tasks} | Хранилище: ${fmtBytes(usedBytes())} из ~1 МБ (localStorage)`;
+  } },
+  audit: { desc: 'Вывести последние 20 действий из лога', fn: () => {
+    const log = (STATE.audit||[]).slice(-20).reverse();
+    $('ta-output').innerHTML = log.length ? log.map(l => `<div class="meta">${l.time} — ${l.user} ${l.action}</div>`).join('') : 'Лог пуст';
+  } },
+  flushcache: { desc: 'Очистить временные данные (STATE, кроме аккаунтов/задач)', fn: () => { STATE = { accounts: DATA.accounts || [] }; $('ta-output').innerHTML = 'Временные данные очищены'; } },
+  setflag: { desc: 'Установить флаг (setflag key value)', fn: (args) => {
+    if (args.length < 2) return $('ta-output').innerHTML = 'Формат: setflag key value';
+    const [k,v] = args;
+    STATE.flags = STATE.flags || {};
+    STATE.flags[k] = v;
     markDirty();
-  }
-  $('game-modal').style.display = 'none';
-  renderGameButton();
+    $('ta-output').innerHTML = `Флаг ${k} = ${v} установлен`;
+  } }
+};
+function runTechAdminCommand(input){
+  const parts = input.trim().toLowerCase().split(/\s+/);
+  const cmd = parts[0];
+  const args = parts.slice(1);
+  if (!TECHADMIN_COMMANDS[cmd]) { $('ta-output').innerHTML = `<b>Неизвестная команда</b>: ${cmd}. Введите <code>help</code>`; return; }
+  TECHADMIN_COMMANDS[cmd].fn(args);
 }
-document.addEventListener('keydown', e => {
-  if (!gameActive) return;
-  const map = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0], w:[0,-1], s:[0,1], a:[-1,0], d:[1,0] };
-  if (gameKind === 'pac' && map[e.key]) { e.preventDefault(); pacMove(...map[e.key]); }
-  if (e.key === ' ' && gameKind === 'flap') { e.preventDefault(); flapJump(); }
-});
-
-// ===== БОСС =====
-function fillWorkerSelect(){
-  $('f-worker').innerHTML = (DATA.accounts||[])
-    .filter(a => a.role === 'worker' || (isGenBoss(user) && a.role === 'boss'))
-    .map(a => `<option value="${a.login}">${a.name}${a.role === 'boss' ? ' ⭐ (босс)' : ''}</option>`).join('');
-}
-function saveBossTask(){
-  if (!isBoss(user)) return;
-  const fields = { 'f-title':'название работы', 'f-desc':'описание', 'f-from':'дату начала',
-    'f-to':'дату окончания', 'f-deadline':'дедлайн', 'f-rating':'рейтинг' };
-  for (const [id, name] of Object.entries(fields)) {
-    if (!$(id).value.trim()) { $('save-hint').textContent = '⚠ Заполните ' + name + ' — пустых полей быть не должно'; return; }
-  }
-  const pool = (DATA.accounts||[]).filter(a => a.role === 'worker' || (isGenBoss(user) && a.role === 'boss'));
-  if (!pool.length) { $('save-hint').textContent = '⚠ Сначала добавьте сотрудников (генбосс)'; return; }
-  const isNew = !editingTaskId;
-  const t = {
-    id: editingTaskId || Math.max(0, ...DATA.tasks.map(x => x.id||0)) + 1,
-    worker: $('f-worker').value,
-    title: $('f-title').value.trim(),
-    desc: $('f-desc').value.trim(),
-    from: $('f-from').value, to: $('f-to').value,
-    priority: Number($('f-priority').value),
-    deadline: $('f-deadline').value,
-    rating: Number($('f-rating').value) || 3
-  };
-  if (editingTaskId) DATA.tasks[DATA.tasks.findIndex(x => x.id === editingTaskId)] = t;
-  else DATA.tasks.push(t);
-  if (isNew) {
-    STATE.statuses = STATE.statuses || {};
-    STATE.statuses[t.id] = { status:'new' };
-  }
-  clearBossForm();
-  saveData().then(renderAll);
-}
-function editBossTask(id){
-  const t = DATA.tasks.find(x => x.id === id);
-  if (!t) return;
-  editingTaskId = id;
-  $('boss-form-title').textContent = 'Редактировать задание №' + id;
-  fillWorkerSelect();
-  $('f-worker').value = t.worker;
-  $('f-title').value = t.title;
-  $('f-desc').value = t.desc;
-  $('f-from').value = t.from; $('f-to').value = t.to;
-  $('f-priority').value = prioNum(t);
-  $('f-deadline').value = t.deadline || '';
-  $('f-rating').value = t.rating;
-  window.scrollTo({ top:0, behavior:'smooth' });
-}
-function deleteBossTask(id){
-  if (!confirm('Удалить задание №' + id + '?')) return;
-  DATA.tasks = DATA.tasks.filter(x => x.id !== id);
-  if (STATE.statuses) delete STATE.statuses[id];
-  saveData(); saveState().then(renderAll);
-}
-function clearBossForm(){
-  editingTaskId = null;
-  $('boss-form-title').textContent = 'Добавить задание';
-  ['f-title','f-desc','f-from','f-to','f-deadline','f-rating'].forEach(id => $(id).value = '');
-  $('f-priority').value = '3';
-}
-function renderBoss(){
-  const q = ($('boss-search').value || '').toLowerCase().trim();
-  let list = DATA.tasks.slice();
-  if (q) list = list.filter(t => (t.title||'').toLowerCase().includes(q) || nameOf(t.worker).toLowerCase().includes(q));
-  list.sort((a,b) => prioNum(b) - prioNum(a) || deadlineOf(a).localeCompare(deadlineOf(b)));
-  $('boss-tasks').innerHTML = list.map(t => `
-    <div class="boss-list-item" onclick="editBossTask(${t.id})">
-      <span><b>${t.title}</b> → ${nameOf(t.worker)} ${badgeHtml(t.id)}</span>
-      <span><span class="prio-mark">${prioLabel(t)} · ${deadlineOf(t) || '—'}</span>
-      <button class="btn btn-red" style="padding:4px 10px; margin:0 0 0 8px;" onclick="event.stopPropagation();deleteBossTask(${t.id})">✕</button></span>
-    </div>`).join('') || '<div class="boss-list-item">Заданий пока нет</div>';
-  $('boss-staff').innerHTML = (DATA.accounts||[])
-    .filter(a => a.role === 'worker' || a.role === 'boss').map(a => {
-      const busy = (STATE.busyDays && STATE.busyDays[a.login]) || [];
-      const mine = DATA.tasks.filter(t => t.worker === a.login);
-      const done = mine.filter(t => isDone(t.id) && !isCanceled(t.id)).length;
-      const canceled = mine.filter(t => isCanceled(t.id)).length;
-      const photoCount = mine.reduce((n,t) => n + (statusOf(t.id).photos || []).length, 0);
-      const mark = a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '');
-      return `<div class="staff-card">
-        <h4>${a.avatar ? a.avatar+' ' : ''}${a.name}${mark}</h4>
-        <div class="meta">Выполнено: <b style="color:#2e7d32">${done}</b> из ${mine.length - canceled}${canceled ? ' · отменено: ' + canceled : ''} · фотоотчётов: ${photoCount}</div>
-        <div class="meta">Не сможет работать: ${busy.slice().sort().join(', ') || 'все дни свободны'}</div>
-        <div class="meta">Задания: ${mine.map(t => `${t.title} — ${STATUS_LABELS[statusKey(t.id)] || 'не готово'}`).join('; ') || 'нет'}</div>
-      </div>`;
-    }).join('');
-  const people = (DATA.accounts||[]).filter(a => a.role === 'worker' || a.role === 'boss');
-  const counts = people.map(a => DATA.tasks.filter(t => t.worker === a.login && !isCanceled(t.id) && !isDone(t.id)).length);
-  const maxN = Math.max(1, ...counts);
-  $('load-chart').innerHTML = people.map((a, i) => {
-    const pct = Math.round(counts[i] / maxN * 100);
-    const color = pct > 66 ? '#d32f2f' : (pct > 33 ? '#f9a825' : '#43a047');
-    return `<div class="lc-row">
-      <span class="lc-name">${a.avatar ? a.avatar+' ' : ''}${a.name}</span>
-      <div class="lc-bar-wrap"><div class="lc-bar" style="width:${pct}%; background:${color};"></div></div>
-      <span class="lc-num">${counts[i]}</span></div>`;
-  }).join('') || '<div class="meta">Сотрудников нет</div>';
-  $('holidays-list').innerHTML = (DATA.holidays||[]).map((h, i) =>
-    `<div class="busy-item"><span>${h.name} — <b>${h.date}</b></span>
-     <span class="deadline-timer dl-over" style="cursor:pointer" onclick="deleteHoliday(${i})">✕</span></div>`).join('')
-    || '<div class="busy-item" style="color:#999">Праздников пока нет</div>';
-  const lc = $('lenta-current');
-  if (lc) lc.textContent = URLS.lenta || 'не задан';
-  if (isGenBoss(user)) renderGenBossAccounts();
-}
-async function addHoliday(){
-  const name = $('f-hol-name').value.trim(), date = $('f-hol-date').value;
-  if (!name || !date) { $('save-hint').textContent = '⚠ Укажите название и дату'; return; }
-  (DATA.holidays = DATA.holidays || []).push({ name, date });
-  $('f-hol-name').value = ''; $('f-hol-date').value = '';
-  await saveData(); renderAll();
-}
-async function deleteHoliday(i){
-  if (!confirm('Удалить праздник?')) return;
-  DATA.holidays.splice(i, 1);
-  await saveData(); renderAll();
-}
-async function saveLenta(){
-  const url = $('f-lenta').value.trim();
-  if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) { $('save-hint').textContent = '⚠ Адрес должен начинаться с http:// или https://'; return; }
-  (DATA.urls = DATA.urls || {}).lenta = url;
-  URLS = DATA.urls;
-  await saveData(); renderBoss();
-}
-function openLenta(){
-  if (URLS.lenta) window.open(URLS.lenta, '_blank');
-  else $('save-hint').textContent = '⚠ Адрес ленты не задан';
-}
-function renderGenBossAccounts(){
-  $('genboss-accounts').innerHTML = (DATA.accounts||[]).map(a => `
-    <div class="staff-card">
-      <h4>${a.avatar ? a.avatar+' ' : ''}${a.name}${a.role === 'genboss' ? ' 👑' : (a.role === 'boss' ? ' ⭐' : '')} <small>(${a.login})</small></h4>
-      <div class="meta">Роль: <b>${a.role}</b> · пароль: ${a.passwordPlain || '—'}</div>
-      <button class="btn btn-blue" style="padding:6px 12px;" onclick="setRole('${a.login}','${a.role === 'genboss' ? 'boss' : 'genboss'}')">${a.role === 'genboss' ? 'Снять генбосса' : 'Сделать генбоссом'}</button>
-      <button class="btn btn-gray" style="padding:6px 12px;" onclick="setRole('${a.login}','${a.role === 'worker' ? 'boss' : 'worker'}')">${a.role === 'worker' ? 'Сделать боссом' : 'Сделать работником'}</button>
-      ${a.login !== user.login ? `<button class="btn btn-red" style="padding:6px 12px;" onclick="deleteAccount('${a.login}')">✕</button>` : ''}
-    </div>`).join('');
-}
-async function addAccount(){
-  if (!isGenBoss(user)) return;
-  const lg = $('nb-login').value.trim().toLowerCase();
-  const nm = $('nb-name').value.trim() || lg;
-  const pw = $('nb-pass').value;
-  if (!/^[a-z0-9_]{3,20}$/.test(lg)) { $('save-hint').textContent = '⚠ Логин: латиница/цифры/_ от 3 до 20 символов'; return; }
-  if (pw.length < 3) { $('save-hint').textContent = '⚠ Пароль — минимум 3 символа'; return; }
-  if ((DATA.accounts||[]).some(a => a.login === lg)) { $('save-hint').textContent = '⚠ Логин занят'; return; }
-  DATA.accounts.push({ login: lg, name: nm, role:'worker', passwordHash: await hashPassword(pw), passwordPlain: pw });
-  $('nb-login').value = ''; $('nb-name').value = ''; $('nb-pass').value = '';
-  await saveData(); fillWorkerSelect(); renderAll();
-  $('save-hint').textContent = 'Сотрудник «' + nm + '» добавлен ✔';
-}
-async function setRole(login, role){
-  const a = DATA.accounts.find(x => x.login === login);
-  if (!a || !confirm('Сделать «' + a.name + '» роль «' + role + '»?')) return;
-  a.role = role;
-  await saveData(); fillWorkerSelect(); renderAll();
-}
-async function deleteAccount(login){
-  if (!confirm('Удалить сотрудника «' + nameOf(login) + '»?')) return;
-  DATA.accounts = DATA.accounts.filter(a => a.login !== login);
-  ['read','wheel','letters','fish','pet','ladder','pages','game','busyDays'].forEach(k => {
-    if (STATE[k] && STATE[k][login]) delete STATE[k][login];
-  });
-  await saveData(); fillWorkerSelect(); renderAll();
-}
-function saveTabRules(){
-  if (!isGenBoss(user)) return;
-  DATA.tabRules = {};
-  ($('nb-tabs').value || '').split('\n').forEach(line => {
-    const [lg, pages] = line.split(':');
-    if (lg && pages) DATA.tabRules[lg.trim()] = pages.split(',').map(s => s.trim()).filter(Boolean);
-  });
-  saveData().then(() => { applyTabRules(); $('save-hint').textContent = 'Правила вкладок сохранены ✔'; });
-}
-function exportCSV(){
-  const rows = [["Название","Сотрудник","Статус","Приоритет","Дедлайн","Рейтинг"]];
-  DATA.tasks.forEach(t => rows.push([t.title, nameOf(t.worker), STATUS_LABELS[statusKey(t.id)] || '—', prioLabel(t), deadlineOf(t), t.rating||'']));
-  const csv = "\uFEFF" + rows.map(r => r.map(c => String(c).replace(/;/g, ',')).join(';')).join('\r\n');
-  const a = document.createElement('a');
-  a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-  a.download = "report.csv";
-  a.click();
-}
-function nearestHoliday(){
-  const now = new Date();
-  return (DATA.holidays||[]).map(h => ({...h, t: new Date(h.date + 'T00:00:00')}))
-    .filter(h => h.t > now).sort((a,b) => a.t - b.t)[0];
-}
-function tick(){
-  const h = nearestHoliday();
-  const el = $('h-name');
-  if (!el) return;
-  if (!h) { el.textContent = '—'; $('countdown').textContent = 'Праздников больше нет'; return; }
-  el.textContent = h.name;
-  const diff = h.t - new Date();
-  const d = Math.floor(diff / 86400000), hh = Math.floor(diff / 3600000) % 24,
-        mm = Math.floor(diff / 60000) % 60, ss = Math.floor(diff / 1000) % 60;
-  $('countdown').textContent = `${d} дн. ${hh} ч. ${mm} мин. ${ss} сек.`;
+function techAdminEnter(e){
+  if (e.key !== 'Enter') return;
+  const inp = $('ta-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  $('ta-output').innerHTML += `<div><b>&gt; ${txt}</b></div>`;
+  runTechAdminCommand(txt);
+  inp.value = '';
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
 }
 
-// ===== КОНФЕТТИ И СНЕГ =====
-function showConfetti(){
-  if (!optOn('anim')) return;
-  const colors = ['#ffeb3b','#f44336','#4caf50','#2196f3','#9c27b0','#ffd54f'];
-  for (let i = 0; i < 35; i++) {
-    const c = document.createElement('div');
-    c.className = 'confetti-piece';
-    c.style.cssText = 'position:fixed; width:8px; height:8px; border-radius:50%; pointer-events:none; z-index:300;' +
-      'top:' + (Math.random()*innerHeight*0.4) + 'px; left:' + (Math.random()*innerWidth) + 'px;' +
-      'background:' + colors[Math.floor(Math.random()*colors.length)] + ';';
-    document.body.appendChild(c);
-    c.animate(
-      [{ transform:'translateY(0)', opacity:1 }, { transform:'translateY(' + innerHeight*0.9 + 'px)', opacity:0 }],
-      { duration: 1600 + Math.random()*1000, fill:'forwards' });
-  }
-  setTimeout(() => document.querySelectorAll('.confetti-piece').forEach(e => e.remove()), 3000);
+// ===== ИГРЫ И РАЗВЛЕЧЕНИЯ =====
+function startGameSnowball(){
+  if ($('game-snowball')) return; // уже есть
+  document.body.innerHTML += `
+    <div id="game-snowball" style="position:fixed;top:0;left:0;width:100%;height:100vh;background:rgba(0,0,0,.85);z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+      <h2>🎮 Снежки: уворачивайся и собирай очки!</h2>
+      <canvas id="snowball-canvas" width="600" height="400"></canvas>
+      <div style="margin-top:12px;font-size:1.1em;">Счёт: <b id="snowball-score">0</b></div>
+      <button class="btn btn-red" onclick="closeGameSnowball()" style="padding:8px 20px;margin-top:20px;">Закрыть</button>
+    </div>`;
+  initSnowballGame();
 }
-const snowCv = $('snow-canvas'), snowCtx = snowCv.getContext('2d');
-let flakes = [];
-function resizeSnow(){ snowCv.width = innerWidth; snowCv.height = innerHeight; }
-addEventListener('resize', resizeSnow); resizeSnow();
-for (let i = 0; i < 120; i++) flakes.push({ x:Math.random()*snowCv.width, y:Math.random()*snowCv.height, r:1+Math.random()*2.5, sp:.4+Math.random()*1.2, ph:Math.random()*6.28 });
-function drawSnow(){
-  snowCtx.clearRect(0, 0, snowCv.width, snowCv.height);
-  if (optOn('snow')) {
-    for (const f of flakes) {
-      f.y += f.sp; f.x += Math.sin(f.ph += 0.01) * 0.4;
-      if (f.y > snowCv.height + 5) { f.y = -5; f.x = Math.random()*snowCv.width; }
-      snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, 6.28);
-      snowCtx.fillStyle = 'rgba(255,255,255,.7)'; snowCtx.fill();
+function closeGameSnowball(){ const el = $('game-snowball'); if (el) el.remove(); }
+function initSnowballGame(){
+  const canvas = $('snowball-canvas'), ctx = canvas.getContext('2d');
+  let score = 0, gameActive = true;
+  const player = { x: 280, y: 350, w: 40, h: 40 };
+  const balls = [];
+  function spawnBall(){ if (!gameActive) return; balls.push({ x: Math.random() * 560, y: -40, s: 4 + Math.random()*6 }); }
+  setInterval(spawnBall, 800);
+  function update(){
+    ctx.clearRect(0,0,600,400);
+    // игрок
+    ctx.fillStyle = '#ffeb3b'; ctx.fillRect(player.x, player.y, player.w, player.h);
+    // снежки
+    for (let i = balls.length - 1; i >= 0; i--){
+      const b = balls[i];
+      b.y += b.s;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x + 20, b.y + 20, 20, 0, Math.PI*2); ctx.fill();
+      // столкновение
+      if (b.y > 400 || (b.x < player.x + player.w && b.x + 40 > player.x && b.y < player.y + player.h && b.y + 40 > player.y)) {
+        if (b.y < 400) score++; else if (b.y > 400 && b.s > 0) score += 2;
+        balls.splice(i, 1);
+        $('snowball-score').textContent = score;
+      }
     }
   }
+  canvas.onmousemove = e => { const rect = canvas.getBoundingClientRect(); player.x = e.clientX - rect.left - 20; player.x = Math.max(0, Math.min(560, player.x)); };
+  function loop(){ if (gameActive) requestAnimationFrame(loop); update(); }
+  loop();
+}
+
+// ===== CTRL+K: БЫСТРЫЙ ПОИСК И ПЕРЕКЛЮЧЕНИЕ =====
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const modal = document.createElement('div');
+    modal.id = 'quick-search-modal';
+    modal.style = 'position:fixed;top:0;left:0;width:100%;height:100vh;background:rgba(0,0,0,.9);z-index:9998;display:flex;justify-content:center;align-items:center;';
+    modal.innerHTML = `
+      <div style="background:#fff;padding:20px;border-radius:8px;width:400px;box-shadow:0 4px 12px rgba(0,0,0,.3);">
+        <input id="quick-search" type="text" placeholder="Поиск вкладки или сотрудника…" style="width:100%;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:4px;">
+        <div id="quick-results" style="margin-top:12px;"></div>
+      </div>`;
+    document.body.appendChild(modal);
+    const qs = $('quick-search');
+    qs.focus();
+    function renderResults(q){
+      const res = [];
+      // вкладки
+      res.push(...['Задачи','Моя страница','Рыбалка','Питомец','Панель босса','ТехАдмин'].filter(v => v.toLowerCase().includes(q.toLowerCase())).map(v => `<div class="meta" style="cursor:pointer;padding:6px;" onclick="closeQuickSearch(); switchTab('${v}')">📂 ${v}</div>`));
+      // сотрудники
+      (DATA.accounts||[]).forEach(a => {
+        if ((a.name||'').toLowerCase().includes(q.toLowerCase()) || (a.login||'').includes(q.toLowerCase()))
+          res.push(`<div class="meta" style="cursor:pointer;padding:6px;" onclick="closeQuickSearch(); visitMePage('${a.login}')">👤 ${a.name} (@${a.login})</div>`);
+      });
+      $('quick-results').innerHTML = res.length ? res.join('') : '<div class="meta">Ничего не найдено</div>';
+    }
+    qs.oninput = () => renderResults(qs.value);
+    renderResults('');
+  }
+});
+function closeQuickSearch(){ const m = $('quick-search-modal'); if (m) m.remove(); }
+function switchTab(name){
+  closeQuickSearch();
+  // логика переключения вкладок — зависит от вашей системы вкладок
+  $('tabs-list').querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  renderAll(); // перерисовать контент активной вкладки
+}
+
+// ===== ИКОНКИ И ДЕКОРАЦИИ =====
+const ICON_SET = [
+  { name: 'task', icon: '📝', desc: 'Задание' },
+  { name: 'done', icon: '✅', desc: 'Выполнено' },
+  { name: 'urgent', icon: '🔥', desc: 'Срочно' },
+  { name: 'fish', icon: '🐟', desc: 'Рыбалка' },
+  { name: 'pet', icon: '🐾', desc: 'Питомец' },
+  { name: 'boss', icon: '👑', desc: 'Босс' },
+  { name: 'tech', icon: '🔧', desc: 'ТехАдмин' },
+  { name: 'snow', icon: '❄️', desc: 'Снег' },
+  { name: 'star', icon: '⭐', desc: 'Избранное' },
+  { name: 'chart', icon: '📊', desc: 'Диаграмма' }
+];
+function renderIcon(name){
+  const i = ICON_SET.find(x => x.name === name);
+  return i ? i.icon : '◼️';
+}
+function toggleDecoration(type){
+  const el = document.body;
+  switch(type){
+    case 'snow': el.classList.toggle('no-snow'); setOpt('snow', !el.classList.contains('no-snow')); break;
+    case 'orn': el.classList.toggle('no-orn'); setOpt('orn', !el.classList.contains('no-orn')); break;
+    case 'anim': el.classList.toggle('no-anim'); setOpt('anim', !el.classList.contains('no-anim')); break;
+  }
+}
+
+// ===== СНЕГ И ЭФФЕКТЫ =====
+let snowParticles = [];
+function initSnow(){
+  snowParticles = [];
+  for(let i=0;i<100;i++) snowParticles.push({ x: Math.random()*window.innerWidth, y: Math.random()*window.innerHeight, s: Math.random()*3+1, d: Math.random()*2 });
   requestAnimationFrame(drawSnow);
 }
-drawSnow();
+function drawSnow(){
+  if (document.body.classList.contains('no-snow')) return;
+  ctxSnow.clearRect(0,0,canvasSnow.width,canvasSnow.height);
+  snowParticles.forEach(p => {
+    p.y += p.s; p.x += p.d;
+    if (p.y > window.innerHeight || p.x > window.innerWidth) { p.y = -10; p.x = Math.random()*window.innerWidth; }
+    ctxSnow.fillStyle = 'white'; ctxSnow.beginPath(); ctxSnow.arc(p.x, p.y, p.s, 0, Math.PI*2); ctxSnow.fill();
+  });
+  requestAnimationFrame(drawSnow);
+}
+// холст для снега (создаётся один раз)
+if (!document.getElementById('snow-canvas')){
+  const c = document.createElement('canvas');
+  c.id = 'snow-canvas'; c.style = 'position:fixed;top:0;left:0;z-index:-1;pointer-events:none;';
+  document.body.prepend(c);
+  const w = canvasSnow = c; w.width = window.innerWidth; w.height = window.innerHeight;
+  const ctx = ctxSnow = w.getContext('2d');
+}
+window.addEventListener('resize', () => { canvasSnow.width = window.innerWidth; canvasSnow.height = window.innerHeight; });
+initSnow();
 
-// ===== CTRL+K =====
-let cmdkSel = 0, cmdkItems = [];
-function openCmdK(){
-  $('cmdk-overlay').style.display = 'flex';
-  const inp = $('cmdk-input');
-  inp.value = ''; inp.focus();
-  cmdkSearch();
-}
-function closeCmdK(){ $('cmdk-overlay').style.display = 'none'; }
-function cmdkSearch(){
-  const q = ($('cmdk-input').value || '').toLowerCase().trim();
-  cmdkItems = [];
-  (DATA.tasks||[]).forEach(t => {
-    if (!q || (t.title||'').toLowerCase().includes(q)) cmdkItems.push({ kind:'задание', icon:'📋', label:t.title, act:`goPage('page-tasks'); openTask(${t.id})` });
-  });
-  (DATA.accounts||[]).forEach(a => {
-    if (!q || a.name.toLowerCase().includes(q)) cmdkItems.push({ kind:'человек', icon: a.avatar || '👤', label:a.name, act:`goPage('page-chats'); openChatView('${a.login}')` });
-  });
-  (DATA.links||[]).forEach(l => {
-    if (!q || l.name.toLowerCase().includes(q)) cmdkItems.push({ kind:'ссылка', icon:'🔗', label:l.name, act:`window.open('${l.url}','_blank')` });
-  });
-  (DATA.accounts||[]).forEach(a => {
-    if (a.login !== user.login && ppage(a.login).public && (!q || a.name.toLowerCase().includes(q)))
-      cmdkItems.push({ kind:'страница', icon:'🎨', label:a.name, act:`goPage('page-me'); visitMePage('${a.login}')` });
-  });
-  cmdkItems = cmdkItems.slice(0, 12);
-  cmdkSel = 0;
-  $('cmdk-results').innerHTML = cmdkItems.map((it, i) =>
-    `<div class="cmdk-item ${i === cmdkSel ? 'sel' : ''}" onclick="cmdkRun(${i})">
-      <span>${it.icon} ${it.label}</span><span class="ck-kind">${it.kind}</span></div>`).join('')
-    || '<div class="cmdk-empty">Ничего не найдено</div>';
-}
-function cmdkKey(e){
-  if (e.key === 'Escape') { closeCmdK(); return; }
-  if (e.key === 'ArrowDown') { e.preventDefault(); cmdkSel = Math.min(cmdkItems.length-1, cmdkSel+1); cmdkHi(); }
-  if (e.key === 'ArrowUp') { e.preventDefault(); cmdkSel = Math.max(0, cmdkSel-1); cmdkHi(); }
-  if (e.key === 'Enter') cmdkRun(cmdkSel);
-}
-function cmdkHi(){
-  document.querySelectorAll('#cmdk-results .cmdk-item').forEach((el, i) => el.classList.toggle('sel', i === cmdkSel));
-}
-function cmdkRun(i){
-  const it = cmdkItems[i];
-  if (!it) return;
-  closeCmdK();
-  new Function(it.act)();
-}
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdK(); }
-  if (e.key === 'Escape') closeCmdK();
-});
+// ===== ЗВУК И НОЧНОЙ РЕЖИМ =====
+const AUDIO = {
+  click: new Audio('sound/click.mp3'),
+  jingle: new Audio('sound/jingle.mp3'),
+  snow: new Audio('sound/snow.mp3')
+};
+AUDIO.click.volume = 0.3; AUDIO.jingle.volume = 0.5; AUDIO.snow.volume = 0.2;
+function playJingle(){ if (localStorage.getItem('opt_sound') !== '0') AUDIO.jingle.play().catch(()=>{}); }
+function toggleSound(){ setOpt('sound', !document.body.classList.contains('no-sound')); }
 
-// ===== НОЧНОЙ РЕЖИМ =====
-function applyThemeManual(){
-  const dark = localStorage.getItem('theme') === 'dark';
-  document.body.classList.toggle('dark', dark);
-  $('theme-btn').textContent = dark ? '☀ Тема' : '🌙 Тема';
-}
-function toggleTheme(){
-  localStorage.setItem('theme', localStorage.getItem('theme') === 'dark' ? 'light' : 'dark');
-  localStorage.setItem('autoNight', 'off');
-  $('night-btn').textContent = '🌙 Ночь: вкл';
-  applyThemeManual();
-}
-function autoNight(){
-  const mode = localStorage.getItem('autoNight') || 'on';
+function applyNight(){
+  const m = localStorage.getItem('night') || 'auto';
   const h = new Date().getHours();
-  const isNight = h >= 19 || h < 7;
-  if (mode === 'on' && isNight) {
-    document.body.classList.add('dark');
-    $('theme-btn').textContent = '☀ Тема';
-  } else applyThemeManual();
+  const auto = h < 8 || h >= 20;
+  document.body.classList.toggle('dark', m === 'on' || (m === 'auto' && auto));
+  $('night-btn').textContent = '🌙 Ночь: ' + m;
 }
-function toggleNight(){
-  const cur = localStorage.getItem('autoNight') || 'on';
-  localStorage.setItem('autoNight', cur === 'on' ? 'off' : 'on');
-  $('night-btn').textContent = cur === 'on' ? '🌙 Ночь: вкл' : '🌙 Ночь: авто';
-  autoNight();
+
+// ===== ЗАПУСК И ИНИЦИАЛИЗАЦИЯ =====
+async function initApp(){
+  await loadData();
+  applySkins();
+  applyOpts();
+  applyNight();
+  fillWorkerSelect();
+  renderMe();
+  renderBoss();
+  renderCountdown();
+  renderHolidays();
+  renderLoadChart();
+  renderLinks();
+  console.log('Приложение запущено');
 }
-setInterval(autoNight, 60000);
-
-// ===== ПОЗДРАВЛЕНИЯ =====
-const GREETINGS = ['С наступающим! 🎄','Работаем с настроением! 🎅','Пусть год будет продуктивным! ✨','Дед Мороз следит за дедлайнами! 👀','Улыбнись — до праздника недолго! 🎁'];
-function setGreeting(){ const el = $('header-greet'); if (el) el.textContent = GREETINGS[Math.floor(Math.random()*GREETINGS.length)]; }
-setGreeting(); setInterval(setGreeting, 60000);
-
-// ===== СЕКРЕТНАЯ КНОПКА =====
-$('secret-btn').onclick = () => {
-  showConfetti(); playJingle();
-  alert('🎅 Секрет найден! С Новым годом' + (user ? ', ' + user.name : '') + '!');
-};
-
-// ===== ОБЩИЙ РЕНДЕР =====
-function renderAll(){
-  if (!user) return;
-  buildWheel(); renderWheel(); // <-- добавить вот эту строку сюда
-  renderTasks(); renderChats(); renderHonor();
-  renderTasks(); renderChats(); renderHonor(); renderWheel();
-  renderLetters(); updateFishCounter(); renderPet(); renderLinks(); renderMe();
-  if (isBoss(user)) renderBoss();
-  renderGameButton(); buildWheel(); applySkins();
-  updateStorageIndicator();
-  const total = totalUnread();
-  if (!firstUnreadCheck && total > lastUnreadTotal) playBeep();
-  firstUnreadCheck = false;
-  lastUnreadTotal = total;
-}
-async function refreshAll(){
-  if (savingNow) return;
+async function loadData(){
   try {
-    const server = await diskRead(DISK_STATE);
-    mergeState(server);
-    renderAll();
-  } catch(e){ if (navigator.onLine) $('save-hint').textContent = 'Ошибка соединения'; }
+    DATA = JSON.parse(localStorage.getItem('data')) || {};
+    STATE = JSON.parse(localStorage.getItem('state')) || {};
+  } catch(e) { DATA = {}; STATE = {}; }
 }
-function startPolling(){
-  setInterval(() => { if (!document.hidden && navigator.onLine && !savingNow) refreshAll(); }, 8000);
+async function saveData(){
+  localStorage.setItem('data', JSON.stringify(DATA));
+  localStorage.setItem('state', JSON.stringify(STATE));
 }
+function markDirty(){ saveData(); }
 
-// ===== ЗАПУСК =====
-(async function(){
-  try {
-    DATA = await diskRead(DISK_DATA);
-    if (!DATA) { try { DATA = JSON.parse(localStorage.getItem('cache_data') || 'null'); } catch(e){} }
-    if (!DATA) { alert('Нет данных в jsonbox. Создайте их один раз: откройте консоль (F12) и напишите createData()'); return; }
-    URLS = DATA.urls || {};
-    STATE = await diskRead(DISK_STATE);
-    if (!STATE) { try { STATE = JSON.parse(localStorage.getItem('cache_state') || 'null'); } catch(e){} }
-    mergeState(STATE || null);
-    ['dm','read','wheel','letters','fish','pet','ladder','pages','game','busyDays','statuses'].forEach(k => { if (!STATE[k]) STATE[k] = {}; });
-    const saved = localStorage.getItem('session');
-    const acc = saved && (DATA.accounts||[]).find(a => a.login === saved);
-    if (acc) { user = acc; enterApp(); }
-    buildWheel(); applySkins(); applyDecor(); applyThemeManual(); autoNight();
-    updateOfflineBanner(); updateStorageIndicator();
-    if (navigator.onLine) flushQueue();
-    setInterval(tick, 1000);
-    startPolling();
-  } catch(e){
-    console.error(e);
-    alert('Не удалось подключиться к jsonbox. Проверьте интернет и консоль (F12).');
+// вспомогательные
+function $(sel){ return document.querySelector(sel); }
+function fmtBytes(bytes){ const sizes = ['B','KB','MB']; if (!bytes) return '0 B'; const i = Math.floor(Math.log(bytes) / Math.log(1024)); return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + sizes[i]; }
+function usedBytes(){
+  const d = localStorage.getItem('data'), s = localStorage.getItem('state');
+  return (d ? d.length : 0) + (s ? s.length : 0);
+}
+function roleMark(u){
+  if (!u) return '';
+  switch(u.role){
+    case 'genboss': return ' 👑';
+    case 'boss': return '
+function roleMark(u) {
+  if (!u) return '';
+  switch (u.role) {
+    case 'genboss': return ' 👑';
+    case 'boss':    return ' 🎯';
+    case 'techadmin': return ' 🔧';
+    case 'worker':  return ' 👷';
+    default:        return '';
   }
-})();
-
-// ===== СОЗДАНИЕ ДАННЫХ (один раз, из консоли F12) =====
-window.createData = async function(){
-  DATA = { accounts: [], tasks: [], links: [], holidays: [], urls: {}, tabRules: {} };
-  const ok = await diskWrite(DISK_DATA, DATA);
-  alert(ok ? 'Данные созданы! Теперь в консоли: addFirstBoss("логин","Имя","пароль")' : 'Ошибка записи');
-};
-window.addFirstBoss = async function(login, name, pw){
-  DATA.accounts.push({ login, name, role:'genboss', passwordHash: await hashPassword(pw), passwordPlain: pw });
-  await saveData();
-  alert('Генбосс создан! Войдите на сайте: ' + login + ' / ' + pw);
-};
-</script>
-</body>
-</html>
+}
