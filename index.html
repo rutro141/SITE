@@ -51,7 +51,6 @@ input,select,textarea{padding:9px;border:1px solid #b0c4de;border-radius:8px;fon
 .cl-new{display:flex;gap:6px;margin-top:6px}.cl-new input{flex:1}
 .photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .photo-strip img{width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #ddd;cursor:pointer;margin:2px}
-.photo-caption{font-size:12px;color:#777;margin-top:4px}
 .cal-box{display:none;margin-top:12px;border:2px solid #90caf9}
 .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -149,8 +148,6 @@ body.no-snow #snow-canvas{display:none}body.no-orn #deco-layer,body.no-orn #star
 .me-like{background:rgba(255,255,255,.25);border:none;color:#fff;padding:6px 14px;border-radius:20px;cursor:pointer;font-size:14px;margin-top:8px}
 .me-block{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1px solid #e0d5c0;position:relative}
 .me-block h4{color:#5d4037;margin-bottom:4px}
-.me-block .ctrls{position:absolute;top:8px;right:8px}
-.me-block .ctrls button{border:none;background:#f0f0f0;border-radius:6px;width:26px;height:24px;cursor:pointer}
 .me-stat-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .me-stat{flex:1;min-width:90px;background:rgba(0,0,0,.04);border-radius:10px;padding:10px;text-align:center}
 .me-stat b{font-size:20px;display:block;color:#1565c0}.me-stat span{font-size:12px;color:#666}
@@ -2052,399 +2049,491 @@ async function saveMyKeys(){
   $('save-hint').textContent = 'Ключи сохранены — публичная страница теперь у вас ✔';
   logAct('настроил личное хранилище');
 }
-// ===== ТЕХАДМИН: КОМАНДНАЯ СТРОКА И ЖУРНАЛ =====
-function openTechAdmin(){
-  if (!isTechAdmin(user)) { $('save-hint').textContent = 'Доступ только для tehadmin'; return; }
-  $('tech-panel').style.display = 'block';
-  $('tech-console').value = '';
-  $('tech-log').innerHTML = '';
-  renderTechLog();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+// ===== ТЕХАДМИН =====
+function renderTechAdmin(){
+  $('ta-maint').textContent = STATE.maintenance ? 'ВКЛЮЧЁН' : 'выключен';
+  $('ta-maint').style.color = STATE.maintenance ? '#c62828' : '#1565c0';
+  const list = (DATA.audit||[]).slice(0, 100);
+  $('ta-log-list').innerHTML = list.map(e =>
+    `<div class="me-wall-item"><span>${e.who} — ${e.act}</span><span class="prio-mark">${e.t}</span></div>`).join('')
+    || '<div class="meta">Журнал пуст</div>';
 }
-function closeTechAdmin(){ $('tech-panel').style.display = 'none'; }
-async function runTechCommand(){
+function taPrint(s){
+  const out = $('ta-out');
+  out.textContent += s + '\n';
+  out.scrollTop = out.scrollHeight;
+}
+async function taRun(){
   if (!isTechAdmin(user)) return;
-  const cmd = $('tech-console').value.trim();
-  if (!cmd) return;
-  logTech('> ' + cmd);
+  const raw = $('ta-in').value.trim();
+  if (!raw) return;
+  taPrint('> ' + raw);
+  $('ta-in').value = '';
+  const p = raw.split(/\s+/);
+  const cmd = p[0].toLowerCase();
   try {
-    const res = await execTechCmd(cmd);
-    logTech(res);
-    $('save-hint').textContent = 'Команда выполнена';
-  } catch (e) {
-    logTech('❌ Ошибка: ' + e.message);
-    $('save-hint').textContent = 'Ошибка выполнения';
-  }
-  $('tech-console').value = '';
+    switch (cmd) {
+      case 'help':
+        taPrint('Команды:\n help — справка\n users — список аккаунтов\n lock ЛОГИН — заблокировать\n unlock ЛОГИН — разблокировать\n setrole ЛОГИН РОЛЬ — роль (worker/boss/techadmin)\n audit — последние действия\n backup — скачать копию (data.json)\n maint on / maint off — режим обслуживания\n clear — очистить экран');
+        break;
+      case 'users':
+        (DATA.accounts||[]).forEach(a =>
+          taPrint(`${a.login} | ${a.name} | ${a.role} | ${a.locked ? 'ЗАБЛОКИРОВАН' : 'ок'}`));
+        break;
+      case 'lock': case 'unlock': {
+        const a = (DATA.accounts||[]).find(x => x.login === (p[1]||'').toLowerCase());
+        if (!a) { taPrint('Аккаунт не найден'); break; }
+        a.locked = cmd === 'lock';
+        await saveData();
+        taPrint(a.login + (a.locked ? ' заблокирован' : ' разблокирован'));
+        logAct('техадмин: ' + cmd + ' ' + a.login);
+        break;
+      }
+      case 'setrole': {
+        const a = (DATA.accounts||[]).find(x => x.login === (p[1]||'').toLowerCase());
+        const roles = ['worker','boss','techadmin','genboss'];
+        if (!a) { taPrint('Аккаунт не найден'); break; }
+        if (!roles.includes(p[2])) { taPrint('Роль: worker | boss | techadmin | genboss'); break; }
+        a.role = p[2];
+        await saveData();
+        taPrint(a.login + ' теперь ' + a.role);
+        renderGenBossAccounts();
+        logAct('техадмин сменил роль ' + a.login + ' на ' + a.role);
+        break;
+      }
+      case 'audit':
+        (DATA.audit||[]).slice(0, 30).forEach(e => taPrint('[' + e.t + '] ' + e.who + ': ' + e.act));
+        break;
+      case 'backup': {
+        const blob = new Blob([JSON.stringify({ data: DATA, state: STATE }, null, 1)], { type:'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'backup-' + new Date().toISOString().slice(0,19).replace(/[:T]/g,'-') + '.json';
+        a.click();
+        taPrint('Копия скачана');
+        break;
+      }
+      case 'maint':
+        if (p[1] === 'on') taMaint(true);
+        else if (p[1] === 'off') taMaint(false);
+        else taPrint('Укажите: maint on | maint off');
+        break;
+      case 'clear':
+        $('ta-out').textContent = '';
+        break;
+      default:
+        taPrint('Неизвестная команда. help — справка');
+    }
+  } catch(e){ taPrint('Ошибка: ' + e.message); }
 }
-async function execTechCmd(cmd){
-  const parts = cmd.split(/\s+/);
-  const verb = parts[0].toLowerCase();
-  switch (verb) {
-    case 'help':
-      return `Доступные команды:\n  help — эта справка\n  status — статус системы\n  clear-log — очистить журнал\n  backup — создать бэкап\n  restore <id> — восстановить из бэкапа\n  audit — выгрузить журнал аудита\n  reset-tasks — сбросить все задания (опасно!)\n  maintenance-on/off — режим обслуживания`;
-    case 'status':
-      const total = (DATA.tasks||[]).length;
-      const done = (DATA.tasks||[]).filter(t => isDone(t.id)).length;
-      return `Статус системы:\n  Заданий: ${total} (выполнено: ${done})\n  Аккаунтов: ${(DATA.accounts||[]).length}\n  Хранилище: ${fmtBytes(usedBytes())} / 1 МБ\n  Режим обслуживания: ${STATE.maintenance ? 'ВКЛ' : 'ВЫКЛ'}`;
-    case 'clear-log':
-      STATE.techLog = [];
-      markDirty();
-      return 'Журнал очищен.';
-    case 'backup':
-      const id = 'backup_' + Date.now();
-      const backup = { id, data: JSON.stringify(DATA), state: JSON.stringify(STATE), time: new Date().toISOString() };
-      STATE.backups = STATE.backups || [];
-      STATE.backups.push(backup);
-      markDirty();
-      return 'Бэкап создан: ' + id;
-    case 'restore':
-      if (!parts[1]) throw new Error('Укажите ID бэкапа');
-      const b = (STATE.backups||[]).find(x => x.id === parts[1]);
-      if (!b) throw new Error('Бэкап не найден');
-      DATA = JSON.parse(b.data);
-      STATE = JSON.parse(b.state);
-      await saveData();
-      renderAll();
-      return 'Восстановление завершено: ' + b.id;
-    case 'audit':
-      const csv = '\uFEFFВремя;Действие;Пользователь;Детали\n' +
-        (STATE.audit||[]).map(a => [new Date(a.ts).toISOString(), a.action, a.user, a.details].join(';')).join('\n');
-      const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'audit-' + new Date().toISOString().slice(0,10) + '.csv';
-      a.click();
-      return 'Выгрузка аудита инициирована.';
-    case 'reset-tasks':
-      if (!confirm('ОПАСНО: удалить все задания?')) throw new Error('Отменено пользователем');
-      DATA.tasks = [];
-      await saveData();
-      renderAll();
-      return 'Все задания удалены.';
-    case 'maintenance-on':
-      STATE.maintenance = true;
-      markDirty();
-      playJingle();
-      return 'Режим обслуживания ВКЛ. Доступ ограничен.';
-    case 'maintenance-off':
-      STATE.maintenance = false;
-      markDirty();
-      playJingle();
-      return 'Режим обслуживания ВЫКЛ.';
-    default:
-      throw new Error('Неизвестная команда. Введите help для справки.');
-  }
+async function taMaint(on){
+  if (!isTechAdmin(user)) return;
+  STATE.maintenance = on;
+  await saveState();
+  renderTechAdmin();
+  applyMaint();
+  logAct(on ? 'включил режим обслуживания' : 'выключил режим обслуживания');
+  taPrint(on ? 'Режим обслуживания ВКЛ — для остальных сайт закрыт' : 'Режим обслуживания ВЫКЛ');
 }
-function logTech(msg){
-  STATE.techLog = STATE.techLog || [];
-  STATE.techLog.push({ t: new Date().toLocaleTimeString('ru-RU'), m: msg });
-  if (STATE.techLog.length > 200) STATE.techLog.shift();
-  markDirty();
-  renderTechLog();
-}
-function renderTechLog(){
-  $('tech-log').innerHTML = (STATE.techLog||[]).reverse().map(l =>
-    `<div class="tech-log-line"><span class="time">${l.t}</span> ${l.m}</div>`).join('');
-}
-
-// ===== ИГРЫ И РАЗВЛЕЧЕНИЯ =====
-// Мини-игра «Колесо фортуны»
-function spinWheel(){
-  const prizes = [
-    '☕ Кофе-брейк (+15 к настроению питомца)',
-    '🎯 Бонус: +1 ступень в рейтинге',
-    '🎉 День без дедлайнов',
-    '💸 Бонус: +50 к рейтингу',
-    '🧠 Вдохновение: +3 к приоритету',
-    '🚫 Пропуск одного задания',
-    '🎁 Секретный подарок',
-    '💥 Сбой: -1 ступень',
-    '🌀 Перезагрузка: сброс таймеров',
-    '✨ Волшебный бонус: всё сразу'
-  ];
-  const el = $('wheel-pointer');
-  const deg = Math.floor(Math.random() * 3600) + 180; // много оборотов
-  el.style.transform = `rotate(${deg}deg)`;
-  setTimeout(() => {
-    const final = deg % 360;
-    const idx = Math.floor((360 - final) / 36); // упрощённо
-    const prize = prizes[idx % prizes.length];
-    $('wheel-result').textContent = prize;
-    applyWheelPrize(prize);
-    playJingle('win');
-  }, 3500);
-}
-function applyWheelPrize(text){
-  if (text.includes('Кофе-брейк')) petState().mood = Math.min(100, petState().mood + 15);
-  if (text.includes('Бонус: +1 ступень')) ladderOf(user.login, 1);
-  if (text.includes('День без дедлайнов')) {
-    const d = new Date().toDateString();
-    STATE.busyDays = STATE.busyDays || {};
-    STATE.busyDays[busyKey(user.login, d)] = 'free';
-  }
-  if (text.includes('Бонус: +50')) user.rating = (user.rating||0) + 50;
-  if (text.includes('Пропуск')) {
-    const t = (DATA.tasks||[]).find(t => t.worker === user.login && !isDone(t.id));
-    if (t) markDone(t.id);
-  }
-  markDirty(); renderPet(); renderBoss();
+async function taRestore(input){
+  if (!isTechAdmin(user)) return;
+  const f = input.files[0];
+  if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j.data || !j.state) throw new Error('в файле нет data/state');
+    DATA = j.data;
+    STATE = mergeState(j.state);
+    await saveData(); await saveState();
+    renderAll();
+    taPrint('Восстановлено из файла ' + f.name);
+    logAct('восстановил систему из копии ' + f.name);
+  } catch(e){ taPrint('Ошибка восстановления: ' + e.message); }
+  input.value = '';
 }
 
-// Мини-игра «Рыбалка» (упрощённая версия для панели)
-function startFishingPanel(){
-  startFishing(); // из части 4
-  $('save-hint').textContent = 'Рыбалка запущена! Кликайте по рыбкам.';
+// ===== РЕЖИМ ОБСЛУЖИВАНИЯ ДЛЯ ВСЕХ =====
+function applyMaint(){
+  const on = STATE.maintenance && user && !isTechAdmin(user) && !isGenBoss(user);
+  $('maint-overlay').style.display = on ? 'flex' : 'none';
 }
 
-// ===== CTRL+K: БЫСТРЫЙ ПОИСК И ПЕРЕКЛЮЧЕНИЕ =====
+// ===== КАТАЛОГ ИКОНОК =====
+const ICON_GROUPS = {
+  'Роль и работа': ['👑','🎯','🛠','👷','📋','📌','📝','🗂','📁','💼','🖊','📞','📅','⏰','✅','🔍'],
+  'Праздник': ['🎄','🎅','⛄','🎁','🔔','❄','✨','🕯','🦌','🧑‍🎄','🎊','🍬','🥳','⭐','🍊','🧸'],
+  'Люди': ['🙂','😀','😎','🤩','🥳','😴','🤝','👍','👏','💪','🧠','❤','🧡','💛','💚','💙'],
+  'Звери и игры': ['🐟','🐠','🎣','🎮','🎲','🏹','⚽','🏀','🎸','🎨','🎯','🕹','🏆','🥇','🚀','🛸'],
+  'Погода и природа': ['🌧','❄','☃','🌫','☀','🌙','⚡','🌈','🌸','🍁','🌰','🌲','🌊','🔥','🌤','💫']
+};
+function renderIconPicker(){
+  $('ip-content').innerHTML = Object.keys(ICON_GROUPS).map(cat =>
+    `<div class="ip-cat">${cat}</div><div class="ip-grid">` +
+    ICON_GROUPS[cat].map(e => `<span onclick="pickIcon('${e}')">${e}</span>`).join('') + '</div>').join('');
+}
+function openIconPicker(target){
+  iconPickerTarget = target;
+  renderIconPicker();
+  $('icon-picker').style.display = 'flex';
+}
+function closeIconPicker(){ $('icon-picker').style.display = 'none'; }
+function pickIcon(e){
+  const el = $(iconPickerTarget);
+  if (el) el.value = e;
+  closeIconPicker();
+}
+
+// ===== CTRL+K: БЫСТРЫЙ ПОИСК =====
+let cmdkSel = 0;
+function cmdkData(){
+  const out = [];
+  (DATA.tasks||[]).forEach(t => out.push({ kind:'задание', label: t.title, act: () => { goPage('page-tasks'); openTask(t.id); } }));
+  (DATA.accounts||[]).forEach(a => out.push({ kind:a.role, label: a.name + ' (@' + a.login + ')', act: () => { goPage('page-me'); visitMePage(a.login); } }));
+  (DATA.links||[]).forEach(l => out.push({ kind:'ссылка', label: l.name, act: () => window.open(l.url, '_blank') }));
+  [['Задания','page-tasks'],['Чаты','page-chats'],['Почёт','page-honor'],['Колесо','page-wheel'],
+   ['Письма','page-letters'],['Рыбалка','page-fish'],['Питомец','page-pet'],['Темы','page-skins'],
+   ['Ссылки','page-links'],['Моя','page-me'],['Босс','page-boss'],['ТехАдмин','page-techadmin']]
+    .forEach(x => out.push({ kind:'вкладка', label: x[0], act: () => goPage(x[1]) }));
+  return out;
+}
+function openCmdK(){
+  $('cmdk-overlay').style.display = 'flex';
+  const inp = $('cmdk-input');
+  inp.value = '';
+  cmdkSel = 0;
+  cmdkSearch();
+  inp.focus();
+}
+function closeCmdK(){ $('cmdk-overlay').style.display = 'none'; }
+function cmdkSearch(){
+  const q = $('cmdk-input').value.toLowerCase().trim();
+  const all = cmdkData();
+  const hits = q ? all.filter(x => x.label.toLowerCase().includes(q)) : all;
+  window.cmdkHits = hits;
+  cmdkSel = Math.min(cmdkSel, Math.max(0, hits.length - 1));
+  $('cmdk-results').innerHTML = hits.slice(0, 30).map((h, i) =>
+    `<div class="cmdk-item ${i === cmdkSel ? 'sel' : ''}" onclick="cmdkGo(${i})"><span>${h.label}</span><span class="ck-kind">${h.kind}</span></div>`).join('')
+    || '<div class="cmdk-empty">Ничего не найдено</div>';
+}
+function cmdkKey(e){
+  const hits = window.cmdkHits || [];
+  if (e.key === 'ArrowDown') { cmdkSel = Math.min(cmdkSel + 1, hits.length - 1); cmdkSearch(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { cmdkSel = Math.max(cmdkSel - 1, 0); cmdkSearch(); e.preventDefault(); }
+  else if (e.key === 'Enter' && hits[cmdkSel]) { cmdkGo(cmdkSel); }
+  else if (e.key === 'Escape') closeCmdK();
+}
+function cmdkGo(i){
+  const h = (window.cmdkHits || [])[i];
+  if (h) h.act();
+  closeCmdK();
+}
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    const q = prompt('Ctrl+K: поиск или переход (введите имя сотрудника, задачу или команду):');
-    if (!q) return;
-    const lower = q.toLowerCase().trim();
-    // Поиск сотрудника
-    const acc = (DATA.accounts||[]).find(a => a.name.toLowerCase().includes(lower) || a.login.includes(lower));
-    if (acc) { visitMePage(acc.login); return; }
-    // Поиск задачи
-    const task = (DATA.tasks||[]).find(t => (t.title||'').toLowerCase().includes(lower));
-    if (task) { bossEditTask(task.id); return; }
-    // Команды
-    if (lower === 'tech') { openTechAdmin(); return; }
-    if (lower === 'me') { toggleMeEdit(); return; }
-    alert('Ничего не найдено по запросу: ' + q);
-  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdK(); }
+  if (e.key === 'Escape') { closeCmdK(); closeAccModal(); closeStorageModal(); closeDecorModal(); closeIconPicker(); closeGameModal(); }
 });
 
-// ===== ДЕКОРАЦИИ, СНЕГ, АНИМАЦИИ =====
-function initDecorations(){
-  // Снег
-  if (localStorage.getItem('opt_snow') !== '0') {
-    for (let i = 0; i < 100; i++) spawnSnowflake();
+// ===== ИГРЫ =====
+function myGame(){
+  STATE.game = STATE.game || {};
+  STATE.game[user.login] = STATE.game[user.login] || { earned:0, best:0 };
+  return STATE.game[user.login];
+}
+function grantAttempt(taskId){
+  const g = myGame();
+  g.granted = g.granted || [];
+  if (g.granted.includes(taskId)) return;
+  g.granted.push(taskId);
+  g.earned = (g.earned || 0) + 1;
+}
+function renderGameButton(){
+  const b = $('game-btn');
+  if (!b) return;
+  b.style.display = myGame().earned > 0 ? 'inline-block' : 'none';
+  b.textContent = '🎁 Играть (попытки: ' + myGame().earned + ')';
+}
+function openGame(){
+  if (myGame().earned <= 0) { $('save-hint').textContent = 'Выполняйте задания — за каждое даётся попытка!'; return; }
+  $('game-modal').style.display = 'flex';
+  $('game-score').textContent = '0';
+  $('game-best').textContent = myGame().best || 0;
+  $('game-info').textContent = 'Выберите игру. Каждая игра — одна попытка.';
+  $('game-field').innerHTML = '';
+  $('pac-pad').style.display = 'none';
+}
+function closeGameModal(){ $('game-modal').style.display = 'none'; endGame(true); }
+function gameScore(n){ $('game-score').textContent = n; }
+function endGame(aborted){
+  const score = Number($('game-score').textContent) || 0;
+  const g = myGame();
+  if (!aborted) {
+    if (score > (g.best||0)) { g.best = score; $('game-best').textContent = score; }
+    g.earned = Math.max(0, g.earned - 1);
+    markDirty();
+    if (score >= 10) { showConfetti(); playJingle(); }
   }
-  // Гирлянды/орнаменты
-  if (localStorage.getItem('opt_orn') !== '0') {
-    document.body.classList.add('with-orn');
+  clearInterval(gameInt);
+  gameInt = null;
+  renderGameButton();
+}
+let gameInt = null;
+function startGame(type){
+  if (gameInt) return;
+  const field = $('game-field');
+  field.innerHTML = '';
+  field.className = type === 'pac' ? 'pac' : '';
+  $('pac-pad').style.display = type === 'pac' ? 'block' : 'none';
+  $('game-info').textContent = { catch:'Кликайте подарки!', pac:'Соберите все снежинки', flap:'Снежинка: тап — прыжок', mem:'Найдите все пары' }[type];
+  if (type === 'catch') gameCatch(field);
+  if (type === 'pac') gamePac(field);
+  if (type === 'flap') gameFlap(field);
+  if (type === 'mem') gameMem(field);
+}
+function gameCatch(field){
+  let score = 0, time = 20;
+  gameScore(0);
+  $('game-info').textContent = 'Кликайте подарки! Осталось: 20 с';
+  gameInt = setInterval(() => {
+    time--;
+    $('game-info').textContent = 'Кликайте подарки! Осталось: ' + time + ' с';
+    const g = document.createElement('div');
+    g.textContent = ['🎁','🍬','🍊','⭐'][Math.floor(Math.random()*4)];
+    g.style.cssText = 'position:absolute;font-size:28px;cursor:pointer;top:0;left:' + (Math.random()*85) + '%;';
+    field.appendChild(g);
+    g.animate([{ top:'0' }, { top:'260px' }], { duration: 1200 + Math.random()*800, easing:'linear' });
+    g.onclick = () => { score++; gameScore(score); g.remove(); };
+    setTimeout(() => g.remove(), 2000);
+    if (time <= 0) { clearInterval(gameInt); gameInt = null; endGame(false); $('game-info').textContent = 'Игра окончена! Очки: ' + score; }
+  }, 1000);
+}
+function gamePac(field){
+  const N = 11;
+  const walls = new Set();
+  while (walls.size < 30) walls.add(Math.floor(Math.random()*N) + '|' + Math.floor(Math.random()*N));
+  let pos = { x:0, y:0 }, dots = 0, total = 0;
+  field.style.gridTemplateColumns = `repeat(${N},1fr)`;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const c = document.createElement('div');
+    c.className = 'pac-cell ' + (walls.has(x + '|' + y) && !(x === 0 && y === 0) ? 'wall' : 'free');
+    c.id = 'pac-' + x + '-' + y;
+    if (c.className.includes('free')) { c.textContent = '❄'; total++; }
+    field.appendChild(c);
   }
-  // Анимации
-  if (localStorage.getItem('opt_anim') !== '0') {
-    document.body.classList.remove('no-anim');
-  } else {
-    document.body.classList.add('no-anim');
+  const draw = () => {
+    field.querySelectorAll('.pac-cell').forEach(c => { if (c.textContent === '🎅') c.textContent = '❄'; });
+    const c = $('pac-' + pos.x + '-' + pos.y);
+    if (c && c.textContent === '❄') { c.textContent = '🎅'; dots++; gameScore(dots * 10); }
+    else if (c) c.textContent = '🎅';
+    if (dots >= total) { clearInterval(gameInt); gameInt = null; endGame(false); $('game-info').textContent = 'Победа! 🎅'; }
+  };
+  draw();
+  window.pacMove = (dx, dy) => {
+    const nx = pos.x + dx, ny = pos.y + dy;
+    if (nx < 0 || ny < 0 || nx >= N || ny >= N) return;
+    const cell = $('pac-' + nx + '-' + ny);
+    if (cell && cell.className.includes('wall')) return;
+    pos = { x: nx, y: ny };
+    draw();
+  };
+}
+function gameFlap(field){
+  let y = 130, vy = 0, score = 0;
+  const fl = document.createElement('div');
+  fl.textContent = '❄';
+  fl.style.cssText = 'position:absolute;font-size:26px;left:30%;';
+  field.appendChild(fl);
+  const pipe = document.createElement('div');
+  pipe.className = 'flap-pipe';
+  pipe.style.cssText = 'position:absolute;right:-40px;top:0;height:80px;';
+  pipe.textContent = '🌲';
+  field.appendChild(pipe);
+  let px = 100;
+  field.onclick = () => { vy = -6; };
+  gameInt = setInterval(() => {
+    vy += 0.5; y += vy;
+    px -= 3;
+    if (px < -60) { px = 100 + Math.random()*60; score++; gameScore(score); }
+    pipe.style.right = (100 - px) + '%';
+    pipe.style.top = Math.random() > .5 ? '0' : '220px';
+    fl.style.top = y + 'px';
+    fl.style.transform = 'rotate(' + (y) + 'deg)';
+    if (y > 280 || y < -10) { clearInterval(gameInt); gameInt = null; endGame(false); $('game-info').textContent = 'Снежинка растаяла! Очки: ' + score; }
+  }, 50);
+}
+function gameMem(field){
+  const EMOJI = ['🎄','🎅','🎁','⛄','❄','🔔','🦌','🍬'];
+  let cards = [...EMOJI, ...EMOJI].sort(() => Math.random() - .5);
+  let open = [], found = 0, lock = false;
+  gameScore(0);
+  field.style.display = 'grid';
+  field.style.gridTemplateColumns = 'repeat(4,1fr)';
+  cards.forEach((e, i) => {
+    const c = document.createElement('div');
+    c.className = 'pac-cell';
+    c.style.cssText += 'background:#fff;border:2px solid #ffd54f;border-radius:8px;font-size:22px;cursor:pointer;';
+    c.textContent = '🎄';
+    c.onclick = () => {
+      if (lock || c.textContent !== '🎄' || open.length >= 2) return;
+      c.textContent = e;
+      open.push({ e, el:c });
+      if (open.length === 2) {
+        lock = true;
+        setTimeout(() => {
+          if (open[0].e === open[1].e) { found++; gameScore(found * 10); open[0].el.style.opacity = .4; open[1].el.style.opacity = .4; }
+          else { open[0].el.textContent = '🎄'; open[1].el.textContent = '🎄'; }
+          open = []; lock = false;
+          if (found === EMOJI.length) { clearInterval(gameInt); gameInt = null; endGame(false); $('game-info').textContent = 'Все пары найдены! 🎉'; }
+        }, 650);
+      }
+    };
+    field.appendChild(c);
+  });
+}
+
+// ===== КОНФЕТТИ, СНЕГ, ЗВЁЗДЫ, ГИРЛЯНДЫ =====
+function showConfetti(){
+  if (localStorage.getItem('opt_anim') === '0') return;
+  const colors = ['#ef5350','#66bb6a','#ffd54f','#42a5f5','#ab47bc'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.textContent = ['🎉','✨','🎊','❄','⭐'][i % 5];
+    p.style.cssText = `position:fixed;z-index:300;left:${Math.random()*100}vw;top:-30px;font-size:${16 + Math.random()*14}px;pointer-events:none;`;
+    document.body.appendChild(p);
+    p.animate([{ transform:'translateY(0) rotate(0)' }, { transform:`translateY(${window.innerHeight + 40}px) rotate(${Math.random()*720}deg)` }],
+      { duration: 1800 + Math.random()*1600, easing:'ease-in' }).onfinish = () => p.remove();
   }
 }
-function spawnSnowflake(){
-  const f = document.createElement('div');
-  f.className = 'snowflake';
-  f.textContent = '❄';
-  f.style.left = Math.random() * 100 + 'vw';
-  f.style.top = -20 + 'px';
-  document.body.appendChild(f);
-  const speed = 0.5 + Math.random();
-  const sway = (Math.random() - 0.5) * 2;
-  let y = -20;
-  function animate(){
-    y += speed;
-    f.style.top = y + 'px';
-    f.style.left = (parseFloat(f.style.left) + sway) + 'px';
-    if (y > window.innerHeight + 20) {
-      f.remove();
-      setTimeout(spawnSnowflake, Math.random() * 2000);
-    } else {
-      requestAnimationFrame(animate);
+function initSnow(){
+  const cv = $('snow-canvas');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const ctx = cv.getContext('2d');
+  const flakes = Array.from({ length: 70 }, () => ({
+    x: Math.random()*cv.width, y: Math.random()*cv.height,
+    r: 1 + Math.random()*2.6, s: .4 + Math.random()*1.2, d: Math.random()*6.28
+  }));
+  (function loop(){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (localStorage.getItem('opt_snow') !== '0') {
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      flakes.forEach(f => {
+        f.y += f.s; f.d += .01;
+        f.x += Math.sin(f.d)*.4;
+        if (f.y > cv.height) { f.y = -4; f.x = Math.random()*cv.width; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+      });
     }
+    requestAnimationFrame(loop);
+  })();
+  window.addEventListener('resize', () => { cv.width = innerWidth; cv.height = innerHeight; });
+}
+function initStars(){
+  const layer = $('stars-layer');
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.top = Math.random()*45 + 'vh';
+    s.style.animationDelay = (Math.random()*3) + 's';
+    layer.appendChild(s);
   }
-  animate();
+}
+function fillGarlands(){
+  ['gar1','gar2'].forEach(id => {
+    const g = $(id);
+    if (g) g.innerHTML = Array.from({ length: 30 }, () => '<span></span>').join('');
+  });
+}
+function initSecret(){
+  let n = 0;
+  $('secret-btn').onclick = () => {
+    if (++n < 5) return;
+    n = 0;
+    showConfetti(); playJingle();
+    $('save-hint').textContent = '❄ Секрет найден! Питомцу +10 настроения';
+    petState().mood = Math.min(100, petState().mood + 10);
+    markDirty();
+  };
 }
 
-// ===== ЗВУК (ПРОСТОЙ ПЛЕЙЕР) =====
-const SOUNDS = {
-  win: '🔊 Ding!',
-  click: '🔊 Click',
-  jingle: '🔔 Jingle'
-};
-function playJingle(type = 'jingle'){
+// ===== ЗВУК =====
+function playJingle(){
   if (localStorage.getItem('opt_sound') === '0') return;
-  // В реальном проекте здесь был бы new Audio('...').play()
-  // Для демо — визуальный эффект
-  const vol = document.createElement('div');
-  vol.textContent = SOUNDS[type] || SOUNDS.jingle;
-  vol.style.position = 'fixed';
-  vol.style.right = '20px';
-  vol.style.bottom = '20px';
-  vol.style.background = '#fff';
-  vol.style.padding = '8px 12px';
-  vol.style.borderRadius = '6px';
-  vol.style.boxShadow = '0 4px 12px rgba(0,0,0,.15)';
-  vol.style.pointerEvents = 'none';
-  document.body.appendChild(vol);
-  setTimeout(() => vol.remove(), 800);
-}
-
-// ===== ЗАПУСК СИСТЕМЫ (BOOT) =====
-async function boot(){
-  console.log('📡 Загрузка системы...');
   try {
-    await loadData(); // восстанавливает DATA и STATE из localStorage/jsonbox
-    initDecorations();
-    touchSeen();
-    applySkins();
-    applyOpts();
-    applyNight();
-    renderAll();
-    console.log('✅ Система готова.');
-    $('app-status').textContent = 'Система готова';
-    $('app-status').style.color = '#2e7d32';
-  } catch (e) {
-    console.error('❌ Ошибка загрузки:', e);
-    $('app-status').textContent = 'Ошибка загрузки: ' + e.message;
-    $('app-status').style.color = '#c62828';
-    alert('Ошибка при загрузке системы. Проверьте консоль и соединение.');
-  }
+    jingleCtx = jingleCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [880, 1108, 1318, 1108, 1318, 1568];
+    notes.forEach((f, i) => {
+      const o = jingleCtx.createOscillator(), g = jingleCtx.createGain();
+      o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(.001, jingleCtx.currentTime + i*.09);
+      g.gain.exponentialRampToValueAtTime(.12, jingleCtx.currentTime + i*.09 + .02);
+      g.gain.exponentialRampToValueAtTime(.001, jingleCtx.currentTime + i*.09 + .12);
+      o.connect(g); g.connect(jingleCtx.destination);
+      o.start(jingleCtx.currentTime + i*.09);
+      o.stop(jingleCtx.currentTime + i*.09 + .15);
+    });
+  } catch(e){}
 }
 
-// Вспомогательные функции (если не определены ранее)
-function fmtBytes(bytes){
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-  return (bytes / 1048576).toFixed(1) + ' MB';
+// ===== ПРИВЕТСТВИЕ И ОБНОВЛЕНИЕ =====
+function updateGreet(){
+  const h = new Date().getHours();
+  const hi = h < 6 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  $('header-greet').textContent = `${hi}, ${user.name}${roleMark(user)}! 🎄`;
 }
-function usedBytes(){
-  const str = JSON.stringify({ DATA, STATE });
-  return new Blob([str]).size;
-}
-function isTechAdmin(u){ return u && (u.role === 'tehadmin' || u.role === 'genboss'); }
-function isBoss(u){ return u && (u.role === 'boss' || u.role === 'tehadmin' || u.role === 'genboss'); }
-function isGenBoss(u){ return u && u.role === 'genboss'; }
-function roleMark(a){
-  if (!a) return '';
-  if (a.role === 'genboss') return ' 👑';
-  if (a.role === 'tehadmin') return ' 🛠️';
-  if (a.role === 'boss') return ' 👨‍💼';
-  if (a.role === 'worker') return ' 👷';
-  return '';
-}
-function nameOf(login){
-  const a = (DATA.accounts||[]).find(x => x.login === login);
-  return a ? a.name : login;
-}
-function deadlineOf(t){
-  return t.deadline ? new Date(t.deadline).toLocaleDateString('ru-RU') : '—';
-}
-function prioLabel(t){
-  const p = t.priority || 3;
-  return p === 1 ? '🔴 Срочно' : p === 2 ? '🟡 Важно' : '🟢 Обычно';
-}
-function badgeHtml(id){
-  if (isDone(id)) return '✅ Готово';
-  if (isCanceled(id)) return '❌ Отменено';
-  return '⏳ В работе';
-}
-function isDone(id){
-  // Здесь должна быть логика статуса (например, STATE.status[id] === 'done')
-  return false; // заглушка
-}
-function isCanceled(id){
-  return false; // заглушка
-}
-function markDone(id){
-  // Заглушка: в полной версии нужно обновлять STATE.status
-}
-function ladderOf(login, delta = 0){
-  STATE.ladder = STATE.ladder || {};
-  STATE.ladder[login] = (STATE.ladder[login]||0) + delta;
+function refreshAll(){
   markDirty();
-}
-function doneCount(login){
-  return (DATA.tasks||[]).filter(t => t.worker === login && isDone(t.id)).length;
-}
-function deadlineTimerInfo(t){
-  if (!t.deadline) return { text: '', cls: '' };
-  const now = Date.now();
-  const d = Date.parse(t.deadline);
-  const diff = d - now;
-  if (diff < 0) return { text: 'Просрочено', cls: 'overdue' };
-  if (diff < 86400000) return { text: 'Менее суток', cls: 'urgent' };
-  return { text: Math.ceil(diff / 86400000) + ' дн.', cls: '' };
-}
-function hashPassword(pw){
-  // В демо — заглушка. В продакшене используйте crypto.subtle.digest или серверную проверку
-  return btoa(pw);
-}
-function saveData(){
-  localStorage.setItem('DATA', JSON.stringify(DATA));
-  localStorage.setItem('STATE', JSON.stringify(STATE));
-}
-async function loadData(){
-  DATA = JSON.parse(localStorage.getItem('DATA') || '{}');
-  STATE = JSON.parse(localStorage.getItem('STATE') || '{}');
-}
-function markDirty(){
-  // Помечает состояние как изменённое, чтобы при необходимости перерисовать
+  renderAll();
 }
 function renderAll(){
-  renderBoss();
+  if (!user) return;
+  renderTasks();
+  renderChats();
+  renderLinks();
   renderMe();
-  renderStaff();
-  renderLoadChart();
-  renderSkins();
-  // и т.д. — все основные панели
+  updateGreet();
+  renderGameButton();
+  updateStorageIndicator();
+  if (isBoss(user)) renderBoss();
+  if ($('page-honor').classList.contains('active')) renderHonor();
+  if ($('page-pet').classList.contains('active')) renderPet();
 }
-function $(sel){ return document.querySelector(sel); }
 
-// Точка входа
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('📡 Инициализация приложения...');
-
-  // Проверка режима обслуживания
-  if (STATE.maintenance) {
-    document.body.innerHTML = `
-      <div style="padding:40px; text-align:center; font-family:Arial;">
-        <h1>⚙️ Режим обслуживания</h1>
-        <p>Система временно недоступна.</p>
-        ${isTechAdmin({ role: 'tehadmin' }) ? '<button onclick="closeTechAdmin(); STATE.maintenance=false; markDirty(); location.reload();">Выйти из режима (tehadmin)</button>' : ''}
-      </div>`;
-    return;
-  }
-
-  // Запуск загрузки и отрисовки
-  boot()
-    .then(() => {
-      console.log('✅ Приложение запущено');
-      // Если есть активные задачи — подсветить срочные
-      const urgent = (DATA.tasks||[]).filter(t => {
-        const now = Date.now();
-        const d = Date.parse(t.deadline);
-        return t.deadline && d - now < 86400000 && d - now > 0;
-      });
-      if (urgent.length > 0) {
-        $('app-status').textContent += ' | ⚠️ Есть срочные дедлайны: ' + urgent.length;
-        $('app-status').style.color = '#ef5350';
-      }
-    })
-    .catch(err => {
-      console.error('❌ Критическая ошибка запуска:', err);
-      $('app-status').textContent = 'Критическая ошибка: ' + err.message;
-      $('app-status').style.color = '#c62828';
-    });
-
-  // Обработка кнопки «Обновить всё» (если есть)
-  const refreshBtn = $('btn-refresh');
-  if (refreshBtn) {
-    refreshBtn.onclick = () => {
-      $('save-hint').textContent = 'Перезагрузка данных...';
-      boot();
-    };
-  }
-
-  // Глобальный обработчик ошибок для UX
-  window.onerror = (msg, url, line, col, error) => {
-    if (!isTechAdmin(user)) return;
-    logTech(`❌ Глобальная ошибка: ${msg} (${url}:${line})`);
-    $('save-hint').textContent = 'Зафиксирована ошибка — проверьте журнал tehadmin';
+// ===== ЗАПУСК =====
+function seedData(){
+  return {
+    accounts: [
+      { login:'genboss', name:'Генбосс', role:'genboss', passwordHash:'', passwordPlain:'genboss2024', avatar:'👑' }
+    ],
+    tasks: [], links: [], holidays: [], audit: [], urls: {}, tabRules: {}
   };
-});
+}
+async function boot(){
+  DATA = await diskRead(DISK_DATA);
+  if (!DATA || !(DATA.accounts||[]).length) DATA = seedData();
+  if ((DATA.accounts||[]).length && !DATA.accounts[0].passwordHash) {
+    DATA.accounts[0].passwordHash = await hashPassword(DATA.accounts[0].passwordPlain || 'genboss2024');
+  }
+  URLS = DATA.urls || {};
+  STATE = mergeState(await diskRead(DISK_STATE));
+  const sess = localStorage.getItem('session');
+  const acc = (DATA.accounts||[]).find(a => a.login === sess && !a.locked);
+  if (acc) { user = acc; enterApp(); }
+  applySkins(); applyOpts(); applyNight();
+  initSnow(); initStars(); fillGarlands(); initSecret();
+  updateOfflineBanner(); updateStorageIndicator();
+  if (navigator.onLine && localStorage.getItem('pending_write')) flushQueue();
+  setInterval(() => {
+    if (user && navigator.onLine && !$('page-tasks').classList.contains('active')) renderTasks();
+  }, 60000);
+  setInterval(touchSeen, 5 * 60000);
+  setInterval(async () => {
+    if (!user || !navigator.onLine) return;
+    try {
+      const srv = await diskRead(DISK_STATE);
+      if (srv) { mergeState(srv); updateTabBadge(); applyMaint(); }
+    } catch(e){}
+  }, 30000);
+}
+window.addEventListener('load', boot);
 </script>
 </body>
 </html>
