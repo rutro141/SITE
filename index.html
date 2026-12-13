@@ -1501,13 +1501,18 @@ function applySkins(){
     else { document.body.style.background = (SKINS[localStorage.getItem('skin')] || SKINS.classic).bg; document.body.classList.remove('wallpaper-on'); }
   } catch(e){ document.body.style.background = SKINS.classic.bg; }
 }
-  function openDecorModal(){
+function openDecorModal(){
   $('ck-snow2').checked = localStorage.getItem('opt_snow') !== '0';
   $('ck-orn').checked = localStorage.getItem('opt_orn') !== '0';
   $('ck-anim').checked = localStorage.getItem('opt_anim') !== '0';
   $('ck-sound').checked = localStorage.getItem('opt_sound') !== '0';
   $('decor-modal').style.display = 'flex';
 }
+function closeDecorModal(){ $('decor-modal').style.display = 'none'; }
+function closeAccModal(){ $('acc-modal').style.display = 'none'; }
+function closeStorageModal(){ $('storage-modal').style.display = 'none'; }
+function closeGameModal(){ $('game-modal').style.display = 'none'; }
+function closeCmdK(){ $('cmdk-overlay').style.display = 'none'; }
 
 function renderSkins(){
   const cur = localStorage.getItem('skin') || 'classic';
@@ -2069,6 +2074,7 @@ async function saveMyKeys(){
 }
 // ===== ТЕХАДМИН =====
 function renderTechAdmin(){
+  if (!isTechAdmin(user)) return;
   $('ta-maint').textContent = STATE.maintenance ? 'ВКЛЮЧЁН' : 'выключен';
   $('ta-maint').style.color = STATE.maintenance ? '#c62828' : '#1565c0';
   const list = (DATA.audit||[]).slice(0, 100);
@@ -2076,37 +2082,33 @@ function renderTechAdmin(){
     `<div class="me-wall-item"><span>${e.who} — ${e.act}</span><span class="prio-mark">${e.t}</span></div>`).join('')
     || '<div class="meta">Журнал пуст</div>';
 }
+
 function taPrint(s) {
   const out = $('ta-out');
   if (!out) return;
-
-  // Разбиваем на строки, чтобы каждую оформить отдельно
   s.split('\n').forEach(line => {
-    if (line.trim() === '') return; // пустые строки не добавляем
-
+    if (line.trim() === '') return;
     const span = document.createElement('span');
-    // Если строка начинается с '> ', это команда пользователя — оставляем как есть (или можно тоже подкрасить)
     if (line.startsWith('> ')) {
       span.textContent = line;
-      // опционально: можно сделать ввод чуть светлее, но не белым
-      // span.style.color = '#cccccc'; 
     } else {
-      // Это ответ системы — делаем белым
       span.style.color = '#ffffff';
       span.textContent = line;
     }
-    // Моноширинный шрифт и небольшой отступ слева для красоты
     span.style.display = 'block';
     span.style.fontFamily = 'monospace';
     span.style.fontSize = '13px';
     out.appendChild(span);
   });
-
   out.scrollTop = out.scrollHeight;
 }
 
 async function taRun(){
-  if (!isTechAdmin(user)) return;
+  if (!user) return;
+  if (!isTechAdmin(user)) {
+    taPrint('❌ Доступ только у техадмина');
+    return;
+  }
   const raw = $('ta-in').value.trim();
   if (!raw) return;
   taPrint('> ' + raw);
@@ -2117,7 +2119,7 @@ async function taRun(){
   const findAcc = l => (DATA.accounts||[]).find(x => x.login === l);
   try {
     switch (cmd) {
-         case 'help':
+      case 'help':
         taPrint([
           '📖 СПРАВОЧНИК КОМАНД',
           '',
@@ -2180,7 +2182,6 @@ async function taRun(){
           '💡 Логины и номера смотрите через users и tasks.'
         ].join('\n'));
         break;
-
       case 'users':
         (DATA.accounts||[]).forEach(a =>
           taPrint(`${a.login} | ${a.name} | ${a.role} | ${a.locked ? 'ЗАБЛОКИРОВАН' : 'ок'} | онлайн: ${fmtSeen((STATE.seen||{})[a.login])}`));
@@ -2280,7 +2281,6 @@ async function taRun(){
         const id = Number(p[1]);
         const i = (DATA.tasks||[]).findIndex(x => x.id === id);
         if (i < 0) { taPrint('Нет задания с таким номером'); break; }
-        const t = DATA.tasks[i];
         DATA.tasks.splice(i, 1);
         await saveData(); renderAll();
         taPrint('Задание №' + id + ' удалено');
@@ -2425,7 +2425,7 @@ async function taRun(){
         if (!(DATA.links||[])[i]) { taPrint('Нет ссылки с таким номером'); break; }
         DATA.links.splice(i, 1); await saveData(); taPrint('Ссылка удалена'); break;
       }
-      case 'ver': taPrint('Система «Сотрудники 🎄» · чистая сборка v6.1 · ' + new Date().toLocaleString('ru-RU')); break;
+      case 'ver': taPrint('Система «Сотрудники 🎄» · сборка v6.2 · ' + new Date().toLocaleString('ru-RU')); break;
       case 'ping':
         try { await jbGet(JB_KEYRO); taPrint('pong — связь с jsonbox есть'); }
         catch(e){ taPrint('Связи нет: ' + e.message); }
@@ -2451,15 +2451,17 @@ async function taRun(){
     }
   } catch(e){ taPrint('Ошибка: ' + e.message); }
 }
+
 async function taMaint(on){
-  if (!isTechAdmin(user)) return;
-  STATE.maintenance = on;
+  if (!isTechAdmin(user)) { taPrint('❌ Управлять режимом обслуживания может только техадмин'); return; }
+  STATE.maintenance = !!on;
   await saveState();
   renderTechAdmin();
   applyMaint();
   logAct(on ? 'включил режим обслуживания' : 'выключил режим обслуживания');
-  taPrint(on ? 'Режим обслуживания ВКЛ — для остальных сайт закрыт' : 'Режим обслуживания ВЫКЛ');
+  taPrint(on ? '🛠 Режим обслуживания ВКЛ — остальные видят заглушку' : '🛠 Режим обслуживания ВЫКЛ');
 }
+
 async function taRestore(input){
   if (!isTechAdmin(user)) return;
   const f = input.files[0];
@@ -2479,8 +2481,9 @@ async function taRestore(input){
 
 // ===== РЕЖИМ ОБСЛУЖИВАНИЯ ДЛЯ ВСЕХ =====
 function applyMaint(){
-  const on = STATE.maintenance && user && !isTechAdmin(user) && !isGenBoss(user);
-  $('maint-overlay').style.display = on ? 'flex' : 'none';
+  const on = !!STATE.maintenance;
+  const admin = user && (isTechAdmin(user) || isGenBoss(user));
+  $('maint-overlay').style.display = (on && !admin) ? 'flex' : 'none';
 }
 
 // ===== КАТАЛОГ ИКОНОК =====
