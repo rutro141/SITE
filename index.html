@@ -801,6 +801,10 @@ async function doLogin(){
   const acc = (DATA.accounts||[]).find(a => a.login.toLowerCase() === lg || (a.email||'').toLowerCase() === lg);
   if (!acc || acc.passwordHash !== await hashPassword(pw)) { $('login-err').textContent = 'Неверный логин или пароль'; return; }
   if (acc.locked) { $('login-err').textContent = 'Аккаунт заблокирован техадмином'; return; }
+    if (STATE.maintenance && user !== acc && !isTechAdmin(acc) && !isGenBoss(acc)) {
+    $('login-err').textContent = '🛠 Идут технические работы — вход временно закрыт';
+    return;
+  }
   user = acc;
   localStorage.setItem('session', acc.login);
   logAct('вход в систему', acc.login);
@@ -1392,12 +1396,26 @@ const FISH_EMOJI = ['🐟','🐠','🐡','🦈','🐬','🐳','🦐','🦀','�
 let fishTimer = null, fishingActive = false, fishCaughtNow = 0;
 function fishState(){
   STATE.fish = STATE.fish || {};
-  STATE.fish[user.login] = STATE.fish[user.login] || { album:[] };
+  STATE.fish[user.login] = STATE.fish[user.login] || { album: [] };
+  if (!Array.isArray(STATE.fish[user.login].album)) STATE.fish[user.login].album = [];
   return STATE.fish[user.login];
 }
 function updateFishCounter(){
-  const cnt = $('fish-count');
-  if (cnt) cnt.textContent = ' Коллекция: ' + fishState().album.length + ' / ' + FISH_TYPES.length;
+  const c = $('fish-count');
+  if (c && user) c.textContent = ' Коллекция: ' + fishState().album.length + ' / ' + FISH_TYPES.length;
+}
+function catchFish(f){
+  if (f.dataset.done) return;
+  f.dataset.done = '1';
+  const w = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+  const fs = fishState();
+  if (!fs.album.includes(w)) fs.album.push(w);
+  fishCaughtNow++;
+  $('fish-caught-box').innerHTML = '<div class="fish-caught">🎣 Поймано пожелание: <b>' + w + '</b></div>';
+  f.remove();
+  updateFishCounter();
+  markDirty();
+  playJingle();
 }
 function startFishing(){
   if (fishingActive) return;
@@ -1410,7 +1428,7 @@ function startFishing(){
     clearInterval(fishTimer); fishingActive = false;
     pond.querySelectorAll('.fish').forEach(f => f.remove());
     $('fish-caught-box').innerHTML = '<div class="fish-caught">Сеть вытянута! Поймано пожеланий: ' + fishCaughtNow + '</div>';
-    updateFishCounter(); markDirty(); playJingle();
+    updateFishCounter(); markDirty();
   }, 15000);
 }
 function spawnFish(pond){
@@ -1418,22 +1436,14 @@ function spawnFish(pond){
   f.className = 'fish';
   f.textContent = FISH_EMOJI[Math.floor(Math.random() * FISH_EMOJI.length)];
   f.style.left = '5%'; f.style.top = (10 + Math.random() * 70) + '%';
+  f.style.zIndex = '5'; f.style.pointerEvents = 'auto';
   pond.appendChild(f);
   const toRight = Math.random() < 0.5;
   requestAnimationFrame(() => {
     f.style.left = toRight ? '88%' : '5%';
     f.style.top = (10 + Math.random() * 70) + '%';
   });
-  f.onclick = () => {
-    if (f.dataset.done) return;
-    f.dataset.done = '1';
-    const w = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
-    const fs = fishState();
-    if (!fs.album.includes(w)) fs.album.push(w);
-    fishCaughtNow++;
-    $('fish-caught-box').innerHTML = '<div class="fish-caught">🎣 Поймано пожелание: <b>' + w + '</b></div>';
-    f.remove(); markDirty(); updateFishCounter();
-  };
+  f.addEventListener('click', () => catchFish(f));
   setTimeout(() => f.remove(), 1700);
 }
 function showFishAlbum(){
@@ -2071,46 +2081,288 @@ async function taRun(){
   $('ta-in').value = '';
   const p = raw.split(/\s+/);
   const cmd = p[0].toLowerCase();
+  const arg = s => (p[s]||'').toLowerCase();
+  const findAcc = l => (DATA.accounts||[]).find(x => x.login === l);
   try {
     switch (cmd) {
       case 'help':
-        taPrint('Команды:\n help — справка\n users — список аккаунтов\n lock ЛОГИН — заблокировать\n unlock ЛОГИН — разблокировать\n setrole ЛОГИН РОЛЬ — роль (worker/boss/techadmin)\n audit — последние действия\n backup — скачать копию (data.json)\n maint on / maint off — режим обслуживания\n clear — очистить экран');
+        taPrint([
+          'ПОЛЬЗОВАТЕЛИ:',
+          ' users | find ЛОГИН | adduser ЛОГИН ИМЯ РОЛЬ ПАРОЛЬ | deluser ЛОГИН',
+          ' lock ЛОГИН | unlock ЛОГИН | unlockall',
+          ' setrole ЛОГИН РОЛЬ | setname ЛОГИН Имя | avatar ЛОГИН ЭМОДЗИ | newpass ЛОГИН ПАРОЛЬ',
+          'ЗАДАНИЯ:',
+          ' tasks | task НОМЕР | addtask ЛОГИН Текст | deltask НОМЕР',
+          ' done НОМЕР | undotask НОМЕР | cleartasks',
+          'СИСТЕМА:',
+          ' stats | storage | who | seen ЛОГИН | audit [N] | grep СЛОВО',
+          ' chat [N] | say Текст | clearchat | ver | ping | echo Текст | reload',
+          'РАЗВЛЕЧЕНИЯ:',
+          ' fish | pets | ladder | grantspin ЛОГИН N | grantgame ЛОГИН N | resetuser ЛОГИН',
+          'СПРАВОЧНИКИ:',
+          ' holidays | delholiday N | links | dellink N | mails',
+          'РЕЖИМ И КОПИИ:',
+          ' maint on | maint off | backup | clear'
+        ].join('\n'));
         break;
       case 'users':
         (DATA.accounts||[]).forEach(a =>
-          taPrint(`${a.login} | ${a.name} | ${a.role} | ${a.locked ? 'ЗАБЛОКИРОВАН' : 'ок'}`));
+          taPrint(`${a.login} | ${a.name} | ${a.role} | ${a.locked ? 'ЗАБЛОКИРОВАН' : 'ок'} | онлайн: ${fmtSeen((STATE.seen||{})[a.login])}`));
         break;
-      case 'lock': case 'unlock': {
-        const a = (DATA.accounts||[]).find(x => x.login === (p[1]||'').toLowerCase());
+      case 'find': {
+        const a = findAcc(arg(1));
         if (!a) { taPrint('Аккаунт не найден'); break; }
+        const t = (DATA.tasks||[]).filter(x => x.worker === a.login);
+        taPrint(`Логин: ${a.login}\nИмя: ${a.name}\nРоль: ${a.role}\nЗаблокирован: ${a.locked ? 'да' : 'нет'}\nОнлайн: ${fmtSeen((STATE.seen||{})[a.login])}\nЗаданий: ${t.length} (выполнено ${t.filter(x => isDone(x.id)).length})\nСтупень: ${ladderOf(a.login)}/30\nПитомец: опыт ${((STATE.pet||{})[a.login]||{xp:0}).xp}\nПожеланий поймано: ${((STATE.fish||{})[a.login]||{album:[]}).album.length}`);
+        break;
+      }
+      case 'adduser': {
+        const [, lg, nm, role, pw] = p;
+        if (!lg || !pw || !['worker','boss','techadmin','genboss'].includes((role||'').toLowerCase())) { taPrint('Формат: adduser ЛОГИН ИМЯ РОЛЬ ПАРОЛЬ'); break; }
+        if (findAcc(lg)) { taPrint('Такой логин уже есть'); break; }
+        DATA.accounts.push({ login: lg.toLowerCase(), name: (nm||lg), role: role.toLowerCase(), passwordHash: await hashPassword(pw), passwordPlain: pw, avatar: '🙂' });
+        await saveData(); renderGenBossAccounts(); fillWorkerSelect();
+        taPrint('Аккаунт создан: ' + lg + ' (' + role + ')');
+        logAct('техадмин создал аккаунт ' + lg);
+        break;
+      }
+      case 'deluser': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
+        if (a.login === user.login) { taPrint('Свой аккаунт удалить нельзя'); break; }
+        if (!confirm('Удалить аккаунт ' + a.login + '?')) break;
+        DATA.accounts = DATA.accounts.filter(x => x.login !== a.login);
+        await saveData(); renderGenBossAccounts(); fillWorkerSelect();
+        taPrint('Аккаунт удалён: ' + a.login);
+        logAct('техадмин удалил аккаунт ' + a.login);
+        break;
+      }
+      case 'lock': case 'unlock': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
         a.locked = cmd === 'lock';
         await saveData();
         taPrint(a.login + (a.locked ? ' заблокирован' : ' разблокирован'));
         logAct('техадмин: ' + cmd + ' ' + a.login);
         break;
       }
+      case 'unlockall':
+        (DATA.accounts||[]).forEach(a => a.locked = false);
+        await saveData(); taPrint('Все аккаунты разблокированы'); break;
       case 'setrole': {
-        const a = (DATA.accounts||[]).find(x => x.login === (p[1]||'').toLowerCase());
+        const a = findAcc(arg(1));
         const roles = ['worker','boss','techadmin','genboss'];
-        if (!a) { taPrint('Аккаунт не найден'); break; }
-        if (!roles.includes(p[2])) { taPrint('Роль: worker | boss | techadmin | genboss'); break; }
-        a.role = p[2];
-        await saveData();
+        if (!a || !roles.includes(arg(2))) { taPrint('Формат: setrole ЛОГИН РОЛЬ (' + roles.join('/') + ')'); break; }
+        a.role = arg(2);
+        await saveData(); renderGenBossAccounts();
+        if (a.login === user.login) enterApp();
         taPrint(a.login + ' теперь ' + a.role);
-        renderGenBossAccounts();
-        logAct('техадмин сменил роль ' + a.login + ' на ' + a.role);
+        logAct('техадмин сменил роль ' + a.login + ' → ' + a.role);
         break;
       }
-      case 'audit':
-        (DATA.audit||[]).slice(0, 30).forEach(e => taPrint('[' + e.t + '] ' + e.who + ': ' + e.act));
+      case 'setname': {
+        const a = findAcc(arg(1));
+        if (!a || p.length < 3) { taPrint('Формат: setname ЛОГИН Новое Имя'); break; }
+        a.name = p.slice(2).join(' ').slice(0, 30);
+        await saveData(); taPrint('Теперь имя: ' + a.name); break;
+      }
+      case 'avatar': {
+        const a = findAcc(arg(1));
+        if (!a || !p[2]) { taPrint('Формат: avatar ЛОГИН ЭМОДЗИ'); break; }
+        a.avatar = p[2]; await saveData(); taPrint('Аватар ' + a.login + ': ' + a.avatar); break;
+      }
+      case 'newpass': {
+        const a = findAcc(arg(1));
+        if (!a || !p[2]) { taPrint('Формат: newpass ЛОГИН ПАРОЛЬ'); break; }
+        a.passwordHash = await hashPassword(p[2]); a.passwordPlain = p[2];
+        await saveData(); taPrint('Пароль ' + a.login + ' изменён');
+        logAct('техадмин сменил пароль ' + a.login);
         break;
+      }
+      case 'tasks':
+        if (!(DATA.tasks||[]).length) { taPrint('Заданий нет'); break; }
+        (DATA.tasks||[]).forEach(t => taPrint(`№${t.id} [${STATUS_LABELS[statusKey(t.id)]||'?'}] ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      case 'task': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        if (!t) { taPrint('Нет задания с таким номером'); break; }
+        taPrint(`№${t.id} «${t.title}»\nКому: ${nameOf(t.worker)}\nСтатус: ${STATUS_LABELS[statusKey(t.id)]}\nВажность: ${prioLabel(t)} · рейтинг ${t.rating||'—'}/5\nС ${t.from||'—'} до ${t.to||'—'} · дедлайн ${deadlineOf(t)||'—'}\nОписание: ${t.desc||'—'}`);
+        break;
+      }
+      case 'addtask': {
+        const a = findAcc(arg(1));
+        if (!a || p.length < 3) { taPrint('Формат: addtask ЛОГИН Текст задания'); break; }
+        const id = nextTaskId();
+        DATA.tasks = DATA.tasks || [];
+        DATA.tasks.push({ id, worker: a.login, title: p.slice(2).join(' ').slice(0,80), desc:'', from:'', to:'', priority:3, deadline:'', rating:3 });
+        await saveData(); renderAll();
+        taPrint('Создано задание №' + id + ' для ' + a.login);
+        logAct('техадмин создал задание №' + id + ' для ' + a.login);
+        break;
+      }
+      case 'deltask': {
+        const id = Number(p[1]);
+        const i = (DATA.tasks||[]).findIndex(x => x.id === id);
+        if (i < 0) { taPrint('Нет задания с таким номером'); break; }
+        const t = DATA.tasks[i];
+        DATA.tasks.splice(i, 1);
+        await saveData(); renderAll();
+        taPrint('Задание №' + id + ' удалено');
+        logAct('техадмин удалил задание №' + id);
+        break;
+      }
+      case 'done': case 'undotask': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        if (!t) { taPrint('Нет задания с таким номером'); break; }
+        STATE.statuses = STATE.statuses || {};
+        if (cmd === 'done') {
+          STATE.statuses[t.id] = Object.assign({}, statusOf(t.id), { status:'done', canceled:false });
+          grantAttempt(t.id); grantWheelSpin(t.id); bumpLadder(); petFeedByWork();
+        } else {
+          STATE.statuses[t.id] = Object.assign({}, statusOf(t.id), { status:'new', canceled:false });
+        }
+        await saveState(); renderAll();
+        taPrint('№' + t.id + ': ' + (cmd === 'done' ? 'выполнено (+попытка игр, +вращение, +ступень)' : 'статус сброшен'));
+        logAct('техадмин: ' + cmd + ' №' + t.id);
+        break;
+      }
+      case 'cleartasks':
+        if (!confirm('Удалить ВСЕ задания?')) break;
+        DATA.tasks = []; await saveData(); renderAll();
+        taPrint('Все задания удалены');
+        logAct('техадмин удалил все задания');
+        break;
+      case 'stats': {
+        const ts = DATA.tasks||[];
+        taPrint(`Заданий: ${ts.length} · выполнено: ${ts.filter(t => isDone(t.id)).length} · отменено: ${ts.filter(t => isCanceled(t.id)).length}`);
+        const roles = {};
+        (DATA.accounts||[]).forEach(a => roles[a.role] = (roles[a.role]||0) + 1);
+        Object.keys(roles).forEach(r => taPrint(`Роль ${r}: ${roles[r]}`));
+        taPrint(`Сообщений в общем чате: ${(STATE.chat||[]).length}`);
+        taPrint(`Писем Деду Морозу: ${Object.keys(STATE.letters||{}).reduce((s,k) => s + (STATE.letters[k]||[]).length, 0)}`);
+        break;
+      }
+      case 'storage':
+        taPrint(`Занято: ${fmtBytes(usedBytes())} · свободно: ${fmtBytes(storageFree())} из 1 МБ`); break;
+      case 'who': {
+        const rows = (DATA.accounts||[]).slice().sort((a,b) => ((STATE.seen||{})[b.login]||0) - ((STATE.seen||{})[a.login]||0));
+        rows.forEach(a => taPrint(`${a.name} (@${a.login}) — ${fmtSeen((STATE.seen||{})[a.login])}`));
+        break;
+      }
+      case 'seen': {
+        const a = findAcc(arg(1));
+        taPrint(a ? a.login + ': ' + fmtSeen((STATE.seen||{})[a.login]) : 'Не найден'); break;
+      }
+      case 'audit':
+        (DATA.audit||[]).slice(0, Number(p[1])||30).forEach(e => taPrint('[' + e.t + '] ' + e.who + ': ' + e.act)); break;
+      case 'grep': {
+        const w = raw.slice(raw.indexOf(' ')+1).toLowerCase();
+        const hits = (DATA.audit||[]).filter(e => e.act.toLowerCase().includes(w) || e.who.toLowerCase().includes(w));
+        hits.forEach(e => taPrint('[' + e.t + '] ' + e.who + ': ' + e.act));
+        taPrint('Найдено записей: ' + hits.length);
+        break;
+      }
+      case 'chat':
+        (STATE.chat||[]).slice(-(Number(p[1])||15)).forEach(m => taPrint(`[${m.name||m.who}]: ${m.text}`));
+        if (!(STATE.chat||[]).length) taPrint('Чат пуст');
+        break;
+      case 'say': {
+        const text = raw.slice(raw.indexOf(' ')+1);
+        if (!text) { taPrint('Формат: say Текст'); break; }
+        STATE.chat = STATE.chat || [];
+        STATE.chat.push({ who:'system', name:'', text: text.slice(0,300), t: Date.now() });
+        await saveState(); renderChatMsgs();
+        taPrint('Отправлено в общий чат от имени системы');
+        logAct('техадмин: системное сообщение в чат');
+        break;
+      }
+      case 'clearchat':
+        if (!confirm('Очистить общий чат?')) break;
+        STATE.chat = []; await saveState(); renderChatMsgs();
+        taPrint('Общий чат очищен');
+        logAct('техадмин очистил общий чат');
+        break;
+      case 'mails': {
+        const ks = Object.keys(STATE.letters||{});
+        if (!ks.length) { taPrint('Писем нет'); break; }
+        ks.forEach(k => (STATE.letters[k]||[]).forEach(l => taPrint(`[@${k}] ${l.date}: ${String(l.text).slice(0,60)}${l.reply ? ' → есть ответ' : ' (без ответа)'}`)));
+        break;
+      }
+      case 'fish':
+        (DATA.accounts||[]).forEach(a => {
+          const al = ((STATE.fish||{})[a.login]||{album:[]}).album;
+          taPrint(`${a.name}: ${al.length}/${FISH_TYPES.length} — ${al.join(', ')||'пусто'}`);
+        });
+        break;
+      case 'pets':
+        (DATA.accounts||[]).forEach(a => {
+          const pt = (STATE.pet||{})[a.login];
+          taPrint(`${a.name}: ${pt ? petStage(pt) + ' · опыт ' + pt.xp + ' · настроение ' + pt.mood : 'питомца нет'}`);
+        });
+        break;
+      case 'ladder':
+        (DATA.accounts||[]).forEach(a => taPrint(`${a.name} — ступень ${ladderOf(a.login)}/30 (${ladderBadge(ladderOf(a.login))[1]})`));
+        break;
+      case 'grantspin': case 'grantgame': {
+        const a = findAcc(arg(1));
+        const n = Number(p[2])||1;
+        if (!a) { taPrint('Аккаунт не найден'); break; }
+        if (cmd === 'grantspin') {
+          STATE.wheel = STATE.wheel||{};
+          STATE.wheel[a.login] = STATE.wheel[a.login]||{day:'',free:0,bonus:0,log:[],rewarded:[]};
+          STATE.wheel[a.login].bonus = (STATE.wheel[a.login].bonus||0) + n;
+        } else {
+          STATE.game = STATE.game||{};
+          STATE.game[a.login] = STATE.game[a.login]||{earned:0,best:0};
+          STATE.game[a.login].earned = (STATE.game[a.login].earned||0) + n;
+        }
+        await saveState();
+        taPrint(`${a.login}: выдано ${n} ${cmd === 'grantspin' ? 'вращений колеса' : 'попыток в игры'}`);
+        logAct(`техадмин выдал ${cmd} ${a.login} (${n})`);
+        break;
+      }
+      case 'resetuser': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
+        ['ladder','pet','wheel','game','fish'].forEach(k => { if (STATE[k]) delete STATE[k][a.login]; });
+        await saveState();
+        taPrint('Прогресс ' + a.login + ' сброшен (ступени, питомец, колесо, игры, рыбалка)');
+        logAct('техадмин сбросил прогресс ' + a.login);
+        break;
+      }
+      case 'holidays':
+        (DATA.holidays||[]).forEach((h,i) => taPrint(i + ': ' + h.name + ' — ' + h.date));
+        if (!(DATA.holidays||[]).length) taPrint('Праздников нет');
+        break;
+      case 'delholiday': {
+        const i = Number(p[1]);
+        if (!(DATA.holidays||[])[i]) { taPrint('Нет праздника с таким номером'); break; }
+        const h = DATA.holidays[i]; DATA.holidays.splice(i, 1);
+        await saveData(); taPrint('Праздник удалён: ' + h.name); break;
+      }
+      case 'links':
+        (DATA.links||[]).forEach((l,i) => taPrint(i + ': ' + l.name + ' — ' + l.url));
+        if (!(DATA.links||[]).length) taPrint('Ссылок нет');
+        break;
+      case 'dellink': {
+        const i = Number(p[1]);
+        if (!(DATA.links||[])[i]) { taPrint('Нет ссылки с таким номером'); break; }
+        DATA.links.splice(i, 1); await saveData(); taPrint('Ссылка удалена'); break;
+      }
+      case 'ver': taPrint('Система «Сотрудники 🎄» · чистая сборка v6.1 · ' + new Date().toLocaleString('ru-RU')); break;
+      case 'ping':
+        try { await jbGet(JB_KEYRO); taPrint('pong — связь с jsonbox есть'); }
+        catch(e){ taPrint('Связи нет: ' + e.message); }
+        break;
+      case 'echo': taPrint(raw.slice(raw.indexOf(' ')+1)); break;
+      case 'reload': location.reload(); break;
       case 'backup': {
         const blob = new Blob([JSON.stringify({ data: DATA, state: STATE }, null, 1)], { type:'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'backup-' + new Date().toISOString().slice(0,19).replace(/[:T]/g,'-') + '.json';
         a.click();
-        taPrint('Копия скачана');
+        taPrint('Копия скачана. Восстановление — через поле ниже.');
         break;
       }
       case 'maint':
@@ -2118,11 +2370,8 @@ async function taRun(){
         else if (p[1] === 'off') taMaint(false);
         else taPrint('Укажите: maint on | maint off');
         break;
-      case 'clear':
-        $('ta-out').textContent = '';
-        break;
-      default:
-        taPrint('Неизвестная команда. help — справка');
+      case 'clear': $('ta-out').textContent = ''; break;
+      default: taPrint('Неизвестная команда. help — справка');
     }
   } catch(e){ taPrint('Ошибка: ' + e.message); }
 }
@@ -2497,7 +2746,7 @@ function renderAll(){
   if ($('page-pet').classList.contains('active')) renderPet();
 }
 
-// ===== ЗАПУСК =====
+// ===== ЗАПУСК С ДИАГНОСТИКОЙ =====
 function seedData(){
   return {
     accounts: [
@@ -2507,31 +2756,43 @@ function seedData(){
   };
 }
 async function boot(){
-  DATA = await diskRead(DISK_DATA);
-  if (!DATA || !(DATA.accounts||[]).length) DATA = seedData();
-  if ((DATA.accounts||[]).length && !DATA.accounts[0].passwordHash) {
-    DATA.accounts[0].passwordHash = await hashPassword(DATA.accounts[0].passwordPlain || 'genboss2024');
+  const steps = [
+    ['данные (аккаунты и задания)', async () => {
+      DATA = await diskRead(DISK_DATA);
+      if (!DATA || !(DATA.accounts||[]).length) DATA = seedData();
+      if ((DATA.accounts||[]).length && !DATA.accounts[0].passwordHash)
+        DATA.accounts[0].passwordHash = await hashPassword(DATA.accounts[0].passwordPlain || 'genboss2024');
+      URLS = DATA.urls || {};
+    }],
+    ['состояние (статусы, чаты, прогресс)', async () => {
+      try { STATE = mergeState(await diskRead(DISK_STATE)); }
+      catch(e) { console.error('Состояние с сервера не читается — работаем на локальной копии:', e); STATE = STATE || mergeState(null); }
+    }],
+    ['вход по сохранённой сессии', async () => {
+      const sess = localStorage.getItem('session');
+      const acc = (DATA.accounts||[]).find(a => a.login === sess && !a.locked);
+      if (acc) { user = acc; enterApp(); }
+    }],
+    ['оформление (тема, ночь)', async () => { applySkins(); applyOpts(); applyNight(); }],
+    ['декорации (снег, звёзды, гирлянды)', async () => { initSnow(); initStars(); fillGarlands(); initSecret(); }],
+    ['служебное (офлайн, хранилище)', async () => {
+      updateOfflineBanner(); updateStorageIndicator();
+      if (navigator.onLine && localStorage.getItem('pending_write')) flushQueue();
+    }],
+    ['фоновые обновления', async () => {
+      setInterval(() => { if (user && navigator.onLine && !$('page-tasks').classList.contains('active')) renderTasks(); }, 60000);
+      setInterval(touchSeen, 300000);
+      setInterval(async () => {
+        if (!user || !navigator.onLine) return;
+        try { const srv = await diskRead(DISK_STATE); if (srv) { mergeState(srv); updateTabBadge(); applyMaint(); } } catch(e){}
+      }, 30000);
+    }]
+  ];
+  for (const [name, fn] of steps) {
+    try { await fn(); console.log('✅ ' + name); }
+    catch(e) { console.error('❌ Шаг «' + name + '»: ', e); }
   }
-  URLS = DATA.urls || {};
-  STATE = mergeState(await diskRead(DISK_STATE));
-  const sess = localStorage.getItem('session');
-  const acc = (DATA.accounts||[]).find(a => a.login === sess && !a.locked);
-  if (acc) { user = acc; enterApp(); }
-  applySkins(); applyOpts(); applyNight();
-  initSnow(); initStars(); fillGarlands(); initSecret();
-  updateOfflineBanner(); updateStorageIndicator();
-  if (navigator.onLine && localStorage.getItem('pending_write')) flushQueue();
-  setInterval(() => {
-    if (user && navigator.onLine && !$('page-tasks').classList.contains('active')) renderTasks();
-  }, 60000);
-  setInterval(touchSeen, 5 * 60000);
-  setInterval(async () => {
-    if (!user || !navigator.onLine) return;
-    try {
-      const srv = await diskRead(DISK_STATE);
-      if (srv) { mergeState(srv); updateTabBadge(); applyMaint(); }
-    } catch(e){}
-  }, 30000);
+  console.log('🚀 Система запущена. Если увидите ❌ — пришлите строку с ошибкой целиком.');
 }
 window.addEventListener('load', boot);
 </script>
