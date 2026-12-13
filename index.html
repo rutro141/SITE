@@ -2076,11 +2076,35 @@ function renderTechAdmin(){
     `<div class="me-wall-item"><span>${e.who} — ${e.act}</span><span class="prio-mark">${e.t}</span></div>`).join('')
     || '<div class="meta">Журнал пуст</div>';
 }
-function taPrint(s){
+function taPrint(s) {
   const out = $('ta-out');
-  out.textContent += s + '\n';
+  if (!out) return;
+
+  // Разбиваем на строки, чтобы каждую оформить отдельно
+  s.split('\n').forEach(line => {
+    if (line.trim() === '') return; // пустые строки не добавляем
+
+    const span = document.createElement('span');
+    // Если строка начинается с '> ', это команда пользователя — оставляем как есть (или можно тоже подкрасить)
+    if (line.startsWith('> ')) {
+      span.textContent = line;
+      // опционально: можно сделать ввод чуть светлее, но не белым
+      // span.style.color = '#cccccc'; 
+    } else {
+      // Это ответ системы — делаем белым
+      span.style.color = '#ffffff';
+      span.textContent = line;
+    }
+    // Моноширинный шрифт и небольшой отступ слева для красоты
+    span.style.display = 'block';
+    span.style.fontFamily = 'monospace';
+    span.style.fontSize = '13px';
+    out.appendChild(span);
+  });
+
   out.scrollTop = out.scrollHeight;
 }
+
 async function taRun(){
   if (!isTechAdmin(user)) return;
   const raw = $('ta-in').value.trim();
