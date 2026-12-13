@@ -2256,7 +2256,18 @@ async function taRun(){
   const p = raw.split(/\s+/);
   const cmd = p[0].toLowerCase();
   const arg = s => (p[s]||'').toLowerCase();
-  const findAcc = l => (DATA.accounts||[]).find(x => x.login === l);
+const findAcc = l => {
+  if (!l) return null;
+  const q = String(l).toLowerCase();
+  // точное совпадение логина без учёта регистра
+  let a = (DATA.accounts||[]).find(x => (x.login||'').toLowerCase() === q);
+  if (a) return a;
+  // совпадение по имени или частичному логину
+  a = (DATA.accounts||[]).find(x => (x.name||'').toLowerCase() === q);
+  if (a) return a;
+  return (DATA.accounts||[]).find(x => (x.login||'').toLowerCase().includes(q) || (x.name||'').toLowerCase().includes(q));
+};
+
   try {
     switch (cmd) {
       case 'help':
