@@ -2093,6 +2093,29 @@ async function saveMyKeys(){
   logAct('настроил личное хранилище');
 }
 // ===== ТЕХАДМИН =====
+
+// --- СТРАХОВКА: замены для отсутствующих функций ---
+(function(){
+  const g = n => { try { return typeof window[n] === 'function'; } catch(e){ return false; } };
+  if (!g('fmtSeen')) window.fmtSeen = ts => { if (!ts) return 'давно'; const m = Math.floor((Date.now()-ts)/60000); if (m < 1) return 'только что'; if (m < 60) return m + ' мин назад'; const h = Math.floor(m/60); if (h < 24) return h + ' ч назад'; return Math.floor(h/24) + ' дн назад'; };
+  if (!g('fmtBytes')) window.fmtBytes = b => b < 1024 ? b + ' Б' : b < 1048576 ? (b/1024).toFixed(1) + ' КБ' : (b/1048576).toFixed(2) + ' МБ';
+  if (!g('usedBytes')) window.usedBytes = () => { let s = 0; Object.keys(localStorage).forEach(k => s += (localStorage.getItem(k)||'').length*2); return s; };
+  if (!g('storageFree')) window.storageFree = () => Math.max(0, 1048576 - usedBytes());
+  if (!g('nameOf')) window.nameOf = l => { const a = (DATA.accounts||[]).find(x => x.login === l); return a ? a.name : (l || '—'); };
+  if (!g('isDone')) window.isDone = id => { const s = (STATE.statuses||{})[id]; return !!s && s.status === 'done'; };
+  if (!g('isCanceled')) window.isCanceled = id => { const s = (STATE.statuses||{})[id]; return !!s && !!s.canceled; };
+  if (!g('statusKey')) window.statusKey = id => { const s = (STATE.statuses||{})[id]; return (s && s.status === 'done') ? 'done' : (s && s.canceled ? 'canceled' : 'new'); };
+  if (!g('statusOf')) window.statusOf = id => (STATE.statuses||{})[id] || { status:'new', canceled:false };
+  if (!g('nextTaskId')) window.nextTaskId = () => (DATA.tasks||[]).reduce((m,t) => Math.max(m, t.id||0), 0) + 1;
+  if (!g('ladderOf')) window.ladderOf = l => ((STATE.ladder||{})[l]||1);
+  if (!g('ladderBadge')) window.ladderBadge = n => [String(n), 'ступень ' + n];
+  if (!g('petStage')) window.petStage = p => 'опыт ' + (p.xp||0);
+  if (!g('prioLabel')) window.prioLabel = t => ['', '1/5', '2/5', '3/5', '4/5', '5/5'][t.priority||3] || '3/5';
+  if (!g('deadlineOf')) window.deadlineOf = t => t.deadline || '';
+  if (!g('STATUS_LABELS')) window.STATUS_LABELS = { new:'новое', done:'выполнено', canceled:'отменено' };
+  if (!g('FISH_TYPES')) window.FISH_TYPES = [];
+})();
+
 function renderTechAdmin(){
   if (!isTechAdmin(user)) return;
   $('ta-maint').textContent = STATE.maintenance ? 'ВКЛЮЧЁН' : 'выключен';
@@ -2121,6 +2144,1472 @@ function taPrint(s) {
     out.appendChild(span);
   });
   out.scrollTop = out.scrollHeight;
+}
+
+// ===== ПОДСКАЗКИ НАД ПОЛЕМ КОНСОЛИ =====
+const CMD_HINTS = {
+  help: 'help — справочник всех команд',
+  users: 'users — логин | имя | роль | блокировка',
+  find: 'find ЛОГИН — пример: find petya',
+  adduser: 'adduser ЛОГИН ИМЯ РОЛЬ ПАРОЛЬ — пример: adduser petya Пётр worker parol123',
+  deluser: 'deluser ЛОГИН — пример: deluser petya',
+  lock: 'lock ЛОГИН — пример: lock petya',
+  unlock: 'unlock ЛОГИН — пример: unlock petya',
+  unlockall: 'unlockall — разблокировать всех',
+  setrole: 'setrole ЛОГИН РОЛЬ — роли: worker / boss / techadmin / genboss',
+  setname: 'setname ЛОГИН Новое Имя — пример: setname petya Пётр Иванов',
+  avatar: 'avatar ЛОГИН ЭМОДЗИ — пример: avatar petya 😎',
+  newpass: 'newpass ЛОГИН ПАРОЛЬ — пример: newpass petya parol123',
+  tasks: 'tasks — все задания: №, статус, название, кому',
+  task: 'task НОМЕР — пример: task 5',
+  addtask: 'addtask ЛОГИН Текст — пример: addtask petya Разобрать склад',
+  deltask: 'deltask НОМЕР — пример: deltask 5',
+  done: 'done НОМЕР — отметить выполненным',
+  undotask: 'undotask НОМЕР — вернуть в «новые»',
+  cleartasks: 'cleartasks — удалить все задания (с подтверждением)',
+  stats: 'stats — сводка по системе',
+  storage: 'storage — занятое место из 1 МБ',
+  who: 'who — кто и когда был онлайн',
+  seen: 'seen ЛОГИН — когда был онлайн',
+  audit: 'audit [N] — последние N записей журнала, пример: audit 50',
+  grep: 'grep СЛОВО — пример: grep удалил',
+  chat: 'chat [N] — последние сообщения чата',
+  say: 'say Текст — сообщение в чат от системы',
+  clearchat: 'clearchat — очистить чат (с подтверждением)',
+  mails: 'mails — письма Деду Морозу',
+  fish: 'fish — коллекция пожеланий всех',
+  pets: 'pets — питомцы всех',
+  ladder: 'ladder — ступени всех',
+  grantspin: 'grantspin ЛОГИН N — пример: grantspin petya 3',
+  grantgame: 'grantgame ЛОГИН N — пример: grantgame petya 3',
+  resetuser: 'resetuser ЛОГИН — сбросить прогресс',
+  holidays: 'holidays — список праздников',
+  delholiday: 'delholiday НОМЕР — пример: delholiday 2',
+  links: 'links — список ссылок',
+  dellink: 'dellink НОМЕР — пример: dellink 1',
+  maint: 'maint on | maint off — режим обслуживания',
+  backup: 'backup — скачать копию',
+  clear: 'clear — очистить экран консоли',
+  ver: 'ver — версия системы',
+  ping: 'ping — проверка связи с сервером',
+  echo: 'echo Текст — проверка консоли',
+  reload: 'reload — перезагрузить страницу',
+  count: 'count — сколько аккаунтов',
+  workers: 'workers — только сотрудники',
+  admins: 'admins — боссы и админы',
+  locked: 'locked — заблокированные',
+  role: 'role РОЛЬ — пример: role worker',
+  avatars: 'avatars — иконки и имена всех',
+  logins: 'logins — все логины',
+  randuser: 'randuser — случайный сотрудник',
+  todo: 'todo — незакрытые задания',
+  donetasks: 'donetasks — выполненные задания',
+  canceled: 'canceled — отменённые задания',
+  mytasks: 'mytasks — ваши задания',
+  busy: 'busy ЛОГИН — пример: busy petya',
+  taskcount: 'taskcount ЛОГИН — пример: taskcount petya',
+  urgent: 'urgent — срочные задания',
+  deadline: 'deadline — задания с дедлайном',
+  randtask: 'randtask — случайное задание',
+  cleardone: 'cleardone — удалить выполненные',
+  time: 'time — дата и время',
+  uptime: 'uptime — время работы страницы',
+  top: 'top — топ-5 по выполненным',
+  activity: 'activity — кто чаще действовал',
+  chatchars: 'chatchars — топ-5 в чате',
+  maintstatus: 'maintstatus — включён ли режим',
+  countdone: 'countdone — сколько выполнено',
+  logsize: 'logsize — размер журнала',
+  state: 'state — сводка состояния',
+  data: 'data — сводка данных',
+  fishstats: 'fishstats — рыбалка у всех',
+  bestfish: 'bestfish — рекордсмен рыбалки',
+  petfeed: 'petfeed ЛОГИН N — пример: petfeed petya 20',
+  setladder: 'setladder ЛОГИН N — пример: setladder petya 10',
+  setprio: 'setprio НОМЕР N — пример: setprio 5 1',
+  setdeadline: 'setdeadline НОМЕР ГГГГ-ММ-ДД — пример: setdeadline 5 2026-12-31',
+  settask: 'settask НОМЕР ЛОГИН — пример: settask 5 petya',
+  addrating: 'addrating НОМЕР N — пример: addrating 5 4',
+  calc: 'calc ВЫРАЖЕНИЕ — пример: calc 2+2*10',
+  roll: 'roll N — пример: roll 100',
+  coin: 'coin — орёл или решка',
+  color: 'color ЦВЕТ — пример: color white, color #00ff00'
+};
+
+// ===== ЕЩЁ СОТНЯ КОМАНД (данные для help и подсказок) =====
+const EXTRA100 = [
+  ['me','ваша карточка: задания, ступень'],
+  ['first','первый аккаунт по алфавиту'],
+  ['last','последний по алфавиту'],
+  ['sortname','все по алфавиту'],
+  ['sortonline','все по давности визита'],
+  ['active','кто заходил за последние 24 часа'],
+  ['ghosts','кто не заходил больше 7 дней'],
+  ['roles','сколько людей в каждой роли'],
+  ['names','только имена через запятую'],
+  ['dupnames','повторяющиеся имена'],
+  ['whois ЭМОДЗИ','у кого такой аватар'],
+  ['pass ЛОГИН','напомнить пароль аккаунта'],
+  ['passlen ЛОГИН','длина пароля аккаунта'],
+  ['ladderup ЛОГИН','поднять ступень на 1'],
+  ['ladderdn ЛОГИН','опустить ступень на 1'],
+  ['lockall','заблокировать всех, кроме вас'],
+  ['demote ЛОГИН','сделать сотрудником (worker)'],
+  ['makeboss ЛОГИН','сделать боссом'],
+  ['maketa ЛОГИН','сделать техадмином'],
+  ['makegen ЛОГИН','сделать генбоссом'],
+  ['overdue','просроченные незакрытые задания'],
+  ['duetoday','с дедлайном сегодня'],
+  ['week','с дедлайном в ближайшие 7 дней'],
+  ['notask','кто без единого задания'],
+  ['maxtasks','у кого больше всего заданий'],
+  ['longest','самое длинное название задания'],
+  ['shortest','самое короткое название'],
+  ['tsearch СЛОВО','найти задания по названию и описанию'],
+  ['byworker ЛОГИН','все задания человека'],
+  ['nodeadline','задания без дедлайна'],
+  ['nodesc','задания без описания'],
+  ['desc НОМЕР','показать описание задания'],
+  ['setdesc НОМЕР Текст','записать описание'],
+  ['rename НОМЕР Текст','переименовать задание'],
+  ['clone НОМЕР','создать копию задания'],
+  ['doneall ЛОГИН','выполнить все задания человека'],
+  ['countprio N','сколько заданий с важностью N'],
+  ['avgprio','средняя важность всех заданий'],
+  ['taskids','все номера заданий'],
+  ['nextid','какой номер будет у следующего'],
+  ['fixids','перенумеровать задания с №1 (сбросит статусы!)'],
+  ['export','скачать задания в CSV'],
+  ['priotop','задания от важных к обычным'],
+  ['myopen','ваши незакрытые задания'],
+  ['cancel НОМЕР','отменить задание'],
+  ['restore НОМЕР','вернуть отменённое задание'],
+  ['grouptasks','задания по каждому человеку'],
+  ['oldesttask','самое старое незакрытое задание'],
+  ['text НОМЕР','только название задания'],
+  ['chatlast','последнее сообщение чата'],
+  ['chatcount','сколько всего сообщений'],
+  ['chatfrom ЛОГИН','сообщения одного человека'],
+  ['chatfind СЛОВО','поиск по чату'],
+  ['chatdel N','удалить последние N сообщений'],
+  ['pinguser ЛОГИН','вызвать человека в общий чат'],
+  ['wheels','вращения колеса у всех'],
+  ['giveall N','выдать всем N вращений'],
+  ['gameall N','выдать всем N попыток в игры'],
+  ['petall N','всем питомцам +N опыта'],
+  ['pettop','топ питомцев по опыту'],
+  ['hungriest','питомец с минимумом опыта'],
+  ['laddertop','топ по ступеням'],
+  ['laddzero','кто на первой ступени'],
+  ['fishof ЛОГИН','коллекция пожеланий человека'],
+  ['fishnone','кто ещё ничего не поймал'],
+  ['resetall','сбросить прогресс всем'],
+  ['spinlog ЛОГИН','последние вращения колеса'],
+  ['moodcount','настроения питомцев: кто в каком'],
+  ['save','принудительно сохранить всё'],
+  ['dump','начало JSON-данных для проверки'],
+  ['statekeys','список разделов состояния'],
+  ['clearaudit','очистить журнал действий'],
+  ['audittoday','записи журнала за сегодня'],
+  ['auditme','только ваши записи журнала'],
+  ['logdel N','удалить последние N записей журнала'],
+  ['speed','замер связи с сервером в мс'],
+  ['online','есть ли интернет'],
+  ['device','устройство, экран, процессор'],
+  ['lang','язык браузера'],
+  ['url','адрес страницы'],
+  ['title Текст','сменить заголовок вкладки'],
+  ['favicon ЭМОДЗИ','сменить иконку вкладки'],
+  ['print','открыть окно печати'],
+  ['fullscreen','полноэкранный режим'],
+  ['ls','ключи памяти устройства с размерами'],
+  ['rm КЛЮЧ','удалить ключ памяти'],
+  ['wipe','стереть всё локальное (выйдете)'],
+  ['left ГГГГ-ММ-ДД','сколько дней до даты'],
+  ['weeknum','номер недели года'],
+  ['dayofyear','день года'],
+  ['snow on|off','включить или выключить снег'],
+  ['night','переключить ночной режим'],
+  ['skins','список тем'],
+  ['randtheme','случайная тема'],
+  ['randwall','случайная обоина'],
+  ['resetwall','убрать обои'],
+  ['deco','открыть окно декора'],
+  ['quote','цитата дня'],
+  ['joke','шутка'],
+  ['banner Текст','текст в рамке'],
+  ['motd Текст','задать приветствие (motd — показать)'],
+  ['helpcount','сколько команд в системе']
+];
+Object.assign(CMD_HINTS, Object.fromEntries(EXTRA100.map(x => [x[0].split(' ')[0], x[0] + ' — ' + x[1]])));
+
+function updateTaHint(){
+  const el = document.getElementById('ta-in');
+  const hint = document.getElementById('ta-hint');
+  if (!el || !hint) return;
+  const val = el.value.trim();
+  el.style.borderColor = val ? '#ffd54f' : '';
+  el.style.boxShadow = val ? '0 0 10px rgba(255,213,79,.55)' : '';
+  if (!val) { hint.textContent = ''; return; }
+  const word = val.split(/\s+/)[0].toLowerCase();
+  if (CMD_HINTS[word]) {
+    hint.textContent = '💡 ' + CMD_HINTS[word];
+    hint.style.color = '#ffd54f';
+  } else if (Object.keys(CMD_HINTS).some(k => k.startsWith(word))) {
+    const near = Object.keys(CMD_HINTS).find(k => k.startsWith(word));
+    hint.textContent = '💡 возможно, вы имели в виду: ' + near + ' — ' + CMD_HINTS[near];
+    hint.style.color = '#9ad1ff';
+  } else {
+    hint.textContent = '❓ неизвестная команда — help покажет все';
+    hint.style.color = '#ef9a9a';
+  }
+}
+(function(){
+  const el = document.getElementById('ta-in');
+  if (el) {
+    el.addEventListener('input', updateTaHint);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); taRun(); } });
+    updateTaHint();
+  }
+})();
+
+async function taRun(){
+  if (!user) return;
+  if (!isTechAdmin(user)) {
+    taPrint('❌ Доступ только у техадмина');
+    return;
+  }
+  const raw = $('ta-in').value.trim();
+  if (!raw) return;
+  taPrint('> ' + raw);
+  $('ta-in').value = '';
+  updateTaHint();
+  const p = raw.split(/\s+/);
+  const cmd = p[0].toLowerCase();
+  const arg = s => (p[s]||'').toLowerCase();
+  const findAcc = l => {
+    if (!l) return null;
+    const q = String(l).toLowerCase();
+    let a = (DATA.accounts||[]).find(x => (x.login||'').toLowerCase() === q);
+    if (a) return a;
+    a = (DATA.accounts||[]).find(x => (x.name||'').toLowerCase() === q);
+    if (a) return a;
+    return (DATA.accounts||[]).find(x => (x.login||'').toLowerCase().includes(q) || (x.name||'').toLowerCase().includes(q));
+  };
+  try {
+    switch (cmd) {
+      case 'help':
+        taPrint([
+          '📖 СПРАВОЧНИК КОМАНД',
+          '',
+          '— ПОЛЬЗОВАТЕЛИ —',
+          'users — список всех аккаунтов: логин, имя, роль, блокировка, когда был онлайн',
+          'find ЛОГИН — подробная карточка пользователя: задания, ступень, питомец, рыбалка',
+          'adduser ЛОГИН ИМЯ РОЛЬ ПАРОЛЬ — создать аккаунт. Пример: adduser petya Пётр worker parol123',
+          '  роли: worker (сотрудник), boss (босс), techadmin (техадмин), genboss (генбосс)',
+          'deluser ЛОГИН — удалить аккаунт (спросит подтверждение)',
+          'lock ЛОГИН — заблокировать вход пользователю',
+          'unlock ЛОГИН — снять блокировку',
+          'unlockall — разблокировать все аккаунты',
+          'setrole ЛОГИН РОЛЬ — сменить роль. Пример: setrole petya boss',
+          'setname ЛОГИН Новое Имя — сменить отображаемое имя',
+          'avatar ЛОГИН ЭМОДЗИ — сменить иконку аккаунта',
+          'newpass ЛОГИН ПАРОЛЬ — назначить новый пароль',
+          '',
+          '— ЗАДАНИЯ —',
+          'tasks — список всех заданий: номер, статус, название, кому назначено',
+          'task НОМЕР — подробности задания: описание, дедлайн, рейтинг',
+          'addtask ЛОГИН Текст — создать задание. Пример: addtask petya Разобрать склад',
+          'deltask НОМЕР — удалить задание по номеру',
+          'done НОМЕР — отметить выполненным (+попытка игр, +вращение, +ступень)',
+          'undotask НОМЕР — сбросить статус задания на «новое»',
+          'cleartasks — удалить ВСЕ задания (с подтверждением)',
+          '',
+          '— СИСТЕМА —',
+          'stats — сводка: задания, роли, чат, письма Деду Морозу',
+          'storage — сколько занято хранилища из 1 МБ',
+          'who — все сотрудники по времени последнего визита',
+          'seen ЛОГИН — когда пользователь был онлайн',
+          'audit [N] — последние N записей журнала действий (по умолчанию 30)',
+          'grep СЛОВО — поиск по журналу. Пример: grep удалил',
+          'chat [N] — последние N сообщений общего чата',
+          'say Текст — отправить сообщение в общий чат от имени системы',
+          'clearchat — очистить общий чат (с подтверждением)',
+          'mails — все письма Деду Морозу с пометкой об ответах',
+          'ver — версия системы и текущее время',
+          'ping — проверка связи с сервером (если сохранения глючат — начните с этой)',
+          'echo Текст — проверить, что консоль работает',
+          'reload — перезагрузить страницу',
+          '',
+          '— ИГРЫ И ПРОГРЕСС —',
+          'fish — коллекция пожеланий всех сотрудников',
+          'pets — питомцы всех: стадия, опыт, настроение',
+          'ladder — ступени всех сотрудников',
+          'grantspin ЛОГИН N — выдать N вращений колеса фортуны',
+          'grantgame ЛОГИН N — выдать N попыток в игры',
+          'resetuser ЛОГИН — сбросить прогресс: ступени, питомец, колесо, игры, рыбалка',
+          '',
+          '— СПРАВОЧНИКИ И РЕЖИМ —',
+          'holidays — список праздников',
+          'delholiday НОМЕР — удалить праздник по номеру из списка',
+          'links — список ссылок',
+          'dellink НОМЕР — удалить ссылку по номеру',
+          'maint on — включить режим обслуживания (остальные видят заглушку)',
+          'maint off — выключить режим обслуживания',
+          'backup — скачать копию всего (данные + состояние) в JSON',
+          'clear — очистить экран консоли',
+          '',
+          '— ЕЩЁ 40 КОМАНД —',
+          'count — сколько всего аккаунтов',
+          'workers — только сотрудники (роль worker)',
+          'admins — боссы, техадмины и генбосс',
+          'locked — заблокированные аккаунты',
+          'role РОЛЬ — аккаунты конкретной роли',
+          'avatars — иконки и имена всех',
+          'logins — только логины через запятую',
+          'randuser — случайный сотрудник (для выбора дежурного)',
+          'todo — все незакрытые задания',
+          'donetasks — все выполненные задания',
+          'canceled — отменённые задания',
+          'mytasks — ваши собственные задания',
+          'busy ЛОГИН — прогресс: выполнено из всего, в процентах',
+          'taskcount ЛОГИН — сколько заданий у человека',
+          'urgent — важные незакрытые задания (важность 1–2)',
+          'deadline — задания с дедлайном по датам',
+          'randtask — случайное незакрытое задание',
+          'cleardone — удалить все выполненные задания (с подтверждением)',
+          'time — текущие дата и время',
+          'uptime — сколько работает открытая страница',
+          'top — топ-5 сотрудников по выполненным заданиям',
+          'activity — кто чаще всех действовал (по журналу)',
+          'chatchars — топ-5 болтунов в чате',
+          'maintstatus — включён ли режим обслуживания',
+          'countdone — сколько всего заданий выполнено',
+          'logsize — размер журнала действий',
+          'state — сводка состояния: режим, чат, очередь',
+          'data — сводка данных: аккаунты, задания, праздники, ссылки',
+          'fishstats — сколько пожеланий поймано у всех',
+          'bestfish — рекордсмен рыбалки',
+          'petfeed ЛОГИН N — добавить питомцу N опыта',
+          'setladder ЛОГИН N — установить ступень вручную (1–30)',
+          'setprio НОМЕР N — важность задания (1–5)',
+          'setdeadline НОМЕР ГГГГ-ММ-ДД — дедлайн задания',
+          'settask НОМЕР ЛОГИН — передать задание другому',
+          'addrating НОМЕР N — рейтинг задания (1–5)',
+          'calc ВЫРАЖЕНИЕ — калькулятор: calc 2+2*10',
+          'roll N — случайное число от 1 до N',
+          'coin — монетка: орёл или решка',
+          'color ЦВЕТ — цвет ответов консоли: color white, color #00ff00',
+          '',
+          '— ЕЩЁ СОТНЯ КОМАНД —',
+          ...EXTRA100.map(x => x[0] + ' — ' + x[1]),
+          '',
+          '💡 Логины и номера смотрите через users и tasks.'
+        ].join('\n'));
+        break;
+      case 'users':
+        (DATA.accounts||[]).forEach(a =>
+          taPrint(`${a.login} | ${a.name} | ${a.role} | ${a.locked ? 'ЗАБЛОКИРОВАН' : 'ок'} | онлайн: ${fmtSeen((STATE.seen||{})[a.login])}`));
+        if (!(DATA.accounts||[]).length) taPrint('Аккаунтов нет');
+        break;
+      case 'find': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Аккаунт не найден. Точные логины: users'); break; }
+        const t = (DATA.tasks||[]).filter(x => x.worker === a.login);
+        taPrint(`Логин: ${a.login}\nИмя: ${a.name}\nРоль: ${a.role}\nЗаблокирован: ${a.locked ? 'да' : 'нет'}\nОнлайн: ${fmtSeen((STATE.seen||{})[a.login])}\nЗаданий: ${t.length} (выполнено ${t.filter(x => isDone(x.id)).length})\nСтупень: ${ladderOf(a.login)}/30\nПитомец: опыт ${((STATE.pet||{})[a.login]||{xp:0}).xp}\nПожеланий поймано: ${((STATE.fish||{})[a.login]||{album:[]}).album.length}`);
+        break;
+      }
+      case 'adduser': {
+        const [, lg, nm, role, pw] = p;
+        if (!lg || !pw || !['worker','boss','techadmin','genboss'].includes((role||'').toLowerCase())) { taPrint('Формат: adduser ЛОГИН ИМЯ РОЛЬ ПАРОЛЬ'); break; }
+        if (findAcc(lg)) { taPrint('Такой логин уже есть'); break; }
+        DATA.accounts.push({ login: lg.toLowerCase(), name: (nm||lg), role: role.toLowerCase(), passwordHash: await hashPassword(pw), passwordPlain: pw, avatar: '🙂' });
+        await saveData(); renderGenBossAccounts(); fillWorkerSelect();
+        taPrint('Аккаунт создан: ' + lg + ' (' + role + ')');
+        logAct('техадмин создал аккаунт ' + lg);
+        break;
+      }
+      case 'deluser': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден. Точные логины: users'); break; }
+        if (a.login === user.login) { taPrint('Свой аккаунт удалить нельзя'); break; }
+        if (!confirm('Удалить аккаунт ' + a.login + '?')) break;
+        DATA.accounts = DATA.accounts.filter(x => x.login !== a.login);
+        await saveData(); renderGenBossAccounts(); fillWorkerSelect();
+        taPrint('Аккаунт удалён: ' + a.login);
+        logAct('техадмин удалил аккаунт ' + a.login);
+        break;
+      }
+      case 'lock': case 'unlock': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден. Точные логины: users'); break; }
+        a.locked = cmd === 'lock';
+        await saveData();
+        taPrint(a.login + (a.locked ? ' заблокирован' : ' разблокирован'));
+        logAct('техадмин: ' + cmd + ' ' + a.login);
+        break;
+      }
+      case 'unlockall':
+        (DATA.accounts||[]).forEach(a => a.locked = false);
+        await saveData(); taPrint('Все аккаунты разблокированы'); break;
+      case 'setrole': {
+        const a = findAcc(arg(1));
+        const roles = ['worker','boss','techadmin','genboss'];
+        if (!a || !roles.includes(arg(2))) { taPrint('Формат: setrole ЛОГИН РОЛЬ (' + roles.join('/') + ')'); break; }
+        a.role = arg(2);
+        await saveData(); renderGenBossAccounts();
+        if (a.login === user.login) enterApp();
+        taPrint(a.login + ' теперь ' + a.role);
+        logAct('техадмин сменил роль ' + a.login + ' → ' + a.role);
+        break;
+      }
+      case 'setname': {
+        const a = findAcc(arg(1));
+        if (!a || p.length < 3) { taPrint('Формат: setname ЛОГИН Новое Имя'); break; }
+        a.name = p.slice(2).join(' ').slice(0, 30);
+        await saveData(); taPrint('Теперь имя: ' + a.name); break;
+      }
+      case 'avatar': {
+        const a = findAcc(arg(1));
+        if (!a || !p[2]) { taPrint('Формат: avatar ЛОГИН ЭМОДЗИ'); break; }
+        a.avatar = p[2]; await saveData(); taPrint('Аватар ' + a.login + ': ' + a.avatar); break;
+      }
+      case 'newpass': {
+        const a = findAcc(arg(1));
+        if (!a || !p[2]) { taPrint('Формат: newpass ЛОГИН ПАРОЛЬ'); break; }
+        a.passwordHash = await hashPassword(p[2]); a.passwordPlain = p[2];
+        await saveData(); taPrint('Пароль ' + a.login + ' изменён');
+        logAct('техадмин сменил пароль ' + a.login);
+        break;
+      }
+      case 'tasks':
+        if (!(DATA.tasks||[]).length) { taPrint('Заданий нет'); break; }
+        (DATA.tasks||[]).forEach(t => taPrint(`№${t.id} [${STATUS_LABELS[statusKey(t.id)]||'?'}] ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      case 'task': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        if (!t) { taPrint('Нет задания с таким номером'); break; }
+        taPrint(`№${t.id} «${t.title}»\nКому: ${nameOf(t.worker)}\nСтатус: ${STATUS_LABELS[statusKey(t.id)]}\nВажность: ${prioLabel(t)} · рейтинг ${t.rating||'—'}/5\nС ${t.from||'—'} до ${t.to||'—'} · дедлайн ${deadlineOf(t)||'—'}\nОписание: ${t.desc||'—'}`);
+        break;
+      }
+      case 'addtask': {
+        const a = findAcc(arg(1));
+        if (!a || p.length < 3) { taPrint('Формат: addtask ЛОГИН Текст задания'); break; }
+        const id = nextTaskId();
+        DATA.tasks = DATA.tasks || [];
+        DATA.tasks.push({ id, worker: a.login, title: p.slice(2).join(' ').slice(0,80), desc:'', from:'', to:'', priority:3, deadline:'', rating:3 });
+        await saveData(); renderAll();
+        taPrint('Создано задание №' + id + ' для ' + a.login);
+        logAct('техадмин создал задание №' + id + ' для ' + a.login);
+        break;
+      }
+      case 'deltask': {
+        const id = Number(p[1]);
+        const i = (DATA.tasks||[]).findIndex(x => x.id === id);
+        if (i < 0) { taPrint('Нет задания с таким номером'); break; }
+        DATA.tasks.splice(i, 1);
+        await saveData(); renderAll();
+        taPrint('Задание №' + id + ' удалено');
+        logAct('техадмин удалил задание №' + id);
+        break;
+      }
+      case 'done': case 'undotask': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        if (!t) { taPrint('Нет задания с таким номером'); break; }
+        STATE.statuses = STATE.statuses || {};
+        if (cmd === 'done') {
+          STATE.statuses[t.id] = Object.assign({}, statusOf(t.id), { status:'done', canceled:false });
+          grantAttempt(t.id); grantWheelSpin(t.id); bumpLadder(); petFeedByWork();
+        } else {
+          STATE.statuses[t.id] = Object.assign({}, statusOf(t.id), { status:'new', canceled:false });
+        }
+        await saveState(); renderAll();
+        taPrint('№' + t.id + ': ' + (cmd === 'done' ? 'выполнено (+попытка игр, +вращение, +ступень)' : 'статус сброшен'));
+        logAct('техадмин: ' + cmd + ' №' + t.id);
+        break;
+      }
+      case 'cleartasks':
+        if (!confirm('Удалить ВСЕ задания?')) break;
+        DATA.tasks = []; await saveData(); renderAll();
+        taPrint('Все задания удалены');
+        logAct('техадмин удалил все задания');
+        break;
+      case 'stats': {
+        const ts = DATA.tasks||[];
+        taPrint(`Заданий: ${ts.length} · выполнено: ${ts.filter(t => isDone(t.id)).length} · отменено: ${ts.filter(t => isCanceled(t.id)).length}`);
+        const roles = {};
+        (DATA.accounts||[]).forEach(a => roles[a.role] = (roles[a.role]||0) + 1);
+        Object.keys(roles).forEach(r => taPrint(`Роль ${r}: ${roles[r]}`));
+        taPrint(`Сообщений в общем чате: ${(STATE.chat||[]).length}`);
+        taPrint(`Писем Деду Морозу: ${Object.keys(STATE.letters||{}).reduce((s,k) => s + (STATE.letters[k]||[]).length, 0)}`);
+        break;
+      }
+      case 'storage':
+        taPrint(`Занято: ${fmtBytes(usedBytes())} · свободно: ${fmtBytes(storageFree())} из 1 МБ`); break;
+      case 'who': {
+        const rows = (DATA.accounts||[]).slice().sort((a,b) => ((STATE.seen||{})[b.login]||0) - ((STATE.seen||{})[a.login]||0));
+        rows.forEach(a => taPrint(`${a.name} (@${a.login}) — ${fmtSeen((STATE.seen||{})[a.login])}`));
+        break;
+      }
+      case 'seen': {
+        const a = findAcc(arg(1));
+        taPrint(a ? a.login + ': ' + fmtSeen((STATE.seen||{})[a.login]) : 'Не найден'); break;
+      }
+      case 'audit':
+        (DATA.audit||[]).slice(0, Number(p[1])||30).forEach(e => taPrint('[' + e.t + '] ' + e.who + ': ' + e.act)); break;
+      case 'grep': {
+        const w = raw.slice(raw.indexOf(' ')+1).toLowerCase();
+        const hits = (DATA.audit||[]).filter(e => e.act.toLowerCase().includes(w) || e.who.toLowerCase().includes(w));
+        hits.forEach(e => taPrint('[' + e.t + '] ' + e.who + ': ' + e.act));
+        taPrint('Найдено записей: ' + hits.length);
+        break;
+      }
+      case 'chat':
+        (STATE.chat||[]).slice(-(Number(p[1])||15)).forEach(m => taPrint(`[${m.name||m.who}]: ${m.text}`));
+        if (!(STATE.chat||[]).length) taPrint('Чат пуст');
+        break;
+      case 'say': {
+        const text = raw.slice(raw.indexOf(' ')+1);
+        if (!text) { taPrint('Формат: say Текст'); break; }
+        STATE.chat = STATE.chat || [];
+        STATE.chat.push({ who:'system', name:'', text: text.slice(0,300), t: Date.now() });
+        await saveState(); renderChatMsgs();
+        taPrint('Отправлено в общий чат от имени системы');
+        logAct('техадмин: системное сообщение в чат');
+        break;
+      }
+      case 'clearchat':
+        if (!confirm('Очистить общий чат?')) break;
+        STATE.chat = []; await saveState(); renderChatMsgs();
+        taPrint('Общий чат очищен');
+        logAct('техадмин очистил общий чат');
+        break;
+      case 'mails': {
+        const ks = Object.keys(STATE.letters||{});
+        if (!ks.length) { taPrint('Писем нет'); break; }
+        ks.forEach(k => (STATE.letters[k]||[]).forEach(l => taPrint(`[@${k}] ${l.date}: ${String(l.text).slice(0,60)}${l.reply ? ' → есть ответ' : ' (без ответа)'}`)));
+        break;
+      }
+      case 'fish':
+        (DATA.accounts||[]).forEach(a => {
+          const al = ((STATE.fish||{})[a.login]||{album:[]}).album;
+          taPrint(`${a.name}: ${al.length}/${FISH_TYPES.length} — ${al.join(', ')||'пусто'}`);
+        });
+        break;
+      case 'pets':
+        (DATA.accounts||[]).forEach(a => {
+          const pt = (STATE.pet||{})[a.login];
+          taPrint(`${a.name}: ${pt ? petStage(pt) + ' · опыт ' + pt.xp + ' · настроение ' + pt.mood : 'питомца нет'}`);
+        });
+        break;
+      case 'ladder':
+        (DATA.accounts||[]).forEach(a => taPrint(`${a.name} — ступень ${ladderOf(a.login)}/30 (${ladderBadge(ladderOf(a.login))[1]})`));
+        break;
+      case 'grantspin': case 'grantgame': {
+        const a = findAcc(arg(1));
+        const n = Number(p[2])||1;
+        if (!a) { taPrint('Аккаунт не найден'); break; }
+        if (cmd === 'grantspin') {
+          STATE.wheel = STATE.wheel||{};
+          STATE.wheel[a.login] = STATE.wheel[a.login]||{day:'',free:0,bonus:0,log:[],rewarded:[]};
+          STATE.wheel[a.login].bonus = (STATE.wheel[a.login].bonus||0) + n;
+        } else {
+          STATE.game = STATE.game||{};
+          STATE.game[a.login] = STATE.game[a.login]||{earned:0,best:0};
+          STATE.game[a.login].earned = (STATE.game[a.login].earned||0) + n;
+        }
+        await saveState();
+        taPrint(`${a.login}: выдано ${n} ${cmd === 'grantspin' ? 'вращений колеса' : 'попыток в игры'}`);
+        logAct(`техадмин выдал ${cmd} ${a.login} (${n})`);
+        break;
+      }
+      case 'resetuser': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
+        ['ladder','pet','wheel','game','fish'].forEach(k => { if (STATE[k]) delete STATE[k][a.login]; });
+        await saveState();
+        taPrint('Прогресс ' + a.login + ' сброшен (ступени, питомец, колесо, игры, рыбалка)');
+        logAct('техадмин сбросил прогресс ' + a.login);
+        break;
+      }
+      case 'holidays':
+        (DATA.holidays||[]).forEach((h,i) => taPrint(i + ': ' + h.name + ' — ' + h.date));
+        if (!(DATA.holidays||[]).length) taPrint('Праздников нет');
+        break;
+      case 'delholiday': {
+        const i = Number(p[1]);
+        if (!(DATA.holidays||[])[i]) { taPrint('Нет праздника с таким номером'); break; }
+        const h = DATA.holidays[i]; DATA.holidays.splice(i, 1);
+        await saveData(); taPrint('Праздник удалён: ' + h.name); break;
+      }
+      case 'links':
+        (DATA.links||[]).forEach((l,i) => taPrint(i + ': ' + l.name + ' — ' + l.url));
+        if (!(DATA.links||[]).length) taPrint('Ссылок нет');
+        break;
+      case 'dellink': {
+        const i = Number(p[1]);
+        if (!(DATA.links||[])[i]) { taPrint('Нет ссылки с таким номером'); break; }
+        DATA.links.splice(i, 1); await saveData(); taPrint('Ссылка удалена'); break;
+      }
+      case 'ver': taPrint('Система «Сотрудники 🎄» · сборка v6.2 · ' + new Date().toLocaleString('ru-RU')); break;
+      case 'ping':
+        try { await jbGet(JB_KEYRO); taPrint('pong — связь с jsonbox есть'); }
+        catch(e){ taPrint('Связи нет: ' + e.message); }
+        break;
+      case 'echo': taPrint(raw.slice(raw.indexOf(' ')+1)); break;
+      case 'reload': location.reload(); break;
+      case 'backup': {
+        const blob = new Blob([JSON.stringify({ data: DATA, state: STATE }, null, 1)], { type:'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'backup-' + new Date().toISOString().slice(0,19).replace(/[:T]/g,'-') + '.json';
+        a.click();
+        taPrint('Копия скачана. Восстановление — через поле ниже.');
+        break;
+      }
+      case 'maint':
+        if (p[1] === 'on') taMaint(true);
+        else if (p[1] === 'off') taMaint(false);
+        else taPrint('Укажите: maint on | maint off');
+        break;
+      case 'clear': $('ta-out').textContent = ''; break;
+      case 'count': taPrint('Аккаунтов: ' + (DATA.accounts||[]).length); break;
+      case 'workers': {
+        const w = (DATA.accounts||[]).filter(a => a.role === 'worker');
+        w.forEach(a => taPrint(a.login + ' | ' + a.name));
+        if (!w.length) taPrint('Сотрудников нет');
+        break;
+      }
+      case 'admins':
+        (DATA.accounts||[]).filter(a => ['boss','techadmin','genboss'].includes(a.role))
+          .forEach(a => taPrint(a.login + ' | ' + a.name + ' | ' + a.role));
+        break;
+      case 'locked': {
+        const lk = (DATA.accounts||[]).filter(a => a.locked);
+        lk.forEach(a => taPrint(a.login + ' | ' + a.name));
+        if (!lk.length) taPrint('Заблокированных нет');
+        break;
+      }
+      case 'role': {
+        const r = arg(1);
+        if (!['worker','boss','techadmin','genboss'].includes(r)) { taPrint('Формат: role worker | boss | techadmin | genboss'); break; }
+        const rs = (DATA.accounts||[]).filter(a => a.role === r);
+        rs.forEach(a => taPrint(a.login + ' | ' + a.name));
+        if (!rs.length) taPrint('Никого с такой ролью');
+        break;
+      }
+      case 'avatars':
+        (DATA.accounts||[]).forEach(a => taPrint(a.avatar + ' ' + a.name + ' (@' + a.login + ')'));
+        break;
+      case 'logins':
+        taPrint((DATA.accounts||[]).map(a => a.login).join(', ') || 'Аккаунтов нет');
+        break;
+      case 'randuser': {
+        const all = DATA.accounts||[];
+        if (!all.length) { taPrint('Аккаунтов нет'); break; }
+        const a = all[Math.floor(Math.random()*all.length)];
+        taPrint('🎲 Выпал: ' + a.name + ' (@' + a.login + ')');
+        break;
+      }
+      case 'todo': {
+        const list = (DATA.tasks||[]).filter(t => !isDone(t.id) && !isCanceled(t.id));
+        if (!list.length) { taPrint('Незакрытых заданий нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} ${STATUS_LABELS[statusKey(t.id)]||'?'} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'donetasks': {
+        const list = (DATA.tasks||[]).filter(t => isDone(t.id));
+        if (!list.length) { taPrint('Выполненных нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'canceled': {
+        const list = (DATA.tasks||[]).filter(t => isCanceled(t.id));
+        if (!list.length) { taPrint('Отменённых нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'mytasks': {
+        const list = (DATA.tasks||[]).filter(t => t.worker === user.login);
+        if (!list.length) { taPrint('У вас заданий нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} [${STATUS_LABELS[statusKey(t.id)]||'?'}] ${t.title}`));
+        break;
+      }
+      case 'busy': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Аккаунт не найден. Логины: users'); break; }
+        const ts = (DATA.tasks||[]).filter(t => t.worker === a.login);
+        const d = ts.filter(t => isDone(t.id)).length;
+        taPrint(`${a.name}: выполнено ${d} из ${ts.length}` + (ts.length ? ` (${Math.round(d/ts.length*100)}%)` : ''));
+        break;
+      }
+      case 'taskcount': {
+        const a = findAcc(arg(1));
+        taPrint(a ? a.login + ': заданий ' + (DATA.tasks||[]).filter(t => t.worker === a.login).length : 'Не найден. Логины: users');
+        break;
+      }
+      case 'urgent': {
+        const list = (DATA.tasks||[]).filter(t => (t.priority||3) <= 2 && !isDone(t.id) && !isCanceled(t.id));
+        if (!list.length) { taPrint('Срочных заданий нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'deadline': {
+        const list = (DATA.tasks||[]).filter(t => t.deadline).sort((x,y) => x.deadline.localeCompare(y.deadline));
+        if (!list.length) { taPrint('Заданий с дедлайном нет'); break; }
+        list.forEach(t => taPrint(`${t.deadline} — №${t.id} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'randtask': {
+        const list = (DATA.tasks||[]).filter(t => !isDone(t.id) && !isCanceled(t.id));
+        if (!list.length) { taPrint('Свободных заданий нет'); break; }
+        const t = list[Math.floor(Math.random()*list.length)];
+        taPrint(`🎲 №${t.id} «${t.title}» → ${nameOf(t.worker)}`);
+        break;
+      }
+      case 'cleardone': {
+        const dn = (DATA.tasks||[]).filter(t => isDone(t.id)).length;
+        if (!dn) { taPrint('Выполненных заданий нет'); break; }
+        if (!confirm('Удалить выполненные задания (' + dn + ' шт.)?')) break;
+        DATA.tasks = (DATA.tasks||[]).filter(t => !isDone(t.id));
+        await saveData(); renderAll();
+        taPrint('Удалено выполненных заданий: ' + dn);
+        logAct('техадмин удалил выполненные задания');
+        break;
+      }
+      case 'time':
+        taPrint(new Date().toLocaleString('ru-RU', { weekday:'long', day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }));
+        break;
+      case 'uptime': {
+        const s = Math.floor(performance.now() / 1000);
+        taPrint('Страница работает: ' + Math.floor(s/60) + ' мин ' + (s%60) + ' сек');
+        break;
+      }
+      case 'top': {
+        const rows = (DATA.accounts||[]).map(a => ({ n: a.name, d: (DATA.tasks||[]).filter(t => t.worker === a.login && isDone(t.id)).length }))
+          .sort((x,y) => y.d - x.d).slice(0,5);
+        if (!rows.length) { taPrint('Данных нет'); break; }
+        rows.forEach((r,i) => taPrint((i+1) + '. ' + r.n + ' — ' + r.d + ' выполнено'));
+        break;
+      }
+      case 'activity': {
+        const cnt = {};
+        (DATA.audit||[]).forEach(e => cnt[e.who] = (cnt[e.who]||0) + 1);
+        const rows = Object.keys(cnt).map(k => ({ k, v: cnt[k] })).sort((x,y) => y.v - x.v).slice(0,10);
+        if (!rows.length) { taPrint('Журнал пуст'); break; }
+        rows.forEach(r => taPrint(r.k + ': ' + r.v + ' действий'));
+        break;
+      }
+      case 'chatchars': {
+        const cnt = {};
+        (STATE.chat||[]).forEach(m => { const k = m.name || m.who; cnt[k] = (cnt[k]||0) + 1; });
+        const rows = Object.keys(cnt).map(k => ({ k, v: cnt[k] })).sort((x,y) => y.v - x.v).slice(0,5);
+        if (!rows.length) { taPrint('Чат пуст'); break; }
+        rows.forEach(r => taPrint(r.k + ': ' + r.v + ' сообщений'));
+        break;
+      }
+      case 'maintstatus':
+        taPrint('Режим обслуживания: ' + (STATE.maintenance ? 'ВКЛЮЧЁН' : 'выключен'));
+        break;
+      case 'countdone':
+        taPrint('Выполнено заданий всего: ' + (DATA.tasks||[]).filter(t => isDone(t.id)).length);
+        break;
+      case 'logsize':
+        taPrint('Записей в журнале: ' + (DATA.audit||[]).length);
+        break;
+      case 'state':
+        taPrint('Обслуживание: ' + (STATE.maintenance ? 'вкл' : 'выкл'));
+        taPrint('Сообщений в чате: ' + (STATE.chat||[]).length);
+        taPrint('Офлайн-очередь: ' + (localStorage.getItem('pending_write') ? 'есть неотправленное' : 'пусто'));
+        break;
+      case 'data':
+        taPrint('Аккаунтов: ' + (DATA.accounts||[]).length + ' · заданий: ' + (DATA.tasks||[]).length + ' · праздников: ' + (DATA.holidays||[]).length + ' · ссылок: ' + (DATA.links||[]).length + ' · журнал: ' + (DATA.audit||[]).length);
+        break;
+      case 'fishstats': {
+        let total = 0;
+        (DATA.accounts||[]).forEach(a => { total += ((((STATE.fish||{})[a.login]||{album:[]}).album)||[]).length; });
+        taPrint('Поймано пожеланий у всех: ' + total + ' из ' + ((DATA.accounts||[]).length * FISH_TYPES.length) + ' возможных');
+        break;
+      }
+      case 'bestfish': {
+        let best = null;
+        (DATA.accounts||[]).forEach(a => {
+          const n = ((((STATE.fish||{})[a.login]||{album:[]}).album)||[]).length;
+          if (!best || n > best.c) best = { n: a.name, c: n };
+        });
+        taPrint(best && best.c ? '🏆 Рекордсмен: ' + best.n + ' — ' + best.c + ' пожеланий' : 'Никто ещё ничего не поймал');
+        break;
+      }
+      case 'petfeed': {
+        const a = findAcc(arg(1));
+        const n = Number(p[2]) || 10;
+        if (!a) { taPrint('Формат: petfeed ЛОГИН ЧИСЛО'); break; }
+        STATE.pet = STATE.pet || {};
+        STATE.pet[a.login] = STATE.pet[a.login] || { xp: 0, mood: '😊' };
+        STATE.pet[a.login].xp += n;
+        await saveState();
+        taPrint(a.login + ': питомцу добавлено ' + n + ' опыта (теперь ' + STATE.pet[a.login].xp + ')');
+        break;
+      }
+      case 'setladder': {
+        const a = findAcc(arg(1));
+        const n = Number(p[2]);
+        if (!a || !n || n < 1 || n > 30) { taPrint('Формат: setladder ЛОГИН ЧИСЛО (1–30)'); break; }
+        STATE.ladder = STATE.ladder || {};
+        STATE.ladder[a.login] = n;
+        await saveState();
+        taPrint(a.login + ': ступень установлена на ' + n);
+        break;
+      }
+      case 'setprio': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        const n = Number(p[2]);
+        if (!t || !n || n < 1 || n > 5) { taPrint('Формат: setprio НОМЕР 1–5'); break; }
+        t.priority = n; await saveData(); renderAll();
+        taPrint('№' + t.id + ': важность ' + n);
+        break;
+      }
+      case 'setdeadline': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        const d = p[2] || '';
+        if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { taPrint('Формат: setdeadline НОМЕР ГГГГ-ММ-ДД'); break; }
+        t.deadline = d; await saveData(); renderAll();
+        taPrint('№' + t.id + ': дедлайн ' + d);
+        break;
+      }
+      case 'settask': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        const a = findAcc(arg(2));
+        if (!t || !a) { taPrint('Формат: settask НОМЕР ЛОГИН'); break; }
+        t.worker = a.login; await saveData(); renderAll();
+        taPrint('№' + t.id + ' передано: ' + a.name + ' (@' + a.login + ')');
+        logAct('техадмин передал задание №' + t.id + ' → ' + a.login);
+        break;
+      }
+      case 'addrating': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        const n = Number(p[2]);
+        if (!t || !n || n < 1 || n > 5) { taPrint('Формат: addrating НОМЕР 1–5'); break; }
+        t.rating = n; await saveData(); renderAll();
+        taPrint('№' + t.id + ': рейтинг ' + n + '/5');
+        break;
+      }
+      case 'calc': {
+        const ex = raw.slice(raw.indexOf(' ')+1);
+        if (!ex.trim() || !/^[\d+\-*/().%\s]+$/.test(ex)) { taPrint('Формат: calc 2+2*10 (только числа и + - * / ( ) %)'); break; }
+        try { taPrint(ex + ' = ' + Function('"use strict";return (' + ex + ')')()); }
+        catch(e){ taPrint('Не смог вычислить: ' + ex); }
+        break;
+      }
+      case 'roll': {
+        const n = Number(p[1]) || 100;
+        taPrint('🎲 ' + (1 + Math.floor(Math.random() * Math.max(1, n))));
+        break;
+      }
+      case 'coin':
+        taPrint(Math.random() < 0.5 ? '🪙 Орёл' : '🪙 Решка');
+        break;
+      case 'color': {
+        const c = (p[1] || '').toLowerCase();
+        const ok = /^#[0-9a-f]{3}([0-9a-f]{3})?$/.test(c) || ['red','green','blue','white','yellow','aqua','orange','pink'].includes(c);
+        if (!ok) { taPrint('Формат: color white | color #00ff00'); break; }
+        localStorage.setItem('ta_color', c);
+        const out = $('ta-out');
+        if (out) out.style.color = c;
+        taPrint('Цвет ответов консоли: ' + c);
+        break;
+      }
+      // ===== ДОП. СОТНЯ КОМАНД =====
+      case 'me': {
+        const t = (DATA.tasks||[]).filter(x => x.worker === user.login);
+        taPrint(`Вы: ${user.name} (@${user.login})\nРоль: ${user.role}\nЗаданий: ${t.length}, выполнено ${t.filter(x=>isDone(x.id)).length}\nСтупень: ${ladderOf(user.login)}/30`);
+        break;
+      }
+      case 'first': case 'last': {
+        const s = (DATA.accounts||[]).slice().sort((x,y)=>(x.name||'').localeCompare(y.name||''));
+        const a = cmd === 'first' ? s[0] : s[s.length-1];
+        taPrint(a ? a.login + ' | ' + a.name : 'Аккаунтов нет');
+        break;
+      }
+      case 'sortname':
+        (DATA.accounts||[]).slice().sort((x,y)=>(x.name||'').localeCompare(y.name||'')).forEach(a => taPrint(a.name + ' (@' + a.login + ') — ' + a.role));
+        break;
+      case 'sortonline':
+        (DATA.accounts||[]).slice().sort((x,y)=>((STATE.seen||{})[y.login]||0)-((STATE.seen||{})[x.login]||0)).forEach(a => taPrint(a.name + ' — ' + fmtSeen((STATE.seen||{})[a.login])));
+        break;
+      case 'active': {
+        const now = Date.now();
+        const r = (DATA.accounts||[]).filter(a => (STATE.seen||{})[a.login] && now - STATE.seen[a.login] < 86400000);
+        r.forEach(a => taPrint(a.name + ' (@' + a.login + ')'));
+        if (!r.length) taPrint('За последние 24 часа никто не заходил');
+        break;
+      }
+      case 'ghosts': {
+        const now = Date.now();
+        const r = (DATA.accounts||[]).filter(a => !((STATE.seen||{})[a.login]) || now - STATE.seen[a.login] > 7*86400000);
+        r.forEach(a => taPrint(a.name + ' (@' + a.login + ')'));
+        if (!r.length) taPrint('Все заходили за последнюю неделю');
+        break;
+      }
+      case 'roles': {
+        const c = {};
+        (DATA.accounts||[]).forEach(a => c[a.role] = (c[a.role]||0)+1);
+        Object.keys(c).forEach(r => taPrint(r + ': ' + c[r]));
+        break;
+      }
+      case 'names':
+        taPrint((DATA.accounts||[]).map(a => a.name).join(', ') || 'Аккаунтов нет');
+        break;
+      case 'dupnames': {
+        const c = {};
+        (DATA.accounts||[]).forEach(a => c[a.name] = (c[a.name]||0)+1);
+        const d = Object.keys(c).filter(k => c[k] > 1);
+        taPrint(d.length ? 'Повторяющиеся имена: ' + d.join(', ') : 'Повторяющихся имён нет');
+        break;
+      }
+      case 'whois': {
+        const r = (DATA.accounts||[]).filter(a => a.avatar === p[1]);
+        r.forEach(a => taPrint(a.avatar + ' ' + a.name + ' (@' + a.login + ')'));
+        if (!r.length) taPrint('С таким аватаром никого');
+        break;
+      }
+      case 'pass': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден. Логины: users'); break; }
+        taPrint('Пароль ' + a.login + ': ' + (a.passwordPlain || '(не записан)'));
+        break;
+      }
+      case 'passlen': {
+        const a = findAcc(arg(1));
+        taPrint(a ? 'Длина пароля: ' + String(a.passwordPlain||'').length + ' символов' : 'Не найден');
+        break;
+      }
+      case 'ladderup': case 'ladderdn': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
+        STATE.ladder = STATE.ladder || {};
+        const cur = ladderOf(a.login);
+        STATE.ladder[a.login] = Math.min(30, Math.max(1, cmd === 'ladderup' ? cur+1 : cur-1));
+        await saveState();
+        taPrint(a.login + ': ступень ' + STATE.ladder[a.login]);
+        break;
+      }
+      case 'lockall': {
+        if (!confirm('Заблокировать ВСЕХ, кроме вас?')) break;
+        (DATA.accounts||[]).forEach(a => { if (a.login !== user.login) a.locked = true; });
+        await saveData();
+        taPrint('Все, кроме вас, заблокированы');
+        logAct('техадмин заблокировал все аккаунты');
+        break;
+      }
+      case 'demote': case 'makeboss': case 'maketa': case 'makegen': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
+        if (a.login === user.login) { taPrint('Свою роль менять нельзя'); break; }
+        a.role = cmd === 'demote' ? 'worker' : cmd === 'makeboss' ? 'boss' : cmd === 'maketa' ? 'techadmin' : 'genboss';
+        await saveData(); renderGenBossAccounts();
+        taPrint(a.login + ' теперь ' + a.role);
+        logAct('техадмин сменил роль ' + a.login + ' → ' + a.role);
+        break;
+      }
+      case 'overdue': case 'duetoday': case 'week': {
+        const today = new Date().toISOString().slice(0,10);
+        const in7 = new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+        const list = (DATA.tasks||[]).filter(t => t.deadline && !isDone(t.id) && !isCanceled(t.id) &&
+          (cmd === 'overdue' ? t.deadline < today : cmd === 'duetoday' ? t.deadline === today : (t.deadline >= today && t.deadline <= in7)));
+        if (!list.length) { taPrint(cmd==='overdue' ? 'Просроченных нет' : cmd==='duetoday' ? 'На сегодня дедлайнов нет' : 'На ближайшую неделю дедлайнов нет'); break; }
+        list.forEach(t => taPrint(t.deadline + ' — №' + t.id + ' ' + t.title + ' → ' + nameOf(t.worker)));
+        break;
+      }
+      case 'notask': {
+        const r = (DATA.accounts||[]).filter(a => !(DATA.tasks||[]).some(t => t.worker === a.login));
+        r.forEach(a => taPrint(a.name + ' (@' + a.login + ')'));
+        if (!r.length) taPrint('У всех есть задания');
+        break;
+      }
+      case 'maxtasks': {
+        let best = null;
+        (DATA.accounts||[]).forEach(a => {
+          const n = (DATA.tasks||[]).filter(t => t.worker === a.login).length;
+          if (!best || n > best.c) best = { n: a.name, c: n };
+        });
+        taPrint(best && best.c ? 'Больше всего заданий: ' + best.n + ' — ' + best.c : 'Заданий нет');
+        break;
+      }
+      case 'longest': case 'shortest': {
+        const list = DATA.tasks||[];
+        if (!list.length) { taPrint('Заданий нет'); break; }
+        const s = list.slice().sort((x,y)=>(y.title||'').length-(x.title||'').length);
+        const t = cmd === 'longest' ? s[0] : s[s.length-1];
+        taPrint('№' + t.id + ' (' + (t.title||'').length + ' симв.): ' + t.title);
+        break;
+      }
+      case 'tsearch': {
+        const q = raw.slice(raw.indexOf(' ')+1).toLowerCase();
+        const list = (DATA.tasks||[]).filter(t => (t.title||'').toLowerCase().includes(q) || (t.desc||'').toLowerCase().includes(q));
+        if (!list.length) { taPrint('Ничего не найдено'); break; }
+        list.forEach(t => taPrint('№' + t.id + ' ' + t.title));
+        break;
+      }
+      case 'byworker': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден. Логины: users'); break; }
+        const list = (DATA.tasks||[]).filter(t => t.worker === a.login);
+        if (!list.length) { taPrint('Заданий нет'); break; }
+        list.forEach(t => taPrint('№' + t.id + ' [' + (STATUS_LABELS[statusKey(t.id)]||'?') + '] ' + t.title));
+        break;
+      }
+      case 'nodeadline': case 'nodesc': {
+        const list = (DATA.tasks||[]).filter(t => cmd === 'nodeadline' ? !t.deadline : !t.desc);
+        if (!list.length) { taPrint('Таких нет'); break; }
+        list.forEach(t => taPrint('№' + t.id + ' ' + t.title));
+        break;
+      }
+      case 'desc': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        taPrint(t ? '№' + t.id + ': ' + (t.desc || 'описания нет') : 'Нет задания с таким номером');
+        break;
+      }
+      case 'setdesc': case 'rename': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        if (!t || p.length < 3) { taPrint('Формат: ' + cmd + ' НОМЕР Текст'); break; }
+        const txt = raw.slice(raw.indexOf(p[2]));
+        if (cmd === 'rename') t.title = txt.slice(0,80); else t.desc = txt.slice(0,300);
+        await saveData(); renderAll();
+        taPrint('№' + t.id + ': ' + (cmd === 'rename' ? 'новое название — ' + t.title : 'описание записано'));
+        break;
+      }
+      case 'clone': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        if (!t) { taPrint('Нет задания с таким номером'); break; }
+        const id = nextTaskId();
+        DATA.tasks.push(Object.assign({}, t, { id, title: (t.title + ' (копия)').slice(0,80) }));
+        await saveData(); renderAll();
+        taPrint('Создана копия: №' + id);
+        break;
+      }
+      case 'doneall': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
+        const list = (DATA.tasks||[]).filter(t => t.worker === a.login && !isDone(t.id) && !isCanceled(t.id));
+        if (!list.length) { taPrint('У него нет незакрытых заданий'); break; }
+        STATE.statuses = STATE.statuses || {};
+        list.forEach(t => {
+          STATE.statuses[t.id] = Object.assign({}, statusOf(t.id), { status:'done', canceled:false });
+          if (typeof grantAttempt === 'function') grantAttempt(t.id);
+          if (typeof grantWheelSpin === 'function') grantWheelSpin(t.id);
+        });
+        if (typeof bumpLadder === 'function') bumpLadder();
+        if (typeof petFeedByWork === 'function') petFeedByWork();
+        await saveState(); renderAll();
+        taPrint('Выполнено заданий: ' + list.length + ' у ' + a.login);
+        logAct('техадмин закрыл все задания ' + a.login);
+        break;
+      }
+      case 'countprio': {
+        const n = Number(p[1]);
+        if (!n) { taPrint('Формат: countprio 1…5'); break; }
+        taPrint('С важностью ' + n + ': ' + (DATA.tasks||[]).filter(t => (t.priority||3) === n).length);
+        break;
+      }
+      case 'avgprio': {
+        const ts = DATA.tasks||[];
+        taPrint(ts.length ? 'Средняя важность: ' + (ts.reduce((s,t)=>s+(t.priority||3),0)/ts.length).toFixed(1) : 'Заданий нет');
+        break;
+      }
+      case 'taskids':
+        taPrint((DATA.tasks||[]).map(t => t.id).join(', ') || 'Заданий нет');
+        break;
+      case 'nextid':
+        taPrint('Следующий номер: ' + nextTaskId());
+        break;
+      case 'fixids': {
+        (DATA.tasks||[]).sort((x,y)=>x.id-y.id).forEach((t,i) => t.id = i+1);
+        STATE.statuses = {};
+        await saveData(); await saveState(); renderAll();
+        taPrint('Задания перенумерованы с №1 (статусы сброшены)');
+        logAct('техадмин перенумеровал задания');
+        break;
+      }
+      case 'export': {
+        const rows = [['id','кому','название','статус','важность','дедлайн']].concat(
+          (DATA.tasks||[]).map(t => [t.id, nameOf(t.worker), t.title, STATUS_LABELS[statusKey(t.id)]||'', t.priority||3, t.deadline||'']));
+        const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(';')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type:'text/csv' }));
+        a.download = 'tasks.csv';
+        a.click();
+        taPrint('Файл tasks.csv скачан');
+        break;
+      }
+      case 'priotop':
+        (DATA.tasks||[]).slice().sort((x,y)=>(x.priority||3)-(y.priority||3)).forEach(t => taPrint('[' + (t.priority||3) + '] №' + t.id + ' ' + t.title + ' → ' + nameOf(t.worker)));
+        break;
+      case 'myopen': {
+        const list = (DATA.tasks||[]).filter(t => t.worker === user.login && !isDone(t.id) && !isCanceled(t.id));
+        if (!list.length) { taPrint('У вас нет незакрытых заданий'); break; }
+        list.forEach(t => taPrint('№' + t.id + ' ' + t.title));
+        break;
+      }
+      case 'cancel': case 'restore': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        if (!t) { taPrint('Нет задания с таким номером'); break; }
+        STATE.statuses = STATE.statuses || {};
+        STATE.statuses[t.id] = Object.assign({}, statusOf(t.id), { canceled: cmd === 'cancel' });
+        await saveState(); renderAll();
+        taPrint('№' + t.id + (cmd === 'cancel' ? ' отменено' : ' восстановлено'));
+        break;
+      }
+      case 'grouptasks':
+        (DATA.accounts||[]).forEach(a => {
+          const ts = (DATA.tasks||[]).filter(t => t.worker === a.login);
+          taPrint(a.name + ': ' + ts.length + ' заданий, выполнено ' + ts.filter(t=>isDone(t.id)).length);
+        });
+        break;
+      case 'oldesttask': {
+        const list = (DATA.tasks||[]).filter(t => !isDone(t.id) && !isCanceled(t.id)).sort((x,y)=>x.id-y.id);
+        taPrint(list.length ? 'Самое старое незакрытое: №' + list[0].id + ' «' + list[0].title + '»' : 'Незакрытых нет');
+        break;
+      }
+      case 'text': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        taPrint(t ? t.title : 'Нет задания с таким номером');
+        break;
+      }
+      case 'chatlast': {
+        const m = (STATE.chat||[]).slice(-1)[0];
+        taPrint(m ? '[' + (m.name||m.who) + ']: ' + m.text : 'Чат пуст');
+        break;
+      }
+      case 'chatcount':
+        taPrint('Сообщений в чате: ' + (STATE.chat||[]).length);
+        break;
+      case 'chatfrom': {
+        const q = arg(1);
+        const list = (STATE.chat||[]).filter(m => String(m.name||m.who).toLowerCase().includes(q));
+        if (!list.length) { taPrint('Сообщений не найдено'); break; }
+        list.slice(-30).forEach(m => taPrint('[' + (m.name||m.who) + ']: ' + m.text));
+        break;
+      }
+      case 'chatfind': {
+        const q = raw.slice(raw.indexOf(' ')+1).toLowerCase();
+        const list = (STATE.chat||[]).filter(m => (m.text||'').toLowerCase().includes(q));
+        if (!list.length) { taPrint('Ничего не найдено'); break; }
+        list.slice(-30).forEach(m => taPrint('[' + (m.name||m.who) + ']: ' + m.text));
+        break;
+      }
+      case 'chatdel': {
+        const n = Number(p[1]) || 1;
+        if (!confirm('Удалить последние ' + n + ' сообщений чата?')) break;
+        STATE.chat = (STATE.chat||[]).slice(0, -n);
+        await saveState(); renderChatMsgs();
+        taPrint('Удалено сообщений: ' + n);
+        logAct('техадмин удалил сообщения чата');
+        break;
+      }
+      case 'pinguser': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден. Логины: users'); break; }
+        STATE.chat = STATE.chat || [];
+        STATE.chat.push({ who:'system', name:'', text: '@' + a.login + ', вас вызывает техадмин!', t: Date.now() });
+        await saveState(); renderChatMsgs();
+        taPrint('Вызов отправлен в общий чат');
+        break;
+      }
+      case 'wheels':
+        (DATA.accounts||[]).forEach(a => {
+          const w = (STATE.wheel||{})[a.login];
+          taPrint(a.name + ': бонусных вращений ' + (w ? (w.bonus||0) : 0));
+        });
+        break;
+      case 'giveall': case 'gameall': case 'petall': {
+        const n = Number(p[1]) || 1;
+        (DATA.accounts||[]).forEach(a => {
+          if (cmd === 'petall') {
+            STATE.pet = STATE.pet || {};
+            STATE.pet[a.login] = STATE.pet[a.login] || { xp:0, mood:'😊' };
+            STATE.pet[a.login].xp += n;
+          } else if (cmd === 'giveall') {
+            STATE.wheel = STATE.wheel || {};
+            STATE.wheel[a.login] = STATE.wheel[a.login] || { day:'', free:0, bonus:0, log:[], rewarded:[] };
+            STATE.wheel[a.login].bonus = (STATE.wheel[a.login].bonus||0) + n;
+          } else {
+            STATE.game = STATE.game || {};
+            STATE.game[a.login] = STATE.game[a.login] || { earned:0, best:0 };
+            STATE.game[a.login].earned = (STATE.game[a.login].earned||0) + n;
+          }
+        });
+        await saveState();
+        taPrint('Всем выдано: ' + n + (cmd==='petall' ? ' опыта питомцам' : cmd==='giveall' ? ' вращений' : ' попыток в игры'));
+        logAct('техадмин выдал всем ' + cmd + ' ' + n);
+        break;
+      }
+      case 'pettop':
+        (DATA.accounts||[]).map(a => ({ n:a.name, x:((STATE.pet||{})[a.login]||{xp:0}).xp })).sort((x,y)=>y.x-x.x).forEach((r,i) => taPrint((i+1) + '. ' + r.n + ' — опыт ' + r.x));
+        break;
+      case 'hungriest': {
+        let best = null;
+        (DATA.accounts||[]).forEach(a => {
+          const x = ((STATE.pet||{})[a.login]||{xp:0}).xp;
+          if (!best || x < best.c) best = { n:a.name, c:x };
+        });
+        taPrint(best ? 'Меньше всего опыта: ' + best.n + ' — ' + best.c : 'Данных нет');
+        break;
+      }
+      case 'laddertop':
+        (DATA.accounts||[]).map(a => ({ n:a.name, s:ladderOf(a.login) })).sort((x,y)=>y.s-x.s).forEach((r,i) => taPrint((i+1) + '. ' + r.n + ' — ступень ' + r.s));
+        break;
+      case 'laddzero': {
+        const r = (DATA.accounts||[]).filter(a => ladderOf(a.login) <= 1);
+        r.forEach(a => taPrint(a.name + ' (@' + a.login + ')'));
+        if (!r.length) taPrint('Все выше первой ступени');
+        break;
+      }
+      case 'fishof': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
+        const al = ((STATE.fish||{})[a.login]||{album:[]}).album;
+        taPrint(a.name + ': ' + al.length + ' — ' + (al.join(', ')||'пусто'));
+        break;
+      }
+      case 'fishnone': {
+        const r = (DATA.accounts||[]).filter(a => !(((STATE.fish||{})[a.login]||{album:[]}).album||[]).length);
+        r.forEach(a => taPrint(a.name));
+        if (!r.length) taPrint('Все уже что-то поймали');
+        break;
+      }
+      case 'resetall': {
+        if (!confirm('Сбросить прогресс ВСЕМ? Отменить будет нельзя!')) break;
+        (DATA.accounts||[]).forEach(a => ['ladder','pet','wheel','game','fish'].forEach(k => { if (STATE[k]) delete STATE[k][a.login]; }));
+        await saveState();
+        taPrint('Прогресс всех сброшен');
+        logAct('техадмин сбросил прогресс всем');
+        break;
+      }
+      case 'spinlog': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Не найден'); break; }
+        const lg = ((STATE.wheel||{})[a.login]||{log:[]}).log;
+        if (!(lg||[]).length) { taPrint('Вращений ещё не было'); break; }
+        lg.slice(-10).forEach(e => taPrint(typeof e === 'string' ? e : JSON.stringify(e)));
+        break;
+      }
+      case 'moodcount': {
+        const c = {};
+        (DATA.accounts||[]).forEach(a => { const m = ((STATE.pet||{})[a.login]||{}).mood; if (m) c[m] = (c[m]||0)+1; });
+        const ks = Object.keys(c);
+        taPrint(ks.length ? ks.map(k => k + ' — ' + c[k]).join(', ') : 'Питомцев нет');
+        break;
+      }
+      case 'save':
+        await saveData(); await saveState();
+        taPrint('Сохранено вручную');
+        break;
+      case 'dump':
+        taPrint(JSON.stringify(DATA).slice(0, 400) + '…');
+        break;
+      case 'statekeys':
+        taPrint(Object.keys(STATE).join(', ') || 'пусто');
+        break;
+      case 'clearaudit':
+        if (!confirm('Очистить журнал действий?')) break;
+        DATA.audit = []; await saveData(); renderTechAdmin();
+        taPrint('Журнал очищен');
+        break;
+      case 'audittoday': {
+        const t1 = new Date().toLocaleDateString('ru-RU');
+        const t2 = new Date().toISOString().slice(0,10);
+        const list = (DATA.audit||[]).filter(e => (e.t||'').includes(t1) || (e.t||'').includes(t2));
+        if (!list.length) { taPrint('Записей за сегодня нет'); break; }
+        list.forEach(e => taPrint('[' + e.t + '] ' + e.who + ': ' + e.act));
+        break;
+      }
+      case 'auditme': {
+        const q = (user.name||'').toLowerCase();
+        const list = (DATA.audit||[]).filter(e => (e.who||'').toLowerCase().includes(q) || (e.who||'').toLowerCase().includes(user.login));
+        if (!list.length) { taPrint('Ваших записей нет'); break; }
+        list.slice(-30).forEach(e => taPrint('[' + e.t + '] ' + e.act));
+        break;
+      }
+      case 'logdel': {
+        const n = Number(p[1]) || 1;
+        if (!confirm('Удалить последние ' + n + ' записей журнала?')) break;
+        DATA.audit = (DATA.audit||[]).slice(0, Math.max(0, (DATA.audit||[]).length - n));
+        await saveData(); renderTechAdmin();
+        taPrint('Удалено записей: ' + n);
+        break;
+      }
+      case 'speed': {
+        const t0 = Date.now();
+        try { await jbGet(JB_KEYRO); taPrint('Ответ сервера: ' + (Date.now()-t0) + ' мс'); }
+        catch(e){ taPrint('Связи нет (' + (Date.now()-t0) + ' мс): ' + e.message); }
+        break;
+      }
+      case 'online':
+        taPrint(navigator.onLine ? 'Интернет есть' : 'Интернета нет (офлайн-режим)');
+        break;
+      case 'device':
+        taPrint('Устройство: ' + (navigator.platform || '?') + ' · экран ' + screen.width + '×' + screen.height + ' · ядер: ' + (navigator.hardwareConcurrency||'?'));
+        break;
+      case 'lang':
+        taPrint('Язык браузера: ' + navigator.language);
+        break;
+      case 'url':
+        taPrint(location.href);
+        break;
+      case 'title': {
+        const txt = raw.slice(raw.indexOf(' ')+1);
+        if (!txt) { taPrint('Формат: title Новый заголовок'); break; }
+        document.title = txt.slice(0,60);
+        taPrint('Заголовок вкладки: ' + document.title);
+        break;
+      }
+      case 'favicon': {
+        const e = p[1];
+        if (!e) { taPrint('Формат: favicon 🎄'); break; }
+        let l = document.querySelector('link[rel="icon"]');
+        if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
+        l.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">' + e + '</text></svg>';
+        taPrint('Иконка вкладки: ' + e);
+        break;
+      }
+      case 'print':
+        window.print(); taPrint('Открыто окно печати');
+        break;
+      case 'fullscreen':
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen();
+        taPrint('Полноэкранный режим переключён');
+        break;
+      case 'ls':
+        Object.keys(localStorage).forEach(k => taPrint(k + ' — ' + fmtBytes((localStorage.getItem(k)||'').length*2)));
+        taPrint('Ключей всего: ' + Object.keys(localStorage).length);
+        break;
+      case 'rm': {
+        const k = p[1];
+        if (!k) { taPrint('Формат: rm wallpaper_custom'); break; }
+        if (!confirm('Удалить ключ "' + k + '" из памяти устройства?')) break;
+        localStorage.removeItem(k);
+        taPrint('Ключ удалён: ' + k);
+        break;
+      }
+      case 'wipe':
+        if (!confirm('СТЕРЕТЬ ВСЕ локальные данные на этом устройстве? Вы выйдете из аккаунта!')) break;
+        localStorage.clear();
+        location.reload();
+        break;
+      case 'left': {
+        const d = p[1];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { taPrint('Формат: left 2026-12-31'); break; }
+        const days = Math.ceil((new Date(d+'T00:00:00') - new Date()) / 86400000);
+        taPrint('До ' + d + ': ' + (days > 0 ? days + ' дн.' : days === 0 ? 'сегодня!' : Math.abs(days) + ' дн. назад'));
+        break;
+      }
+      case 'weeknum': {
+        const d = new Date();
+        taPrint('Неделя года: ' + Math.ceil((((d - new Date(d.getFullYear(),0,1))/86400000)+1)/7));
+        break;
+      }
+      case 'dayofyear': {
+        const d = new Date();
+        taPrint('День года: ' + Math.ceil((d - new Date(d.getFullYear(),0,0))/86400000));
+        break;
+      }
+      case 'snow': {
+        const v = arg(1) !== 'off';
+        if (typeof setOpt === 'function') setOpt('snow', v);
+        taPrint('Снег: ' + (v ? 'включён' : 'выключен'));
+        break;
+      }
+      case 'night':
+        if (typeof toggleNight === 'function') toggleNight();
+        taPrint('Ночной режим переключён');
+        break;
+      case 'skins':
+        Object.keys(SKINS).forEach(k => taPrint(k + ' — ' + SKINS[k].name));
+        break;
+      case 'randtheme': {
+        const ks = Object.keys(SKINS);
+        const k = ks[Math.floor(Math.random()*ks.length)];
+        if (typeof applySkin === 'function') applySkin(k);
+        taPrint('🎲 Тема: ' + SKINS[k].name);
+        break;
+      }
+      case 'randwall': {
+        const ks = Object.keys(WALLS);
+        const k = ks[Math.floor(Math.random()*ks.length)];
+        if (typeof applyWall === 'function') applyWall(k);
+        taPrint('🎲 Обои: ' + WALLS[k].name);
+        break;
+      }
+      case 'resetwall':
+        if (typeof clearWallpaper === 'function') clearWallpaper();
+        taPrint('Обои сброшены');
+        break;
+      case 'deco':
+        if (typeof openDecorModal === 'function') openDecorModal();
+        else taPrint('Окно декора не найдено');
+        break;
+      case 'quote': {
+        const Q = ['Делай сегодня то, что другие не хотят — завтра будешь жить так, как другие не могут.','Порядок в делах начинается с порядка в списке дел.','Маленький шаг каждый день лучше большого рывка раз в месяц.','Лучшее время посадить дерево было 20 лет назад, второе лучшее — сегодня.'];
+        taPrint('💬 ' + Q[Math.floor(Math.random()*Q.length)]);
+        break;
+      }
+      case 'joke': {
+        const J = ['Почему программисты путают Хэллоуин и Рождество? Потому что OCT 31 = DEC 25.','Заходит бесконечный цикл в бар. Заходит бесконечный цикл в бар…','Оптимист видит стакан наполовину полным. Пессимист — наполовину пустым. Тестировщик — стакан, из которого можно пить, проливать и ронять.'];
+        taPrint('😄 ' + J[Math.floor(Math.random()*J.length)]);
+        break;
+      }
+      case 'banner': {
+        const txt = raw.slice(raw.indexOf(' ')+1);
+        if (!txt) { taPrint('Формат: banner Текст'); break; }
+        const line = '═'.repeat(Math.min(40, txt.length + 4));
+        taPrint(line + '\n  ' + txt + '  \n' + line);
+        break;
+      }
+      case 'motd': {
+        if (p.length > 1) {
+          STATE.motd = raw.slice(raw.indexOf(' ')+1).slice(0,200);
+          await saveState();
+          taPrint('Приветствие сохранено: ' + STATE.motd);
+        } else {
+          taPrint('Приветствие: ' + (STATE.motd || 'не задано'));
+        }
+        break;
+      }
+      case 'helpcount':
+        taPrint('Команд в системе: ' + Object.keys(CMD_HINTS).length);
+        break;
+      default: taPrint('Неизвестная команда. help — справка');
+    }
+  } catch(e){ taPrint('Ошибка: ' + e.message); }
+}
+
+async function taMaint(on){
+  if (!isTechAdmin(user)) { taPrint('❌ Управлять режимом обслуживания может только техадмин'); return; }
+  STATE.maintenance = !!on;
+  await saveState();
+  renderTechAdmin();
+  applyMaint();
+  logAct(on ? 'включил режим обслуживания' : 'выключил режим обслуживания');
+  taPrint(on ? '🛠 Режим обслуживания ВКЛ — остальные видят заглушку' : '🛠 Режим обслуживания ВЫКЛ');
+}
+
+async function taRestore(input){
+  if (!isTechAdmin(user)) return;
+  const f = input.files[0];
+  if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j.data || !j.state) throw new Error('в файле нет data/state');
+    DATA = j.data;
+    STATE = mergeState(j.state);
+    await saveData(); await saveState();
+    renderAll();
+    taPrint('Восстановлено из файла ' + f.name);
+    logAct('восстановил систему из копии ' + f.name);
+  } catch(e){ taPrint('Ошибка восстановления: ' + e.message); }
+  input.value = '';
 }
 
 // ===== ПОДСКАЗКИ НАД ПОЛЕМ КОНСОЛИ =====
