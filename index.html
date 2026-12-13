@@ -1501,6 +1501,14 @@ function applySkins(){
     else { document.body.style.background = (SKINS[localStorage.getItem('skin')] || SKINS.classic).bg; document.body.classList.remove('wallpaper-on'); }
   } catch(e){ document.body.style.background = SKINS.classic.bg; }
 }
+  function openDecorModal(){
+  $('ck-snow2').checked = localStorage.getItem('opt_snow') !== '0';
+  $('ck-orn').checked = localStorage.getItem('opt_orn') !== '0';
+  $('ck-anim').checked = localStorage.getItem('opt_anim') !== '0';
+  $('ck-sound').checked = localStorage.getItem('opt_sound') !== '0';
+  $('decor-modal').style.display = 'flex';
+}
+
 function renderSkins(){
   const cur = localStorage.getItem('skin') || 'classic';
   $('skin-grid').innerHTML = Object.keys(SKINS).map(k =>
@@ -2085,26 +2093,70 @@ async function taRun(){
   const findAcc = l => (DATA.accounts||[]).find(x => x.login === l);
   try {
     switch (cmd) {
-      case 'help':
+         case 'help':
         taPrint([
-          'ПОЛЬЗОВАТЕЛИ:',
-          ' users | find ЛОГИН | adduser ЛОГИН ИМЯ РОЛЬ ПАРОЛЬ | deluser ЛОГИН',
-          ' lock ЛОГИН | unlock ЛОГИН | unlockall',
-          ' setrole ЛОГИН РОЛЬ | setname ЛОГИН Имя | avatar ЛОГИН ЭМОДЗИ | newpass ЛОГИН ПАРОЛЬ',
-          'ЗАДАНИЯ:',
-          ' tasks | task НОМЕР | addtask ЛОГИН Текст | deltask НОМЕР',
-          ' done НОМЕР | undotask НОМЕР | cleartasks',
-          'СИСТЕМА:',
-          ' stats | storage | who | seen ЛОГИН | audit [N] | grep СЛОВО',
-          ' chat [N] | say Текст | clearchat | ver | ping | echo Текст | reload',
-          'РАЗВЛЕЧЕНИЯ:',
-          ' fish | pets | ladder | grantspin ЛОГИН N | grantgame ЛОГИН N | resetuser ЛОГИН',
-          'СПРАВОЧНИКИ:',
-          ' holidays | delholiday N | links | dellink N | mails',
-          'РЕЖИМ И КОПИИ:',
-          ' maint on | maint off | backup | clear'
+          '📖 СПРАВОЧНИК КОМАНД',
+          '',
+          '— ПОЛЬЗОВАТЕЛИ —',
+          'users — список всех аккаунтов: логин, имя, роль, блокировка, когда был онлайн',
+          'find ЛОГИН — подробная карточка пользователя: задания, ступень, питомец, рыбалка',
+          'adduser ЛОГИН ИМЯ РОЛЬ ПАРОЛЬ — создать аккаунт. Пример: adduser petya Пётр worker parol123',
+          '  роли: worker (сотрудник), boss (босс), techadmin (техадмин), genboss (генбосс)',
+          'deluser ЛОГИН — удалить аккаунт (спросит подтверждение)',
+          'lock ЛОГИН — заблокировать вход пользователю',
+          'unlock ЛОГИН — снять блокировку',
+          'setrole ЛОГИН РОЛЬ — сменить роль. Пример: setrole petya boss',
+          'setname ЛОГИН Новое Имя — сменить отображаемое имя',
+          'avatar ЛОГИН ЭМОДЗИ — сменить иконку аккаунта',
+          'newpass ЛОГИН ПАРОЛЬ — назначить новый пароль',
+          '',
+          '— ЗАДАНИЯ —',
+          'tasks — список всех заданий: номер, статус, название, кому назначено',
+          'task НОМЕР — подробности задания: описание, дедлайн, рейтинг',
+          'addtask ЛОГИН Текст — создать задание. Пример: addtask petya Разобрать склад',
+          'deltask НОМЕР — удалить задание по номеру',
+          'done НОМЕР — отметить выполненным (+попытка игр, +вращение, +ступень)',
+          'undotask НОМЕР — сбросить статус задания на «новое»',
+          'cleartasks — удалить ВСЕ задания (с подтверждением)',
+          '',
+          '— СИСТЕМА —',
+          'stats — сводка: задания, роли, чат, письма Деду Морозу',
+          'storage — сколько занято хранилища из 1 МБ',
+          'who — все сотрудники по времени последнего визита',
+          'seen ЛОГИН — когда пользователь был онлайн',
+          'audit [N] — последние N записей журнала действий (по умолчанию 30)',
+          'grep СЛОВО — поиск по журналу. Пример: grep удалил',
+          'chat [N] — последние N сообщений общего чата',
+          'say Текст — отправить сообщение в общий чат от имени системы',
+          'clearchat — очистить общий чат (с подтверждением)',
+          'mails — все письма Деду Морозу с пометкой об ответах',
+          'ver — версия системы и текущее время',
+          'ping — проверка связи с сервером (если сохранения глючат — начните с этой)',
+          'echo Текст — проверить, что консоль работает',
+          'reload — перезагрузить страницу',
+          '',
+          '— ИГРЫ И ПРОГРЕСС —',
+          'fish — коллекция пожеланий всех сотрудников',
+          'pets — питомцы всех: стадия, опыт, настроение',
+          'ladder — ступени всех сотрудников',
+          'grantspin ЛОГИН N — выдать N вращений колеса фортуны',
+          'grantgame ЛОГИН N — выдать N попыток в игры',
+          'resetuser ЛОГИН — сбросить прогресс: ступени, питомец, колесо, игры, рыбалка',
+          '',
+          '— СПРАВОЧНИКИ И РЕЖИМ —',
+          'holidays — список праздников',
+          'delholiday НОМЕР — удалить праздник по номеру из списка',
+          'links — список ссылок',
+          'dellink НОМЕР — удалить ссылку по номеру',
+          'maint on — включить режим обслуживания (остальные видят заглушку)',
+          'maint off — выключить режим обслуживания',
+          'backup — скачать копию всего (данные + состояние) в JSON',
+          'clear — очистить экран консоли',
+          '',
+          '💡 Логины и номера смотрите через users и tasks.'
         ].join('\n'));
         break;
+
       case 'users':
         (DATA.accounts||[]).forEach(a =>
           taPrint(`${a.login} | ${a.name} | ${a.role} | ${a.locked ? 'ЗАБЛОКИРОВАН' : 'ок'} | онлайн: ${fmtSeen((STATE.seen||{})[a.login])}`));
