@@ -1496,9 +1496,21 @@ function applySkins(){
   try {
     const wp = localStorage.getItem('wallpaper');
     const custom = localStorage.getItem('wallpaper_custom');
-    if (wp && wp !== 'none' && WALLS[wp]) { document.body.style.background = WALLS[wp].css; document.body.classList.add('wallpaper-on'); }
-    else if (wp === 'custom' && custom) { document.body.style.background = 'url(' + custom + ') center/cover'; document.body.classList.add('wallpaper-on'); }
-    else { document.body.style.background = (SKINS[localStorage.getItem('skin')] || SKINS.classic).bg; document.body.classList.remove('wallpaper-on'); }
+    if (wp && wp !== 'none' && WALLS[wp]) {
+      document.body.style.background = WALLS[wp].css;
+      document.body.style.backgroundAttachment = 'fixed';
+      document.body.classList.add('wallpaper-on');
+    }
+    else if (wp === 'custom' && custom) {
+      document.body.style.background =
+        'url(' + custom + ') center center / cover no-repeat fixed';
+      document.body.classList.add('wallpaper-on');
+    }
+    else {
+      document.body.style.background = (SKINS[localStorage.getItem('skin')] || SKINS.classic).bg;
+      document.body.style.backgroundAttachment = '';
+      document.body.classList.remove('wallpaper-on');
+    }
   } catch(e){ document.body.style.background = SKINS.classic.bg; }
 }
 function openDecorModal(){
@@ -1526,14 +1538,22 @@ function renderSkins(){
 function applySkin(k){ localStorage.setItem('skin', k); localStorage.removeItem('wallpaper'); localStorage.removeItem('wallpaper_custom'); applySkins(); renderSkins(); }
 function applyWall(k){ localStorage.setItem('wallpaper', k); applySkins(); renderSkins(); }
 function uploadWallpaper(input){
-  if (!input.files.length) return;
-  if (input.files[0].size > 500000) { $('save-hint').textContent = 'Картинка слишком большая (макс. 500 КБ)'; return; }
+  if (!input.files || !input.files.length) return;
+  const f = input.files[0];
+  if (!f.type.startsWith('image/')) { $('save-hint').textContent = 'Это не картинка'; return; }
+  if (f.size > 500000) { $('save-hint').textContent = 'Картинка слишком большая (макс. 500 КБ)'; return; }
   const r = new FileReader();
   r.onload = () => {
-    try { localStorage.setItem('wallpaper_custom', r.result); localStorage.setItem('wallpaper', 'custom'); applySkins(); renderSkins(); }
-    catch(e){ $('save-hint').textContent = 'Картинка не влезла в память устройства'; }
+    try {
+      localStorage.setItem('wallpaper_custom', r.result);
+      localStorage.setItem('wallpaper', 'custom');
+      applySkins();
+      $('save-hint').textContent = 'Обои установлены и сохранены на этом устройстве ✔';
+    } catch(e){
+      $('save-hint').textContent = 'Картинка не влезла в память устройства — выберите файл поменьше';
+    }
   };
-  r.readAsDataURL(input.files[0]);
+  r.readAsDataURL(f);
 }
 function clearWallpaper(){ localStorage.removeItem('wallpaper'); localStorage.removeItem('wallpaper_custom'); applySkins(); renderSkins(); }
 function setSnow(v){ setOpt('snow', v); }
@@ -2092,7 +2112,7 @@ function taPrint(s) {
     if (line.startsWith('> ')) {
       span.textContent = line;
     } else {
-      span.style.color = '#ffffff';
+      span.style.color = localStorage.getItem('ta_color') || '#ffffff';
       span.textContent = line;
     }
     span.style.display = 'block';
@@ -2102,6 +2122,125 @@ function taPrint(s) {
   });
   out.scrollTop = out.scrollHeight;
 }
+
+// ===== ПОДСКАЗКИ НАД ПОЛЕМ КОНСОЛИ =====
+const CMD_HINTS = {
+  help: 'help — справочник всех команд',
+  users: 'users — логин | имя | роль | блокировка',
+  find: 'find ЛОГИН — пример: find petya',
+  adduser: 'adduser ЛОГИН ИМЯ РОЛЬ ПАРОЛЬ — пример: adduser petya Пётр worker parol123',
+  deluser: 'deluser ЛОГИН — пример: deluser petya',
+  lock: 'lock ЛОГИН — пример: lock petya',
+  unlock: 'unlock ЛОГИН — пример: unlock petya',
+  setrole: 'setrole ЛОГИН РОЛЬ — роли: worker / boss / techadmin / genboss',
+  setname: 'setname ЛОГИН Новое Имя — пример: setname petya Пётр Иванов',
+  avatar: 'avatar ЛОГИН ЭМОДЗИ — пример: avatar petya 😎',
+  newpass: 'newpass ЛОГИН ПАРОЛЬ — пример: newpass petya parol123',
+  tasks: 'tasks — все задания: №, статус, название, кому',
+  task: 'task НОМЕР — пример: task 5',
+  addtask: 'addtask ЛОГИН Текст — пример: addtask petya Разобрать склад',
+  deltask: 'deltask НОМЕР — пример: deltask 5',
+  done: 'done НОМЕР — отметить выполненным',
+  undotask: 'undotask НОМЕР — вернуть в «новые»',
+  cleartasks: 'cleartasks — удалить все задания (с подтверждением)',
+  stats: 'stats — сводка по системе',
+  storage: 'storage — занятое место из 1 МБ',
+  who: 'who — кто и когда был онлайн',
+  seen: 'seen ЛОГИН — когда был онлайн',
+  audit: 'audit [N] — последние N записей журнала, пример: audit 50',
+  grep: 'grep СЛОВО — пример: grep удалил',
+  chat: 'chat [N] — последние сообщения чата',
+  say: 'say Текст — сообщение в чат от системы',
+  clearchat: 'clearchat — очистить чат (с подтверждением)',
+  mails: 'mails — письма Деду Морозу',
+  fish: 'fish — коллекция пожеланий всех',
+  pets: 'pets — питомцы всех',
+  ladder: 'ladder — ступени всех',
+  grantspin: 'grantspin ЛОГИН N — пример: grantspin petya 3',
+  grantgame: 'grantgame ЛОГИН N — пример: grantgame petya 3',
+  resetuser: 'resetuser ЛОГИН — сбросить прогресс',
+  holidays: 'holidays — список праздников',
+  delholiday: 'delholiday НОМЕР — пример: delholiday 2',
+  links: 'links — список ссылок',
+  dellink: 'dellink НОМЕР — пример: dellink 1',
+  maint: 'maint on | maint off — режим обслуживания',
+  backup: 'backup — скачать копию',
+  clear: 'clear — очистить экран консоли',
+  ver: 'ver — версия системы',
+  ping: 'ping — проверка связи с сервером',
+  echo: 'echo Текст — проверка консоли',
+  reload: 'reload — перезагрузить страницу',
+  count: 'count — сколько аккаунтов',
+  workers: 'workers — только сотрудники',
+  admins: 'admins — боссы и админы',
+  locked: 'locked — заблокированные',
+  role: 'role РОЛЬ — пример: role worker',
+  avatars: 'avatars — иконки и имена всех',
+  logins: 'logins — все логины',
+  randuser: 'randuser — случайный сотрудник',
+  todo: 'todo — незакрытые задания',
+  donetasks: 'donetasks — выполненные задания',
+  canceled: 'canceled — отменённые задания',
+  mytasks: 'mytasks — ваши задания',
+  busy: 'busy ЛОГИН — пример: busy petya',
+  taskcount: 'taskcount ЛОГИН — пример: taskcount petya',
+  urgent: 'urgent — срочные задания',
+  deadline: 'deadline — задания с дедлайном',
+  randtask: 'randtask — случайное задание',
+  cleardone: 'cleardone — удалить выполненные',
+  time: 'time — дата и время',
+  uptime: 'uptime — время работы страницы',
+  top: 'top — топ-5 по выполненным',
+  activity: 'activity — кто чаще действовал',
+  chatchars: 'chatchars — топ-5 в чате',
+  maintstatus: 'maintstatus — включён ли режим',
+  countdone: 'countdone — сколько выполнено',
+  logsize: 'logsize — размер журнала',
+  state: 'state — сводка состояния',
+  data: 'data — сводка данных',
+  fishstats: 'fishstats — рыбалка у всех',
+  bestfish: 'bestfish — рекордсмен рыбалки',
+  petfeed: 'petfeed ЛОГИН N — пример: petfeed petya 20',
+  setladder: 'setladder ЛОГИН N — пример: setladder petya 10',
+  setprio: 'setprio НОМЕР N — пример: setprio 5 1',
+  setdeadline: 'setdeadline НОМЕР ГГГГ-ММ-ДД — пример: setdeadline 5 2026-12-31',
+  settask: 'settask НОМЕР ЛОГИН — пример: settask 5 petya',
+  addrating: 'addrating НОМЕР N — пример: addrating 5 4',
+  calc: 'calc ВЫРАЖЕНИЕ — пример: calc 2+2*10',
+  roll: 'roll N — пример: roll 100',
+  coin: 'coin — орёл или решка',
+  color: 'color ЦВЕТ — пример: color white, color #00ff00'
+};
+
+function updateTaHint(){
+  const el = document.getElementById('ta-in');
+  const hint = document.getElementById('ta-hint');
+  if (!el || !hint) return;
+  const val = el.value.trim();
+  el.style.borderColor = val ? '#ffd54f' : '';
+  el.style.boxShadow = val ? '0 0 10px rgba(255,213,79,.55)' : '';
+  if (!val) { hint.textContent = ''; return; }
+  const word = val.split(/\s+/)[0].toLowerCase();
+  if (CMD_HINTS[word]) {
+    hint.textContent = '💡 ' + CMD_HINTS[word];
+    hint.style.color = '#ffd54f';
+  } else if (Object.keys(CMD_HINTS).some(k => k.startsWith(word))) {
+    const near = Object.keys(CMD_HINTS).find(k => k.startsWith(word));
+    hint.textContent = '💡 возможно, вы имели в виду: ' + near + ' — ' + CMD_HINTS[near];
+    hint.style.color = '#9ad1ff';
+  } else {
+    hint.textContent = '❓ неизвестная команда — help покажет все';
+    hint.style.color = '#ef9a9a';
+  }
+}
+(function(){
+  const el = document.getElementById('ta-in');
+  if (el) {
+    el.addEventListener('input', updateTaHint);
+    el.addEventListener('keyup', updateTaHint);
+    updateTaHint();
+  }
+})();
 
 async function taRun(){
   if (!user) return;
@@ -2113,6 +2252,7 @@ async function taRun(){
   if (!raw) return;
   taPrint('> ' + raw);
   $('ta-in').value = '';
+  updateTaHint();
   const p = raw.split(/\s+/);
   const cmd = p[0].toLowerCase();
   const arg = s => (p[s]||'').toLowerCase();
@@ -2178,6 +2318,48 @@ async function taRun(){
           'maint off — выключить режим обслуживания',
           'backup — скачать копию всего (данные + состояние) в JSON',
           'clear — очистить экран консоли',
+          '',
+          '— ЕЩЁ 40 КОМАНД —',
+          'count — сколько всего аккаунтов',
+          'workers — только сотрудники (роль worker)',
+          'admins — боссы, техадмины и генбосс',
+          'locked — заблокированные аккаунты',
+          'role РОЛЬ — аккаунты конкретной роли',
+          'avatars — иконки и имена всех',
+          'logins — только логины через запятую',
+          'randuser — случайный сотрудник (для выбора дежурного)',
+          'todo — все незакрытые задания',
+          'donetasks — все выполненные задания',
+          'canceled — отменённые задания',
+          'mytasks — ваши собственные задания',
+          'busy ЛОГИН — прогресс: выполнено из всего, в процентах',
+          'taskcount ЛОГИН — сколько заданий у человека',
+          'urgent — важные незакрытые задания (важность 1–2)',
+          'deadline — задания с дедлайном по датам',
+          'randtask — случайное незакрытое задание',
+          'cleardone — удалить все выполненные задания (с подтверждением)',
+          'time — текущие дата и время',
+          'uptime — сколько работает открытая страница',
+          'top — топ-5 сотрудников по выполненным заданиям',
+          'activity — кто чаще всех действовал (по журналу)',
+          'chatchars — топ-5 болтунов в чате',
+          'maintstatus — включён ли режим обслуживания',
+          'countdone — сколько всего заданий выполнено',
+          'logsize — размер журнала действий',
+          'state — сводка состояния: режим, чат, очередь',
+          'data — сводка данных: аккаунты, задания, праздники, ссылки',
+          'fishstats — сколько пожеланий поймано у всех',
+          'bestfish — рекордсмен рыбалки',
+          'petfeed ЛОГИН N — добавить питомцу N опыта',
+          'setladder ЛОГИН N — установить ступень вручную (1–30)',
+          'setprio НОМЕР N — важность задания (1–5)',
+          'setdeadline НОМЕР ГГГГ-ММ-ДД — дедлайн задания',
+          'settask НОМЕР ЛОГИН — передать задание другому',
+          'addrating НОМЕР N — рейтинг задания (1–5)',
+          'calc ВЫРАЖЕНИЕ — калькулятор: calc 2+2*10',
+          'roll N — случайное число от 1 до N',
+          'coin — монетка: орёл или решка',
+          'color ЦВЕТ — цвет ответов консоли: color white, color #00ff00',
           '',
           '💡 Логины и номера смотрите через users и tasks.'
         ].join('\n'));
@@ -2447,6 +2629,252 @@ async function taRun(){
         else taPrint('Укажите: maint on | maint off');
         break;
       case 'clear': $('ta-out').textContent = ''; break;
+      case 'count': taPrint('Аккаунтов: ' + (DATA.accounts||[]).length); break;
+      case 'workers': {
+        const w = (DATA.accounts||[]).filter(a => a.role === 'worker');
+        w.forEach(a => taPrint(a.login + ' | ' + a.name));
+        if (!w.length) taPrint('Сотрудников нет');
+        break;
+      }
+      case 'admins':
+        (DATA.accounts||[]).filter(a => ['boss','techadmin','genboss'].includes(a.role))
+          .forEach(a => taPrint(a.login + ' | ' + a.name + ' | ' + a.role));
+        break;
+      case 'locked': {
+        const lk = (DATA.accounts||[]).filter(a => a.locked);
+        lk.forEach(a => taPrint(a.login + ' | ' + a.name));
+        if (!lk.length) taPrint('Заблокированных нет');
+        break;
+      }
+      case 'role': {
+        const r = arg(1);
+        if (!['worker','boss','techadmin','genboss'].includes(r)) { taPrint('Формат: role worker | boss | techadmin | genboss'); break; }
+        const rs = (DATA.accounts||[]).filter(a => a.role === r);
+        rs.forEach(a => taPrint(a.login + ' | ' + a.name));
+        if (!rs.length) taPrint('Никого с такой ролью');
+        break;
+      }
+      case 'avatars':
+        (DATA.accounts||[]).forEach(a => taPrint(a.avatar + ' ' + a.name + ' (@' + a.login + ')'));
+        break;
+      case 'logins':
+        taPrint((DATA.accounts||[]).map(a => a.login).join(', '));
+        break;
+      case 'randuser': {
+        const all = DATA.accounts||[];
+        if (!all.length) { taPrint('Аккаунтов нет'); break; }
+        const a = all[Math.floor(Math.random()*all.length)];
+        taPrint('🎲 Выпал: ' + a.name + ' (@' + a.login + ')');
+        break;
+      }
+      case 'todo': {
+        const list = (DATA.tasks||[]).filter(t => !isDone(t.id) && !isCanceled(t.id));
+        if (!list.length) { taPrint('Незакрытых заданий нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} ${STATUS_LABELS[statusKey(t.id)]||'?'} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'donetasks': {
+        const list = (DATA.tasks||[]).filter(t => isDone(t.id));
+        if (!list.length) { taPrint('Выполненных нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'canceled': {
+        const list = (DATA.tasks||[]).filter(t => isCanceled(t.id));
+        if (!list.length) { taPrint('Отменённых нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'mytasks': {
+        const list = (DATA.tasks||[]).filter(t => t.worker === user.login);
+        if (!list.length) { taPrint('У вас заданий нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} [${STATUS_LABELS[statusKey(t.id)]||'?'}] ${t.title}`));
+        break;
+      }
+      case 'busy': {
+        const a = findAcc(arg(1));
+        if (!a) { taPrint('Аккаунт не найден'); break; }
+        const ts = (DATA.tasks||[]).filter(t => t.worker === a.login);
+        const d = ts.filter(t => isDone(t.id)).length;
+        taPrint(`${a.name}: выполнено ${d} из ${ts.length}` + (ts.length ? ` (${Math.round(d/ts.length*100)}%)` : ''));
+        break;
+      }
+      case 'taskcount': {
+        const a = findAcc(arg(1));
+        taPrint(a ? a.login + ': заданий ' + (DATA.tasks||[]).filter(t => t.worker === a.login).length : 'Не найден');
+        break;
+      }
+      case 'urgent': {
+        const list = (DATA.tasks||[]).filter(t => (t.priority||3) <= 2 && !isDone(t.id) && !isCanceled(t.id));
+        if (!list.length) { taPrint('Срочных заданий нет'); break; }
+        list.forEach(t => taPrint(`№${t.id} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'deadline': {
+        const list = (DATA.tasks||[]).filter(t => t.deadline).sort((x,y) => x.deadline.localeCompare(y.deadline));
+        if (!list.length) { taPrint('Заданий с дедлайном нет'); break; }
+        list.forEach(t => taPrint(`${t.deadline} — №${t.id} ${t.title} → ${nameOf(t.worker)}`));
+        break;
+      }
+      case 'randtask': {
+        const list = (DATA.tasks||[]).filter(t => !isDone(t.id) && !isCanceled(t.id));
+        if (!list.length) { taPrint('Свободных заданий нет'); break; }
+        const t = list[Math.floor(Math.random()*list.length)];
+        taPrint(`🎲 №${t.id} «${t.title}» → ${nameOf(t.worker)}`);
+        break;
+      }
+      case 'cleardone': {
+        const dn = (DATA.tasks||[]).filter(t => isDone(t.id)).length;
+        if (!dn) { taPrint('Выполненных заданий нет'); break; }
+        if (!confirm('Удалить выполненные задания (' + dn + ' шт.)?')) break;
+        DATA.tasks = (DATA.tasks||[]).filter(t => !isDone(t.id));
+        await saveData(); renderAll();
+        taPrint('Удалено выполненных заданий: ' + dn);
+        logAct('техадмин удалил выполненные задания');
+        break;
+      }
+      case 'time':
+        taPrint(new Date().toLocaleString('ru-RU', { weekday:'long', day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }));
+        break;
+      case 'uptime': {
+        const s = Math.floor(performance.now() / 1000);
+        taPrint('Страница работает: ' + Math.floor(s/60) + ' мин ' + (s%60) + ' сек');
+        break;
+      }
+      case 'top': {
+        const rows = (DATA.accounts||[]).map(a => ({ n: a.name, d: (DATA.tasks||[]).filter(t => t.worker === a.login && isDone(t.id)).length }))
+          .sort((x,y) => y.d - x.d).slice(0,5);
+        if (!rows.length) { taPrint('Данных нет'); break; }
+        rows.forEach((r,i) => taPrint((i+1) + '. ' + r.n + ' — ' + r.d + ' выполнено'));
+        break;
+      }
+      case 'activity': {
+        const cnt = {};
+        (DATA.audit||[]).forEach(e => cnt[e.who] = (cnt[e.who]||0) + 1);
+        const rows = Object.keys(cnt).map(k => ({ k, v: cnt[k] })).sort((x,y) => y.v - x.v).slice(0,10);
+        if (!rows.length) { taPrint('Журнал пуст'); break; }
+        rows.forEach(r => taPrint(r.k + ': ' + r.v + ' действий'));
+        break;
+      }
+      case 'chatchars': {
+        const cnt = {};
+        (STATE.chat||[]).forEach(m => { const k = m.name || m.who; cnt[k] = (cnt[k]||0) + 1; });
+        const rows = Object.keys(cnt).map(k => ({ k, v: cnt[k] })).sort((x,y) => y.v - x.v).slice(0,5);
+        if (!rows.length) { taPrint('Чат пуст'); break; }
+        rows.forEach(r => taPrint(r.k + ': ' + r.v + ' сообщений'));
+        break;
+      }
+      case 'maintstatus':
+        taPrint('Режим обслуживания: ' + (STATE.maintenance ? 'ВКЛЮЧЁН' : 'выключен'));
+        break;
+      case 'countdone':
+        taPrint('Выполнено заданий всего: ' + (DATA.tasks||[]).filter(t => isDone(t.id)).length);
+        break;
+      case 'logsize':
+        taPrint('Записей в журнале: ' + (DATA.audit||[]).length);
+        break;
+      case 'state':
+        taPrint('Обслуживание: ' + (STATE.maintenance ? 'вкл' : 'выкл'));
+        taPrint('Сообщений в чате: ' + (STATE.chat||[]).length);
+        taPrint('Офлайн-очередь: ' + (localStorage.getItem('pending_write') ? 'есть неотправленное' : 'пусто'));
+        break;
+      case 'data':
+        taPrint('Аккаунтов: ' + (DATA.accounts||[]).length + ' · заданий: ' + (DATA.tasks||[]).length + ' · праздников: ' + (DATA.holidays||[]).length + ' · ссылок: ' + (DATA.links||[]).length + ' · журнал: ' + (DATA.audit||[]).length);
+        break;
+      case 'fishstats': {
+        let total = 0;
+        (DATA.accounts||[]).forEach(a => { total += ((((STATE.fish||{})[a.login]||{album:[]}).album)||[]).length; });
+        taPrint('Поймано пожеланий у всех: ' + total + ' из ' + ((DATA.accounts||[]).length * FISH_TYPES.length) + ' возможных');
+        break;
+      }
+      case 'bestfish': {
+        let best = null;
+        (DATA.accounts||[]).forEach(a => {
+          const n = ((((STATE.fish||{})[a.login]||{album:[]}).album)||[]).length;
+          if (!best || n > best.c) best = { n: a.name, c: n };
+        });
+        taPrint(best && best.c ? '🏆 Рекордсмен: ' + best.n + ' — ' + best.c + ' пожеланий' : 'Никто ещё ничего не поймал');
+        break;
+      }
+      case 'petfeed': {
+        const a = findAcc(arg(1));
+        const n = Number(p[2]) || 10;
+        if (!a) { taPrint('Формат: petfeed ЛОГИН ЧИСЛО'); break; }
+        STATE.pet = STATE.pet || {};
+        STATE.pet[a.login] = STATE.pet[a.login] || { xp: 0, mood: '😊' };
+        STATE.pet[a.login].xp += n;
+        await saveState();
+        taPrint(a.login + ': питомцу добавлено ' + n + ' опыта (теперь ' + STATE.pet[a.login].xp + ')');
+        break;
+      }
+      case 'setladder': {
+        const a = findAcc(arg(1));
+        const n = Number(p[2]);
+        if (!a || !n || n < 1 || n > 30) { taPrint('Формат: setladder ЛОГИН ЧИСЛО (1–30)'); break; }
+        STATE.ladder = STATE.ladder || {};
+        STATE.ladder[a.login] = n;
+        await saveState();
+        taPrint(a.login + ': ступень установлена на ' + n);
+        break;
+      }
+      case 'setprio': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        const n = Number(p[2]);
+        if (!t || !n || n < 1 || n > 5) { taPrint('Формат: setprio НОМЕР 1–5'); break; }
+        t.priority = n; await saveData(); renderAll();
+        taPrint('№' + t.id + ': важность ' + n);
+        break;
+      }
+      case 'setdeadline': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        const d = p[2] || '';
+        if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { taPrint('Формат: setdeadline НОМЕР ГГГГ-ММ-ДД'); break; }
+        t.deadline = d; await saveData(); renderAll();
+        taPrint('№' + t.id + ': дедлайн ' + d);
+        break;
+      }
+      case 'settask': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        const a = findAcc(arg(2));
+        if (!t || !a) { taPrint('Формат: settask НОМЕР ЛОГИН'); break; }
+        t.worker = a.login; await saveData(); renderAll();
+        taPrint('№' + t.id + ' передано: ' + a.name + ' (@' + a.login + ')');
+        logAct('техадмин передал задание №' + t.id + ' → ' + a.login);
+        break;
+      }
+      case 'addrating': {
+        const t = (DATA.tasks||[]).find(x => x.id === Number(p[1]));
+        const n = Number(p[2]);
+        if (!t || !n || n < 1 || n > 5) { taPrint('Формат: addrating НОМЕР 1–5'); break; }
+        t.rating = n; await saveData(); renderAll();
+        taPrint('№' + t.id + ': рейтинг ' + n + '/5');
+        break;
+      }
+      case 'calc': {
+        const ex = raw.slice(raw.indexOf(' ')+1);
+        if (!ex.trim() || !/^[\d+\-*/().%\s]+$/.test(ex)) { taPrint('Формат: calc 2+2*10 (только числа и + - * / ( ) %)'); break; }
+        try { taPrint(ex + ' = ' + Function('"use strict";return (' + ex + ')')()); }
+        catch(e){ taPrint('Не смог вычислить: ' + ex); }
+        break;
+      }
+      case 'roll': {
+        const n = Number(p[1]) || 100;
+        taPrint('🎲 ' + (1 + Math.floor(Math.random() * Math.max(1, n))));
+        break;
+      }
+      case 'coin':
+        taPrint(Math.random() < 0.5 ? '🪙 Орёл' : '🪙 Решка');
+        break;
+      case 'color': {
+        const c = (p[1] || '').toLowerCase();
+        const ok = /^#[0-9a-f]{3}([0-9a-f]{3})?$/.test(c) || ['red','green','blue','white','yellow','aqua','orange','pink'].includes(c);
+        if (!ok) { taPrint('Формат: color white | color #00ff00'); break; }
+        localStorage.setItem('ta_color', c);
+        const out = $('ta-out');
+        if (out) out.style.color = c;
+        taPrint('Цвет ответов консоли: ' + c);
+        break;
+      }
       default: taPrint('Неизвестная команда. help — справка');
     }
   } catch(e){ taPrint('Ошибка: ' + e.message); }
