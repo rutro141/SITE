@@ -2343,20 +2343,58 @@ const EXTRA100 = [
 ];
 Object.assign(CMD_HINTS, Object.fromEntries(EXTRA100.map(x => [x[0].split(' ')[0], x[0] + ' — ' + x[1]])));
 
-function updateTaHint(){
+function updateTaHint() {
   const el = document.getElementById('ta-in');
   const hint = document.getElementById('ta-hint');
   if (!el || !hint) return;
+
   const val = el.value.trim();
   el.style.borderColor = val ? '#ffd54f' : '';
   el.style.boxShadow = val ? '0 0 10px rgba(255,213,79,.55)' : '';
-  if (!val) { hint.textContent = ''; return; }
-  const word = val.split(/\s+/)[0].toLowerCase();
+
+  if (!val) {
+    hint.textContent = '';
+    return;
+  }
+
+  // Сначала ищем совпадение с командами
+  const parts = val.split(/\s+/);
+  const word = parts[0].toLowerCase();
+
   if (CMD_HINTS[word]) {
     hint.textContent = '💡 ' + CMD_HINTS[word];
     hint.style.color = '#ffd54f';
-  } else if (Object.keys(CMD_HINTS).some(k => k.startsWith(word))) {
-    const near = Object.keys(CMD_HINTS).find(k => k.startsWith(word));
+    return;
+  }
+
+  // Если команда известна и ожидается второй аргумент (логин), предлагаем варианты
+  const needsLoginCmds = ['find', 'lock', 'unlock', 'deluser', 'setrole', 'setname', 'avatar', 'newpass', 'busy', 'taskcount'];
+  if (needsLoginCmds.includes(word) && parts.length === 1) {
+    // Пользователь только ввёл команду — показываем примеры логинов
+    const sample = (DATA.accounts||[]).map(a => a.login).slice(0, 3).join(', ');
+    hint.textContent = sample ? '💡 примеры логинов: ' + sample : '💡 нет аккаунтов';
+    hint.style.color = '#9ad1ff';
+    return;
+  }
+
+  // Если пользователь уже начал печатать логин после команды — ищем совпадения
+  if (parts.length >= 2) {
+    const typed = parts[1].toLowerCase();
+    const matches = (DATA.accounts||[]).filter(a =>
+      a.login.toLowerCase().startsWith(typed) || a.name.toLowerCase().startsWith(typed)
+    );
+
+    if (matches.length) {
+      const list = matches.map(a => `${a.login} (${a.name})`).join(', ');
+      hint.textContent = '💡 найдено: ' + list;
+      hint.style.color = '#9ad1ff';
+      return;
+    }
+  }
+
+  // Если ничего не подошло — стандартная подсказка
+  const near = Object.keys(CMD_HINTS).find(k => k.startsWith(word));
+  if (near) {
     hint.textContent = '💡 возможно, вы имели в виду: ' + near + ' — ' + CMD_HINTS[near];
     hint.style.color = '#9ad1ff';
   } else {
